@@ -4,6 +4,14 @@ type: software
 title: "Breaking Both Walls of Fine-Grained MoE Decoding: Lossless Multi-Token Drafting (LLR-MTP) and Strictly Causal Working-Set Routing (EchoRoute)"
 version: 1.0.0
 date-released: 2026-12-11
+doi: "10.5281/zenodo.25074823"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25074823"
+    description: "Zenodo Preprint Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25074824"
+    description: "Zenodo Preprint Version v1.0.0 DOI"
 license: Apache-2.0
 repository-code: "https://github.com/larryllr/EchoRoute"
 url: "https://github.com/larryllr/EchoRoute"

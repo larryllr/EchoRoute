@@ -12,7 +12,7 @@ constitute original research authored independently by Liangrui Li
 
 First Public Release Date: 2026-12-11
 Canonical Repository:      https://github.com/larryllr/EchoRoute
-Preprint DOI (Zenodo):     PENDING_ECHOROUTE_DOI
+Preprint DOI (Zenodo):     10.5281/zenodo.25074823 (v1.0.0: 10.5281/zenodo.25074824)
 License:                   Apache License, Version 2.0 (see LICENSE);
                            Preprint manuscript PDF licensed under CC-BY-4.0.
 
@@ -20,9 +20,9 @@ Part of the Sparse & Hybrid Speculative Decoding Trilogy by Liangrui Li (2026):
   1. LLR (Lossless Logit Regrafting):
      https://github.com/larryllr/LLR | DOI: 10.5281/zenodo.24958174
   2. LuckySpec (CoPrune / CoPrune+ & DriftGuard / DriftGuard+):
-     https://github.com/larryllr/LuckySpec | DOI: PENDING_LUCKYSPEC_DOI
+     https://github.com/larryllr/LuckySpec | DOI: 10.5281/zenodo.25074813 (v1.0.0: 10.5281/zenodo.25074814)
   3. EchoRoute & LLR-MTP (Lossless Multi-Token Drafting & Strictly Causal Working-Set Routing):
-     https://github.com/larryllr/EchoRoute | DOI: PENDING_ECHOROUTE_DOI
+     https://github.com/larryllr/EchoRoute | DOI: 10.5281/zenodo.25074823 (v1.0.0: 10.5281/zenodo.25074824)
 
 Cryptographic Artifact Fingerprints (v1.0.0, SHA-256):
   - paper/echoroute_llrmtp_paper.pdf : 333ee2ca23befad94b4233f56b3f213e08e29b6d621ba5ecc3883834f28f8170

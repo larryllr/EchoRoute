@@ -30,6 +30,16 @@
       "identifier": "10.5281/zenodo.24958174",
       "relation": "references",
       "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25074823",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25074813",
+      "relation": "references",
+      "scheme": "doi"
     }
   ]
 }

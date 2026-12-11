@@ -4,7 +4,7 @@
 
 **Breaking Both Walls of Fine-Grained MoE Decoding: Lossless Multi-Token Drafting (`LLR-MTP`) and Strictly Causal Working-Set & Residency Routing (`EchoRoute`)**
 
-<!-- ZENODO_DOI_BADGE -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25074823.svg)](https://doi.org/10.5281/zenodo.25074823)
 [![Paper](https://img.shields.io/badge/Paper-PDF_(16_pages)-b91c1c.svg)](paper/echoroute_llrmtp_paper.pdf)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
@@ -128,8 +128,8 @@ See [`echoroute/README.md`](echoroute/README.md) and [`REPRODUCIBILITY.md`](REPR
 | Work | Layer & Role | Repository | Preprint DOI |
 | :--- | :--- | :--- | :--- |
 | **[LLR](https://github.com/larryllr/LLR)** | Draft & tree verification: filtration-exact multi-source logit regrafting + SM120 Gated-DeltaNet tree kernels | `larryllr/LLR` | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24958174.svg)](https://doi.org/10.5281/zenodo.24958174) |
-| **[LuckySpec](https://github.com/larryllr/LuckySpec)** | Verification-side non-causal expert pruning (`CoPrune` / `CoPrune+`) & bounded-deficit `DriftGuard` / `DriftGuard+` | `larryllr/LuckySpec` | <!-- LUCKYSPEC_TRILOGY_DOI --> |
-| **EchoRoute & LLR-MTP** *(this repo)* | Draft-side lossless multi-token drafting (`LLR-MTP`) + strictly causal working-set & residency routing (`EchoRoute`) | `larryllr/EchoRoute` | <!-- ECHOROUTE_TRILOGY_DOI --> |
+| **[LuckySpec](https://github.com/larryllr/LuckySpec)** | Verification-side non-causal expert pruning (`CoPrune` / `CoPrune+`) & bounded-deficit `DriftGuard` / `DriftGuard+` | `larryllr/LuckySpec` | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25074813.svg)](https://doi.org/10.5281/zenodo.25074813) |
+| **EchoRoute & LLR-MTP** *(this repo)* | Draft-side lossless multi-token drafting (`LLR-MTP`) + strictly causal working-set & residency routing (`EchoRoute`) | `larryllr/EchoRoute` | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25074823.svg)](https://doi.org/10.5281/zenodo.25074823) |
 
 ## Originality, License & Citation
 
@@ -143,6 +143,8 @@ See [`echoroute/README.md`](echoroute/README.md) and [`REPRODUCIBILITY.md`](REPR
   year          = {2026},
   month         = dec,
   publisher     = {Zenodo},
-  url           = {https://github.com/larryllr/EchoRoute}
+  doi           = {10.5281/zenodo.25074823},
+  url           = {https://doi.org/10.5281/zenodo.25074823},
+  note          = {Code: https://github.com/larryllr/EchoRoute}
 }
 ```
