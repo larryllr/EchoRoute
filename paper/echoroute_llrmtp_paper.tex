@@ -1,0 +1,743 @@
+% ============================================================================
+% Breaking Both Walls of Fine-Grained MoE Decoding:
+% Lossless Multi-Token Drafting (LLR-MTP) and Strictly Causal Working-Set
+% Routing (EchoRoute)
+% ============================================================================
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.72in]{geometry}
+\usepackage{times}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem*{remark}{Remark}
+
+\setlist[itemize]{leftmargin=1.3em, itemsep=1.5pt, topsep=2pt}
+\setlist[enumerate]{leftmargin=1.4em, itemsep=1.5pt, topsep=2pt}
+
+\title{\textbf{Breaking Both Walls of Fine-Grained MoE Decoding:\\
+Lossless Multi-Token Drafting (\texttt{LLR-MTP}) and Strictly Causal\\
+Working-Set Routing (\texttt{EchoRoute})}}
+
+\author{
+  Liangrui Li \\
+  \texttt{kuankuanllr@gmail.com}
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ============================================================================
+\begin{abstract}
+Decoding fine-grained Mixture-of-Experts (MoE) LLMs (64--512 experts per layer) hits \emph{two consecutive walls}. First, plain autoregressive (AR) decoding is serialized token by token, yet quantizing Multi-Token Prediction (MTP) drafters for sub-millisecond latency degrades multi-step acceptance (\emph{the Drafting Wall}). Second, once lossless drafting shrinks draft overhead below $1$\,ms, parallel speculative verification of $T$ tokens activates distinct experts per token, inflating the unique expert union $|U(T)| \to \min(E, TK)$ and saturating HBM bandwidth (\emph{the MoE Verification Memory Wall})---so extending draft horizon ($s{=}8 \to 12$) raises accepted tokens ($4.94 \to 5.69$) yet \emph{reduces} throughput ($455.9 \to 432.1$\,tok/s).
+
+We address both walls via a two-stage framework that explicitly separates \emph{base-model losslessness}, \emph{router-level state equivalence}, and \emph{full-model accuracy/speed trade-offs}. \textbf{Stage~1 (\texttt{LLR-MTP})} targets the Drafting Wall while preserving exact base-model verification (\textbf{14/14 bit-exact on Bilingual-14}, \texttt{spec=8 $\equiv$ spec=0} vs.\ unmodified base weights): combining exact-template 5-domain on-policy harvesting ($3.74\text{M}$ tokens), alternating Q4/Q8 QAT + stochastic top-$K$ multi-step distillation, WiSE-FT merging ($\alpha{=}0.55$), zero-calibration overlay execution, and SM120 verify tuning, \texttt{LLR-MTP} raises held-out Q4/Q2 acceptance by $+20.2\%$ to $+35.5\%$ ($\tau_8{:}~4.25 \to 5.10$, $\tau_{12}{:}~4.61 \to 6.25$) and accelerates \texttt{Qwen3.8-125B NVFP4} decode throughput on Blackwell RTX PRO 6000 from $186.1$\,tok/s (AR) to \textbf{468.7--488.4\,tok/s (2.52$\times$--2.62$\times$, 14/14 bit-exact on Bilingual-14)}. \textbf{Stage~2 (\texttt{EchoRoute})} targets the Verification Memory Wall with \textbf{zero training} by biasing tail routing toward a bounded causal working-set echo ($|\operatorname{supp}(m_{t,\ell})| \le W_{\text{cap}}$, $98$\,KB across 48L) whose state commits are bound strictly to absolute sequence positions (\texttt{EchoRoute-Block}), guaranteeing router-level state equivalence across arbitrary linear window splits while modifying tail expert selection relative to the unmodified base model. Atop \texttt{LLR-MTP} on \texttt{Qwen3.8-125B}, version-bound operating points span (all Blackwell SM120 figures are decode throughput): \texttt{EchoRoute-v7-W24-pt0.13} at \textbf{522.2\,tok/s (+10.4\% vs.\ Stage~1, 2.81$\times$ vs.\ AR)} with GSM8K-200 $83.0\%$ ($+1.0\%$), HumanEval-164 $93.29\%$ ($+0.61\%$), and $14/14$ full-model causal parity; Single-CTA fused \texttt{EchoRoute-v8-W24-pt0.13} at \textbf{526.6\,tok/s (+12.4\%, 2.83$\times$)} (speed-only sweep); \texttt{EchoRoute-v8-W12-pt0.25} at \textbf{537.7\,tok/s (+14.7\%, 2.89$\times$)} with GSM8K-200 $86.5\%$ ($+4.5\%$), HumanEval-164 $82.93\%$, $14/14$ parity, and $+7.8\%$ standalone AR ($200.7$\,tok/s); and \texttt{EchoRoute-v8-W12-pt1.0} at \textbf{557.4\,tok/s (+18.9\%, 3.00$\times$; 487.9\,tok/s wall-clock)} with GSM8K-200 $85.0\%$, HumanEval-164 $86.59\%$, and $13/14$ parity. Finally, we evaluate both Python and native CUDA deployments live on NVIDIA L4 (24\,GB, SM89): (i)~our two-preset (\texttt{balanced}, \texttt{fast}) PyTorch/Triton plugin \texttt{echoroute} on \texttt{OLMoE-1B-7B} (BF16) accelerates fixed-shape $B{=}1, T{=}16$ verification steps from $49.80$\,ms (same-kernel Triton baseline; $72.46$\,ms stock HF) to \textbf{42.76\,ms (+16.5\%)} and \textbf{40.90\,ms (+21.8\%)}, while eager single-token \texttt{model.generate()} slows by $-5.3\%$ / $-7.0\%$ ($29.19 \to 27.65$ / $27.14$\,tok/s) due to host dispatch overhead, ARC-Challenge (200q) holds at $92/200$ ($46.0\%$) \emph{only} for \texttt{balanced} ($83/200$ for \texttt{fast}), and rollback checks confirm $0$ router-level mismatches vs.\ $8/9$ / $7/9$ full-model BF16 greedy matches; (ii)~eliminating Python dispatch via a zero-spill \texttt{\_\_shared\_\_}-SRAM CUDA-Graph \texttt{EchoRoute} kernel inside native C++/CUDA \texttt{Strata} on \texttt{Qwen4-35B-A3B} (256E, $K{=}8$, 40L, UD-Q4\_K\_M), Stage~1 \texttt{LLR-MTP} operates in both a \textbf{zero-training instant mode} (30\,s Zipf cache profile + zero-train 32K Q4 head + online \texttt{Dynamic-d2t} + \texttt{MoE-Survival} stopping, using unmodified target verification: \textbf{102.20 dec / 95.91 wall} on Bilingual-14 [$1.66\times$ AR, $+16.3\%$ vs.\ same-wave official 248K MTP] and \textbf{89.67 dec / 83.55 wall} on Wave~2 \texttt{OOD-ENZH-12} [$+15.5\%$ dec / $+18.2\%$ wall vs.\ same-wave official MTP]; token-by-token AR parity was not logged for Wave~2, while Wave~1 \texttt{Strata} logs $2/14$ for official MTP $N{=}2$, $1/14$ for distilled $N{=}4$, $0/14$ for adaptive, and $1/14$ for \texttt{EchoRoute balanced} due to batch-dependent Q4/BF16 GEMMs) and an optional \textbf{45-min single-L4 distilled mode} (\texttt{LLR-MTP-32K}: \textbf{116.81 dec / 106.29 wall}, $1.96\times$ AR, $+24.4\%$ vs.\ official; Wave~1 OOD adaptive $+11.3\%$ dec / $+14.1\%$ wall), where stacking Stage~2 \texttt{EchoRoute balanced} (zero pruning) improves decode throughput across B14 (\textbf{119.36 dec / 108.45 wall, 2.00$\times$ AR}), GSM8K-100 ($116.65 \to 124.39$ dec / $87.55 \to 107.37$ wall), HumanEval-164 ($137.13 \to 138.40$ dec; wall $117.73 \to 117.45$), and MATH-100 ($134.22 \to 138.47$ dec / $125.75 \to 129.36$ wall) with \textbf{0.0\% drop on ARC-Challenge ($189/200$, 94.5\%) and HumanEval-164 ($148/164$, 90.24\%)} (MATH-100 $68 \to 71/100$; WikiText-2 PPL $7.76 \to 7.83$); and (iii)~on a 24\,GB L4 with \textbf{restricted expert cache} (\texttt{--expert-cache 5120} $= 10.98$\,GiB / $58.3\%$ coverage), naive unguarded residency biasing (\texttt{Strata \#4402}, $+1.5$ prior) explodes WikiText-2 PPL ($7.75 \to 9.47$, $+22.3\%$), collapses GSM8K ($97 \to 66/100$), and slows decoding ($84.80 \to 80.12$), whereas \textbf{\texttt{EchoRoute v2-Res}} (strictly zero-pruning, $100\%$ kept pairs) lowers the expert-cache miss rate from $6.16\% \to 1.39\%$ (\textbf{-77.4\%}), reaching $84.49 / 79.35$ B14, $107.83 / 92.80$ GSM8K, \textbf{96/100 GSM8K}, and \textbf{188/200 (94.0\%) ARC-C} ($8.13$ PPL), and \textbf{\texttt{EchoRoute v2-Res-Fast}} (gentle causal tail pruning retaining $99.96\%$ of pairs) lowers the miss rate to $1.35\%$ (\textbf{-78.1\%}), reaching \textbf{86.00 / 80.75\,tok/s} B14 and \textbf{107.99 / 93.31\,tok/s} GSM8K while matching lossless accuracy on \textbf{GSM8K (97/100, +31\,pp vs.\ \texttt{\#4402})} and \textbf{ARC-C (190/200, 95.0\%)} ($8.20$ PPL); on full 24\,GB L4, zero-pruning \texttt{EchoRoute v2\_bal} scores \textbf{192/200 (96.0\%) ARC-C}, \textbf{98/100 GSM8K}, and \textbf{151/164 (92.07\%) HumanEval-164} (vs.\ non-causal \textsc{CoPrune} at $92.5\% / 91/100 / 87.20\%$ and $9.05$ PPL).
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Sparse Mixture-of-Experts (MoE) architectures~\cite{shazeer2017outrageously,fedus2022switch,jiang2024mixtral,muennighoff2024olmoe,deepseek2024v3,yang2025qwen3} decouple parameter capacity from per-token FLOPs by activating $K \ll E$ experts per layer. Frontier MoEs push fine-grained sparsity aggressively---$E{=}64, K{=}8$ in \texttt{OLMoE-1B-7B}, $E{=}256, K{=}8$ in \texttt{Qwen3.6-35B-A3B}, and $E{=}512, K{=}10$ in \texttt{Qwen3.8-125B}. During low-batch interactive decoding, however, fine-grained MoEs encounter \textbf{two consecutive hardware walls}:
+
+\paragraph{Wall 1: The Lossless Drafting Wall.}
+Autoregressive (AR) decoding on \texttt{Qwen3.8-125B NVFP4} runs at $186.1$\,tok/s ($5.37$\,ms/token) on a $1.792$\,TB/s Blackwell RTX PRO 6000~\cite{nvidia2024blackwell}. Speculative decoding~\cite{leviathan2023fast,chen2023accelerating,cai2024medusa,li2024eagle,li2025eagle3,gloeckle2024better} drafts $K_{\text{draft}}$ tokens and verifies them in parallel. For 125B MoEs with a native 2.7B Multi-Token Prediction (MTP) MoE head (512E, top-10), quantizing dense projections to Q4, experts to Q2, and routing to top-6/8 for sub-millisecond drafting degrades multi-step acceptance length ($\tau_{12}: 5.01 \to 4.61$ tokens) and suffers off-policy exposure bias.
+
+\paragraph{Wall 2: The MoE Verification Memory Wall.}
+Solving Wall~1 exposes an inverted scaling law. In dense Transformers, verifying $T \in [4,16]$ tokens takes nearly the same time as $T{=}1$ because weights are shared. In fine-grained MoEs, independent per-token routing expands the layer-averaged unique expert union $|U(T)|$ rapidly toward $\min(E, TK)$. On \texttt{Qwen3.8-125B NVFP4}, once Stage~1 (\texttt{LLR-MTP}) lowers drafting to $0.80\text{--}0.87$\,ms ($<9\%$ of window time), verifying $T{=}5.15$ tokens loads $|U|{=}32.16$ unique experts per layer ($3.22\times$ single-token HBM traffic), pushing verification latency from $5.37$\,ms ($T{=}1$) to $8.57$\,ms ($91\%$ of window time). Empirically, extending the lossless draft horizon from $s{=}8$ to $s{=}12$ raises accepted tokens ($4.94 \to 5.69$) yet \emph{reduces} throughput ($455.9 \to 432.1$\,tok/s).
+
+Prior attempts to reduce verification traffic fall into three buckets: (i) \emph{non-causal window-level expert pruning} (companion work \textsc{LuckySpec}~\cite{li2026luckyspec}, combining \textsc{CoPrune} and \textsc{DriftGuard}), which inspects all $T$ draft tokens simultaneously and drops low-frequency singletons---breaking autoregressive causality (\texttt{spec=W $\neq$ spec=0}) and providing $+0.0\%$ gain at $T{=}1$; (ii) \emph{passive offloading caches}~\cite{eliseev2023fast,xue2024moe,hwang2024pre}, which accept the router's uncoordinated stream passively; and (iii) \emph{training-free cache-aware routing}~\cite{skliar2024cache}, which biases sequential single-token routing toward cached experts without addressing parallel speculative window partitioning or deterministic state rollback.
+
+\paragraph{Our Full-Stack Architecture and Explicit Consistency Hierarchy.}
+We separate three frequently conflated properties---(1) \emph{base-model bit-exactness} (empirically verified on tested SM120 configurations), (2) \emph{router-level causal state equivalence across window splits} (proved for absolute-position block commits), and (3) \emph{full-model accuracy and generation parity}---across a clean two-stage stack:
+\begin{itemize}
+  \item \textbf{Stage 1 --- \texttt{LLR-MTP} (Draft Side, Unmodified Target Verification; 14/14 Bit-Exact on Tested SM120 Configs):} Combines an \emph{instant zero-training mode} (30\,s empirical Zipf cache profiling, zero-train 32K Q4 head, online \texttt{Dynamic-d2t} vocabulary caching, and GDN-aware \texttt{MoE-Survival} stopping---reaching $102.20$\,tok/s B14 and $89.67$\,tok/s Wave~2 OOD on L4 \texttt{Qwen4-35B}) with optional on-policy multi-step QAT + stochastic top-$K$ distillation and WiSE-FT~\cite{wortsman2022robust} merging ($\alpha{=}0.55$). Accelerates \texttt{Qwen3.8-125B} decode throughput from $186.1 \to 468.7\text{--}488.4$\,tok/s (\textbf{2.52$\times$--2.62$\times$, 14/14 bit-exact on tested SM120 Bilingual-14}).
+  \item \textbf{Stage 2 --- \texttt{EchoRoute} (Router/Verify Side, Zero-Training Causal Working-Set \& Residency Routing):} Uses historical routing and optional VRAM-residency awareness to increase expert reuse via a bounded causal working-set echo ($W_{\text{cap}}$ slots), dimensionless static per-layer scaling, Core-Tail protection with strictly causal margin gating (\texttt{EchoRoute-Ada}) and GDN/QSA depth protection, optional causal cold-singleton pruning (\texttt{EchoRoute-Prune}), and absolute-position block commits (\texttt{EchoRoute-Block}) with Single-CTA kernel fusion. \texttt{EchoRoute} modifies tail expert selection relative to the unmodified base model (and is therefore \emph{not} base-model lossless), while absolute-position block implementations guarantee exact router-level state equivalence across arbitrary linear window splits (Theorem~\ref{thm:causal}). Atop \texttt{LLR-MTP} on \texttt{Qwen3.8-125B}, separate version-bound points achieve \textbf{522.2\,tok/s} (\texttt{v7-W24-pt0.13}, $83.0\%$ GSM8K, $93.29\%$ HE164, $14/14$ parity), \textbf{526.6\,tok/s} (\texttt{v8-W24-pt0.13}, fused speed sweep), \textbf{537.7\,tok/s} (\texttt{v8-W12-pt0.25}, $86.5\%$ GSM8K, $82.93\%$ HE164, $14/14$ parity, $+7.8\%$ AR $T{=}1$), and \textbf{557.4\,tok/s} (\texttt{v8-W12-pt1.0}, $85.0\%$ GSM8K, $86.59\%$ HE164, $13/14$ parity).
+  \item \textbf{Standalone Drop-In Plugin (\texttt{echoroute}), Native L4 CUDA (\texttt{Qwen4-35B-A3B} in \texttt{Strata}), \& Restricted-Cache Offload Showdown:} Packages Stage~2 into a two-preset (\texttt{balanced}, \texttt{fast}) PyTorch/Triton plugin on NVIDIA L4 (\texttt{OLMoE-1B-7B}) with transparent side-by-side reporting of fixed-shape verify steps ($+16.5\% / +21.8\%$) vs.\ eager \texttt{model.generate()} ($-5.3\% / -7.0\%$). Migrating the unified Stage~1+2 stack to native C++/CUDA \texttt{Strata} on the same 24\,GB L4 running \texttt{Qwen4-35B-A3B} ($256\text{E}$, 40L) converts PyTorch dispatch overhead into \textbf{real native L4 speedups} ($59.58 \to 116.81$ [\texttt{LLR-MTP-32K}] $\to \mathbf{119.36}$ dec / $108.45$ wall [\texttt{+ EchoRoute balanced}, $2.00\times$ AR, $0.0\%$ drop on ARC-C and HumanEval-164]), lowers the restricted-cache ($10.98$\,GiB) expert-cache miss rate from $6.16\%$ to $1.39\%$ ($-77.4\%$, zero-pruning \texttt{v2-Res}, $96/100$ GSM8K) and $1.35\%$ ($-78.1\%$, $99.96\%$-kept \texttt{v2-Res-Fast}, $97/100$ GSM8K, $+31$\,pp and $+8.23$\,tok/s over upstream \texttt{Strata \#4402}~\cite{strata2026}), and pairs with a strict 12-scenario EN/ZH OOD audit (\texttt{OOD-ENZH-12}) and honest \textsc{LuckySpec}~\cite{li2026luckyspec} co-design audit on Blackwell and L4.
+\end{itemize}
+
+% ============================================================================
+\section{Empirical Performance Model of Both Decoding Walls}
+\label{sec:physics}
+
+Consider an $L$-layer sparse MoE Transformer with $E$ routed experts per layer, top-$K$ routing, and per-expert weight footprint $S_{\text{exp}}$ bytes (gate, up, and down projections). During speculative decoding with draft horizon $K_{\text{draft}}$, verification window length $T = K_{\text{draft}} + 1$, and mean accepted tokens per window $\text{tpw}(K_{\text{draft}})$, throughput is:
+\begin{equation}
+  \text{TPS} \;=\; \frac{\text{tpw}(K_{\text{draft}})}{t_{\text{draft}}(K_{\text{draft}}) + t_{\text{verify}}\!\left(T, |U(T)|\right)}.
+  \label{eq:e2e_tps}
+\end{equation}
+Because small-window sparse expert GEMMs ($T \le 16$) operate at low arithmetic intensity ($1\text{--}4$ FLOPs/byte vs.\ $>250$ FLOPs/byte Tensor Core ridge points on Ada/Blackwell), verification latency scales approximately linearly with the layer-averaged unique expert count $|U(T)| = \frac{1}{L}\sum_{\ell=1}^L |U_\ell(T)|$:
+\begin{equation}
+  t_{\text{verify}}(T, |U|) \;=\; t_{\text{fixed}} + c_T (T - 1) + \frac{L \cdot S_{\text{exp}}}{\text{BW}_{\text{eff}}} \cdot |U|,
+  \label{eq:timing_law}
+\end{equation}
+where $t_{\text{fixed}}$ aggregates non-MoE single-token costs (attention, shared expert, norms, LM-head, graph dispatch), $c_T$ captures per-token attention/linear compute growth, and $\text{BW}_{\text{eff}}$ is effective HBM bandwidth.
+
+\paragraph{Calibration on Blackwell SM120 and the Verification Wall Paradox.}
+Fitting Eq.~\eqref{eq:timing_law} to four live anchors on \texttt{Qwen3.8-125B NVFP4-DQ6\_K} ($L{=}48, E{=}512, K{=}10, S_{\text{exp}}{=}2.35$\,MB in NVFP4) on NVIDIA RTX PRO 6000 Blackwell (98\,GB, 188 SMs, $1.792$\,TB/s HBM3e) yields $<0.6\%$ fit residual across $T \in [1, 7], |U| \in [10.6, 32.2]$:
+\begin{equation}
+\begin{aligned}
+  t_{\text{verify}}(T, |U|) \;=\;& 4.49\text{\,ms} + 0.293\,(T - 1)\text{\,ms} \\
+  &+ 0.0879\,|U|\text{\,ms}.
+\end{aligned}
+  \label{eq:g4_law}
+\end{equation}
+The fitted slope $0.0879$\,ms/$|U|$ corresponds to $48 \times 2.35\text{\,MB} = 112.8$\,MB per unique expert streamed at $\text{BW}_{\text{eff}} = 1,283$\,GB/s ($71.6\%$ of peak HBM bandwidth). Equation~\eqref{eq:g4_law} explains why Stage~1 drafting alone saturates:
+\begin{itemize}
+  \item At Stage~1 \texttt{LLR-MTP} ($T{=}5.15, |U|{=}32.16$), sparse MoE reads account for $0.0879 \times 32.16 = 2.83$\,ms of $8.57$\,ms verification ($f_{\text{MoE}} = 33.0\%$), while drafting takes only $0.81$\,ms ($8.6\%$ of the $9.38$\,ms window).
+  \item Extending draft horizon from $s{=}8$ to $s{=}12$ raises accepted tokens ($4.94 \to 5.69$, $+15.2\%$), but inflates $(T{-}1)$ and $|U(T)|$, pulling throughput \emph{down} from $455.9 \to 432.1$\,tok/s (\S\ref{sec:llrmtp_results}).
+\end{itemize}
+
+\paragraph{Fixed-Assumption Fitted Speedup Estimate and Cross-Hardware Scaling.}
+Under the fixed assumptions of Eq.~\eqref{eq:g4_law}---holding draft acceptance ($\text{tpw} = 4.40$), window length ($T = 5.15$), draft latency ($0.81$\,ms), and grouped-GEMM efficiency constant---reducing $|U|$ from $32.16$ down to the unpruned single-token count $K = 10.0$ saves $0.0879 \times 22.16 = 1.95$\,ms ($9.38 \to 7.43$\,ms/window), giving a fitted reference estimate of:
+\begin{equation}
+\begin{aligned}
+  \widehat{\Delta}_{\text{fit}}(\text{G4, NVFP4}) \;=\;& \frac{9.38}{7.43} - 1 \;=\; \mathbf{+26.2\%} \\
+  &\text{(}\approx 592\text{--}599\text{\,tok/s at fixed tpw)}.
+\end{aligned}
+  \label{eq:fitted_est}
+\end{equation}
+This is strictly a fixed-assumption linear model estimate rather than a hard bound: causal pruning can drop $|U|$ below $K$ on easy steps, while grouped-GEMM straggler effects (\S\ref{sec:codesign}) or acceptance changes shift actual latency. Conversely, on lower-bandwidth HBM GPUs (NVIDIA L4 $300$\,GB/s, A100 BF16) or PCIe-offloaded consumer GPUs, $f_{\text{MoE}}$ rises from $33\%$ to $68\text{--}91\%$, amplifying identical $|U|$ reductions into much larger relative latency savings. When $S_{\text{exp}}$ is tiny ($1.76$\,MB/expert in \texttt{Qwen3.6-35B-A3B NVFP4} on $1.8$\,TB/s Blackwell), reducing $|U|$ by $10$ experts saves only $\approx 0.20$\,ms (\S\ref{sec:cross_arch}).
+
+% ============================================================================
+\section{Stage 1: \texttt{LLR-MTP} --- Lossless Long-Range Multi-Token Drafting}
+\label{sec:llrmtp}
+
+Stage~1 (\texttt{LLR-MTP}) pushes lossless speculative drafting on \texttt{Qwen3.8-125B}'s native 2.7B MTP MoE head (512E, top-10, QSA+HC) via four coordinated techniques, maintaining exact base-model verification (\textbf{14/14 bit-exact on Bilingual-14}, \texttt{spec=8 $\equiv$ spec=0}):
+
+\subsection{Exact-Template 5-Domain On-Policy Trajectory Harvesting}
+Static offline corpora induce exposure bias under production chat templates (\texttt{enable\_thinking=false}) and multilingual/code workloads. We harvest a balanced 5-domain dataset directly from the live 125B target model:
+\begin{itemize}
+  \item \textbf{Scale \& Composition:} $5,063$ total sequences ($3,741,123$ tokens), comprising $4,494$ strict on-policy target rollouts ($3,351,411$ tokens, \textbf{89.58\%}) plus $569$ anchor corpus sequences across English ($811$), Chinese ($917$), Code ($1,297$), Math ($969$), and Structured JSON ($1,069$).
+  \item \textbf{Cost \& Separation:} Parallel rollout generation takes $21.04$\,min, followed by $24.51$\,min of hidden-state harvesting, with zero overlap against evaluation prompts (Bilingual-14, GSM8K-200, HumanEval-164).
+\end{itemize}
+
+\subsection{Mixed-Precision QAT, Stochastic Top-$K$, and Self-Rollout Distillation}
+Running the 2.7B MTP head in Q8\_0 at top-10 takes $1.01$\,ms per draft window; naively quantizing dense layers to Q4, experts to Q2, and routing to top-6/8 lowers draft latency to $0.80\text{--}0.87$\,ms but drops held-out step-0 acceptance ($\tau_{12}: 5.01 \to 4.61$). To close this gap, \texttt{LLR-MTP} jointly trains MTP dense projections and Rank-64 Expert LoRA~\cite{hu2022lora} ($2,609$ steps, $200.5$\,min on 1 Blackwell GPU) under deployment-matched stochastic perturbations:
+\begin{enumerate}
+  \item \textbf{Alternating Q4/Q8 QAT:} Each step stochastically applies Q4 or Q8 fake quantization to MTP dense projections (with Q2 expert overlays) so one checkpoint serves both fast Q4 and high-precision Q8 modes.
+  \item \textbf{Stochastic MTP Top-$K$ ($K_{\text{mtp}} \in \{6, 10\}$):} Randomly trimming MTP fan-out from top-10 to top-6 concentrates predictive capacity into top-ranked MTP experts, stabilizing inference at $K_{\text{mtp}} \in \{6, 8\}$.
+  \item \textbf{Multi-Step Self-Rollout KL Distillation:} Unrolls the MTP head across $K_{\text{draft}}$ consecutive speculative steps conditioned on its own predicted states, minimizing forward KL divergence to exact target logits at all depths.
+\end{enumerate}
+
+\subsection{WiSE-FT Interpolation, Zero-Calib Overlay, and SM120 Verify Tuning}
+Interpolating distilled weights $\theta_{\text{ft}}$ with pretrained native MTP weights $\theta_0$ via WiSE-FT~\cite{wortsman2022robust},
+\begin{equation}
+  \theta_{\text{LLR-MTP}}(\alpha) \;=\; (1 - \alpha)\,\theta_0 \;+\; \alpha\,\theta_{\text{ft}},
+  \label{eq:wise_mtp}
+\end{equation}
+peaks at \textbf{$\alpha{=}0.55$} with hybrid \textbf{Q4-dense / Q2-expert / top-8} quantization (\texttt{W\_a55\_q4\_k8}), zero runtime MTP recalibration (\texttt{CALIB=0}), and bit-exact SM120 verify tuning (\texttt{NVFP4\_DOWN\_PRE=1}, \texttt{DEC\_GY=48}), delivering $488.4$\,tok/s at $14/14$ bit-exact base-model parity.
+
+\subsection{Zero-Training Instant Deployment Mode (\texttt{Dynamic-d2t} \& MoE-Survival)}
+\label{sec:llrmtp_ztrain}
+When gradient fine-tuning is unavailable or immediate deployment on unseen domains is required, Stage~1 \texttt{LLR-MTP} runs in a \textbf{zero-training mode under unmodified target verification} (leaving the target model's routing and speculative acceptance criterion untouched; Wave~2 scripts did not log token-by-token parity against AR, and empirical parity in \texttt{Strata} depends on batch GEMM determinism, \S\ref{sec:qwen4_l4}), folding four lightweight runtime mechanisms directly into the same \texttt{d2t}+Q4 drafter stack:
+\begin{enumerate}
+  \item \textbf{30\,s Empirical Zipf Cache Profiling:} Replaces uniform dummy expert residency tables with a single 30-second pass over disjoint prompts ($581\text{K}$ routing hits on \texttt{Qwen4-35B}; top-60\% experts cover $92.3\%$ of hits, top-80\% cover $98.6\%$).
+  \item \textbf{Zero-Training Balanced 32K Q4 Draft Head:} Partitions the 32,768-row \texttt{d2t} table into $20{,}000$ high-frequency core tokens, $10{,}720$ bilingual CJK tokens, and $2{,}048$ reserved dynamic slots without any training corpus.
+  \item \textbf{Online \texttt{Dynamic-d2t} Cache (\texttt{STRATA\_DYN\_D2T=2048}):} On every request, missing prompt tokens and accepted OOV decode tokens are copied dynamically from the host LM head into the $2{,}048$ dynamic Q4 rows (zero base-model drift), directly curing OOD/CJK vocabulary bottlenecks ($+3.53$\,tok/s OOD jump in \S\ref{sec:qwen4_l4}).
+  \item \textbf{GDN-Aware \texttt{MoE-Survival} Adaptive Stopping (\texttt{STRATA\_MOE\_SURVIVAL=0.35}):} Instead of per-token confidence floors (\texttt{--spec-min-p}), halts drafting once cumulative chain survival $\prod_{j=1}^k p_j < \theta_{\text{surv}}$, aligning draft length directly with fine-grained MoE verification's linear $|U(T)|$ cost and avoiding GDN linear-recurrence over-drafting.
+\end{enumerate}
+
+% ============================================================================
+\section{Stage 2: \texttt{EchoRoute} --- Strictly Causal Working-Set MoE Routing}
+\label{sec:echoroute}
+
+Once Stage~1 compresses drafting to $<9\%$ of window latency, Stage~2 (\texttt{EchoRoute}) directly compresses verification $|U(T)|$ inside the MoE router with \textbf{zero training}, using historical routing to increase expert reuse while binding state commits strictly to absolute sequence positions.
+
+\subsection{Bounded Causal Working-Set Echo Memory}
+\label{sec:ws}
+For each MoE layer $\ell \in \{0,\dots,L{-}1\}$ and sequence in a batch, \texttt{EchoRoute} maintains a causal working-set echo $m_{t,\ell} \in [0, 1]^E$ ($E \times 4$\,bytes/layer; $98$\,KB total across 48L for $E{=}512$). Let $z_{t,\ell} \in \mathbb{R}^E$ be raw router logits at token $t$.
+
+On moderate-$E$ models (e.g., $E{=}64, K{=}8$), an unbounded trace saturates ($>75\%$ experts non-zero), collapsing the working-set preference into a uniform shift. \texttt{EchoRoute} enforces a strict support cap and noise floor:
+\begin{align}
+  \left|\operatorname{supp}(m_{t,\ell})\right| &\le W_{\text{cap}}, \label{eq:wcap} \\
+  m_{t,\ell}[e] < \epsilon_{\text{mem}} &\Rightarrow m_{t,\ell}[e] \leftarrow 0, \label{eq:eps}
+\end{align}
+with $\epsilon_{\text{mem}} = 0.05$ and $W_{\text{cap}} \in \{12, 20, 24\}$. When kept experts $H \subseteq [E]$ commit at a block boundary with decay $\rho = (1 - \beta)^B$:
+\begin{enumerate}
+  \item \textbf{Decay \& Refresh:} Resident entries ($m[e] > 0$) decay by $\rho$; hits ($e \in H$) refresh to $1.0$ (\texttt{MaxDecay}) or $\min(1, \rho m[e] + 1 - \rho)$ (\texttt{EMA}), while unhit entries below $\epsilon_{\text{mem}}$ are evicted.
+  \item \textbf{Recency-and-Activity Eviction:} New arrivals ($e \in H \setminus \operatorname{supp}(m)$) enter at $1.0$ (\texttt{MaxDecay}) or $1 - \rho$ (\texttt{EMA}). If candidate support exceeds $W_{\text{cap}}$, active-this-block hits beat decayed unhit slots while permitting new core experts to rotate in cleanly without lock-in (deterministic lowest-expert-ID tie-breaking).
+\end{enumerate}
+
+\subsection{Dimensionless Static Per-Layer Logit Normalization}
+Raw router logit dispersion varies by $2\times\text{--}3\times$ across depth ($\sigma_\ell \in [0.52, 1.20]$ on OLMoE; $[0.73, 1.25]$ on 125B). A single $<0.55$\,s calibration pass on a 128-token snippet records static per-layer dispersion:
+\begin{equation}
+\begin{aligned}
+  \sigma_\ell &= \mathbb{E}_{t \in \mathcal{D}_{\text{cal}}}\!\left[\operatorname{std}(z_{t,\ell})\right], \\
+  \gamma_\ell &= \tilde{\gamma}\,\sigma_\ell.
+\end{aligned}
+  \label{eq:static_std}
+\end{equation}
+The single dimensionless boost $\tilde{\gamma}$ transfers across 64E, 256E, and 512E models, improving WikiText-2 PPL by $-1.30$ and Blackwell ARC-C by $+3.80\%$ over raw unscaled boosting (\S\ref{sec:ablations}).
+
+\subsection{Core-Tail Protection and Causal \texttt{EchoRoute-Prune}}
+\label{sec:core_tail}
+To prevent history-based boosting from displacing primary semantic experts on topic or syntax transitions, \texttt{EchoRoute} protects the raw top-$k_{\text{core}}$ experts verbatim and applies the causal echo boost only to the remaining $K - k_{\text{core}}$ tail slots:
+\begin{align}
+  \mathcal{C}_t &= \operatorname{TopK}_{k_{\text{core}}}(z_{t,\ell}), \label{eq:core}\\
+  \mathcal{T}_t &= \operatorname{TopK}_{K - k_{\text{core}}}\!\big(\tilde{z}_{t,\ell}\big|_{[E]\setminus \mathcal{C}_t}\big), \label{eq:tail}
+\end{align}
+where $\tilde{z}_{t,\ell} = z_{t,\ell} + \gamma_\ell m_{t,\ell}$ and $\mathcal{S}_t = \mathcal{C}_t \cup \mathcal{T}_t$ ($k_{\text{core}}{=}2$ for $K{\le}8$; $k_{\text{core}}\in\{2,3\}$ for $K{\ge}10$). Even when $\tau{=}0$ (no pruning), $\mathcal{T}_t$ intentionally differs from unmodified top-$K$ tail routing; \texttt{EchoRoute} is therefore a routing modification rather than a base-model-lossless transform. Routing weights always use \emph{unboosted raw logits}:
+\begin{equation}
+  p_t[e] \;=\; \frac{\exp(z_{t,\ell}[e])}{\sum_{j \in \mathcal{S}_t} \exp(z_{t,\ell}[j])}, \qquad e \in \mathcal{S}_t
+  \label{eq:raw_weights}
+\end{equation}
+(or full-softmax subset when \texttt{norm\_topk\_prob=False}, with top-$K$ relative share $p_{\text{rel}}[e] = p_t[e] / \sum_{j \in \mathcal{S}_t} p_t[j]$).
+
+\paragraph{Causal Cold-Singleton Pruning (\texttt{EchoRoute-Prune}).}
+When $\tau > 0$, $\operatorname{supp}(m_{t,\ell}) \neq \emptyset$, and layer $\ell \in [\ell_s, \ell_e)$ protects the first and final transformer layers, \texttt{EchoRoute-Prune} keeps all core experts ($r < \max(1, k_{\text{core}})$) and all working-set hits ($m_{t,\ell}[e] > 0$) unconditionally, shedding only weak cold tail slots:
+\begin{equation}
+\begin{aligned}
+  \text{keep}(e, r) \;=\; \mathbb{I}\Big[& r < \max(1, k_{\text{core}}) \\
+  &\lor\; m_{t,\ell}[e] > 0 \;\lor\; p_{\text{rel}}[e] \ge \tau \Big],
+\end{aligned}
+  \label{eq:prune}
+\end{equation}
+renormalizing surviving weights over kept slots (preserving total mass $Z_t = \sum_{j \in \mathcal{S}_t} p_t[j]$):
+\begin{equation}
+  w_t[e] \;=\; \frac{\text{keep}(e,r)\,p_t[e]}{\sum_{j \in \mathcal{S}_t} \text{keep}(j,r_j)\,p_t[j]} \cdot Z_t,
+  \label{eq:renorm}
+\end{equation}
+and excluding pruned slots from updating $m_{t,\ell}$. Because Eq.~\eqref{eq:prune} reads only $(z_{t,\ell}, m_{t,\ell})$, it remains strictly causal and also sheds cold tail slots on standalone AR ($T{=}1$) decoding.
+
+\subsection{\texttt{EchoRoute-Block} and Router-Level Rollback Equivalence}
+\label{sec:block}
+Token-by-token updates ($B{=}1$) serialize state transitions across a $T$-token window. \textbf{\texttt{EchoRoute-Block}} binds working-set commits strictly to \emph{absolute sequence-position boundaries} $t \equiv 0 \pmod{B}$ ($B \in \{4, 8\}$). Within block $q = \lfloor t / B \rfloor$, every token $t \in [qB, (q{+}1)B)$ reads the identical frozen state $m^{(q)}_\ell$, accumulates its kept expert indices into a bitset $u^{(q)}_\ell \subseteq [E]$, and commits $m^{(q+1)}_\ell \leftarrow \mathcal{U}(m^{(q)}_\ell, u^{(q)}_\ell)$ only when position $(q{+}1)B - 1$ completes.
+
+\begin{theorem}[Router-Level State Equivalence for Absolute-Position Block Commits]
+\label{thm:causal}
+Consider an \texttt{EchoRoute-Block} implementation that commits working-set state strictly at absolute sequence-position boundaries $t \equiv 0 \pmod{B}$ (as in our SM120 \texttt{basalt} kernel and \texttt{echoroute} Python/Triton plugin). Fix a layer $\ell$, an initial router state $(m_\ell, u_\ell, t_0)$, deterministic top-$K$ and eviction tie-breaking, and a fixed sequence of input router logits $z_{t_0:t_0+n_{\text{keep}}-1}$. Consider a \emph{linear} speculative verification window of length $W \ge n_{\text{keep}}$ whose prefix logits match $z_{t_0:t_0+n_{\text{keep}}-1}$ identically and which records per-position snapshots $\{(m_{\text{snap}}[s], u_{\text{snap}}[s])\}_{s=0}^{W-1}$. If $n_{\text{keep}} \in \{1,\dots,W\}$ tokens are accepted and the router commits $(m_\ell, u_\ell, \text{pos}) \leftarrow (m_{\text{snap}}[n_{\text{keep}}{-}1], u_{\text{snap}}[n_{\text{keep}}{-}1], t_0 + n_{\text{keep}})$, then the selected expert indices, renormalized weights, and post-commit router state are identical to executing $n_{\text{keep}}$ sequential $T{=}1$ router steps on the same input logits.
+\end{theorem}
+\begin{proof}
+By induction on absolute position $t \in \{t_0,\dots,t_0{+}n_{\text{keep}}{-}1\}$. Because commits occur strictly at absolute boundaries $t \equiv 0 \pmod{B}$, the echo vector $m_\ell(t)$ read at position $t$ depends solely on committed prefix positions $\{0,\dots, B\lfloor t/B\rfloor - 1\} < t$, independent of window size $W$. Within block $q = \lfloor t/B\rfloor$, given identical input logits $z_t$ and deterministic tie-breaking, every prefix token $s < n_{\text{keep}}$ produces the identical kept expert set $H_s$, and the snapshot bitset $u_{\text{snap}}[s] = u_{\text{in}} \cup \bigcup_{j \le s,\, \lfloor (t_0+j)/B\rfloor = q} H_j$ contains only prefix positions $\le t_0 + s$. Whenever $(t_0{+}s{+}1) \bmod B = 0$, the deterministic update $\mathcal{U}(m^{(q)}, u_{\text{snap}}[s])$ yields the identical post-block state $m_{\text{snap}}[s]$. Restoring slot $n_{\text{keep}}{-}1$ discards all contributions from rejected suffix positions $s \ge n_{\text{keep}}$, completing the induction.
+\end{proof}
+
+\begin{remark}[Scope: Tree Verification, Full-Model Drift, and Per-Token \texttt{Strata} Kernels]
+\textbf{(1)~Tree verification:} Slot index $n_{\text{keep}}{-}1$ applies \emph{only} to linear verification chains. For speculative tree verification, snapshots must be indexed per tree node (accumulating $u$ strictly along tree ancestors) and restored using the \emph{terminal accepted node ID} on the accepted root-to-leaf path.
+\textbf{(2)~Full-model generation:} Theorem~\ref{thm:causal} guarantees \emph{router-level} invariance for fixed input logits. End-to-end multi-layer token identity additionally requires batch-size-invariant floating-point reductions across attention and MoE GEMMs: in deterministic SM120 FP4, full-model \texttt{spec=8 $\equiv$ spec=0} holds on $14/14$ tested Bilingual-14 prompts for \texttt{v6}, \texttt{v7-W24-pt0.13}, and \texttt{v8-W12-pt0.25}, and $13/14$ for \texttt{v8-W12-pt1.0}; in BF16 Triton \texttt{OLMoE-1B-7B} on L4, batch-dependent GEMM rounding produces $8/9$ (\texttt{balanced}) and $7/9$ (\texttt{fast}) greedy matches despite $0$ router-level mismatches (\S\ref{sec:l4}); and in \texttt{Strata q4\_lite} on L4, batch-dependent Q4/BF16 reductions cause even unmodified official MTP ($N{=}2$) to match AR token-for-token on only $2/14$ prompts (\S\ref{sec:qwen4_l4}).
+\textbf{(3)~Per-token \texttt{Strata} kernels \& residency masks:} Unlike the $B{>}1$ absolute-position block-commit formulation in Theorem~\ref{thm:causal}, our \texttt{Strata} kernels (\texttt{echoroute\_strata.cuh}, \texttt{echoroute\_v2\_strata.cuh}) update $m_{t,\ell}$ sequentially per token ($B{=}1$), restore the accepted position snapshot via \texttt{d\_commit[1]}, and optionally incorporate prefill seeding plus a static per-layer VRAM-residency mask (\texttt{res\_layer}). Per-token snapshot commit remains strictly causal for a fixed residency table, while exact end-to-end equivalence to $T{=}1$ AR still depends on \texttt{Strata}'s underlying GEMM determinism.
+\end{remark}
+
+\begin{algorithm}[t]
+\caption{\texttt{EchoRoute} Causal Block Routing (Layer $\ell$)}
+\label{alg:echoroute}
+\begin{algorithmic}[1]
+\REQUIRE Logits $z_{t_0:t_0+S-1}$, state $(m, u, t_0)$, $\gamma_\ell{=}\tilde{\gamma}\sigma_\ell$, $\beta$, $k_{\text{core}}$, $W_{\text{cap}}$, $\tau$, $B$.
+\FOR{each sub-block $z_{\text{blk}}$ of length $n_{\text{blk}} = \min(S{-}t,\; B - ((t_0{+}t) \bmod B))$}
+  \STATE $\mathcal{C} \leftarrow \operatorname{TopK}_{k_{\text{core}}}(z_{\text{blk}})$ \COMMENT{Raw core protected}
+  \STATE $\mathcal{T} \leftarrow \operatorname{TopK}_{K-k_{\text{core}}}((z_{\text{blk}} + \gamma_\ell m)|_{[E]\setminus\mathcal{C}})$
+  \STATE $\mathcal{S} \leftarrow \mathcal{C} \cup \mathcal{T}$; \; $p \leftarrow \operatorname{Softmax}(z_{\text{blk}}[\mathcal{S}])$; \; $p_{\text{rel}} \leftarrow p / \sum p$
+  \IF{$\tau > 0$ \AND $\operatorname{supp}(m) \neq \emptyset$}
+    \STATE $\text{keep}[r] \leftarrow (r < \max(1, k_{\text{core}})) \lor (m[\mathcal{S}[r]] > 0) \lor (p_{\text{rel}}[r] \ge \tau)$
+    \STATE $w \leftarrow \text{renormalize}(p \odot \text{keep})$
+  \ELSE
+    \STATE $\text{keep} \leftarrow \mathbf{1}$; \; $w \leftarrow p$
+  \ENDIF
+  \STATE $u \leftarrow u \cup \{e \in \mathcal{S} : \text{keep}(e) = 1\}$
+  \IF{$(t_0 + t + n_{\text{blk}}) \bmod B = 0$}
+    \STATE $m \leftarrow \operatorname{BoundedUpdate}(m, u, (1{-}\beta)^B, W_{\text{cap}}, \epsilon_{\text{mem}})$; \; $u \leftarrow \emptyset$
+  \ENDIF
+\ENDFOR
+\RETURN $(\mathcal{S}, w, m, u)$ (plus per-step snapshots if verifying)
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Single-CTA SM120 Kernel Fusion and Warp-Parallel Bitonic Commit}
+\label{sec:sm120}
+In our native C++/CUDA SM120 engine (\texttt{basalt v8.2}, sources included in our release bundle), naive standalone causal routing took $2.30$\,ms across 48 layers. Three hardware-software refinements eliminate routing overhead:
+\begin{enumerate}
+  \item \textbf{32-Lane Branchless Bitonic Sort + L1 Bitset (\texttt{v5/v6}):} Because $W_{\text{cap}} + (K - k_{\text{core}}) \le 32$, candidate merging fits in one 32-thread warp register file via a branchless 15-step Bitonic network~\cite{batcher1968sorting} (\texttt{\_\_shfl\_xor\_sync}), cutting 48-layer latency from $2.30$\,ms to $0.191$\,ms ($3.98\,\mu\text{s}$/L at $B{=}8$).
+  \item \textbf{Single-CTA Zero-Bubble Fusion (\texttt{v8}):} Fusing \texttt{route\_one\_token\_bitonic} directly into \texttt{resident\_plan\_kernel} (\texttt{<<<1, 256>>>}, $48$ regs/thread, \texttt{LOCAL: 0}, $17.9$\,KB shared memory) eliminates $48$ CUDA Graph nodes and $48$ PDL barriers ($+2.1\%$ free end-to-end throughput).
+  \item \textbf{$O(1)$-Pass Warp-Parallel Bitonic Commit (\texttt{v8.1/v8.2}):} A $\gamma = 10^{-6}$ diagnostic isolated $+0.30$\,ms of serial eviction latency inside $B{=}4$ \texttt{block\_commit\_step}; replacing the serial 16-word bitset loop with a warp-parallel \texttt{\_\_popc} prefix scan + single Bitonic eviction recovers $-0.27$ to $-0.31$\,ms/window ($8/8$ C++ unit tests passing).
+  \item \textbf{Residency-Aware, Margin-Gated \texttt{EchoRoute v2} (\texttt{Strata} SM89):} For hybrid GDN/QSA MoEs and consumer-GPU partial-VRAM offloading, \texttt{echoroute\_v2\_strata.cuh} fuses routing and Strata's resident expert planner into one zero-spill 32-lane CTA (\texttt{route\_and\_plan\_256x8}, eliminating $-3.18$\,tok/s unfused hook overhead), seeds $m_{0,\ell}$ from the trailing $16$ prefill tokens, and protects quality via three strictly causal guards: (i)~\emph{tail-only residency bias \& residency-gated echo} ($g_{\text{res}}\sigma_\ell\,\mathbb{I}[\text{res}_\ell[e]{\ge}0]$ restricted strictly to ranks $r \ge k_{\text{core}}$, with only VRAM-resident experts refreshing $m_{t,\ell}$); (ii)~\emph{causal margin gating} (\texttt{EchoRoute-Ada}), reverting any tail swap whose raw-logit gap $z_{\text{raw}} - z_{\text{cand}} > \delta_{\text{ada}}\sigma_\ell$; and (iii)~\emph{GDN/QSA depth protection}, elevating $k_{\text{core}} \ge 3$, halving boost, and disabling pruning on QSA attention and final-4 layers.
+\end{enumerate}
+
+\subsection{Minimalist Drop-In Plugin (\texttt{echoroute}) \& Caller Contract}
+\label{sec:plugin}
+To avoid mode sprawl in PyTorch/HuggingFace deployments, we ship \texttt{echoroute} (\texttt{v1.0.0}, symbol-level release of the benchmarked \texttt{coact\_moe v0.8.2} with identical math, presets, and Triton kernels) exposing \textbf{one entry point and strictly two presets}:
+{\footnotesize
+\begin{verbatim}
+import echoroute
+h = echoroute.enable(model)          # balanced
+# h = echoroute.enable(model, "fast") # tau=0.10
+
+# Start of every new request:
+h.reset()
+
+# Linear speculative verify + rollback:
+h.speculative_verify = True
+out = model(draft_ids, past_key_values=kv)
+if n_keep < W:
+    kv.crop(-(W - n_keep)) # caller crops KV
+h.commit(n_keep)           # rolls back EchoRoute
+\end{verbatim}
+}
+\noindent\textbf{Explicit State \& KV-Cache Contract:}
+Callers must invoke \texttt{h.reset()} at the start of every new request/sequence (auto-reset triggers automatically only on batch-size changes or non-speculative prefills longer than $32$ tokens). In speculative decoding, \texttt{h.commit(n\_keep)} rolls back \emph{only \texttt{EchoRoute}'s linear router state}; \textbf{the caller must separately crop or roll back the model's KV cache} (guarding with \texttt{if n\_keep < W:} so full-window acceptance does not call \texttt{kv.crop(0)}, which truncates the cache to length zero in Transformers~4.57.6/5.0.0) and manage tree-node snapshot indices if verifying draft trees.
+
+The two presets auto-calibrate $\sigma_\ell$ in $<0.55$\,s and protect layers $0$ and $L{-}1$:
+\begin{itemize}
+  \item \textbf{\texttt{balanced} (Default --- Zero-Pruning Working-Set Compaction):} \texttt{MaxDecay}, $\tilde{\gamma}{=}1.05$, $\beta{=}0.25$, $k_{\text{core}}{=}\text{auto}$, $W_{\text{cap}}{=}24$, $\tau{=}0.0$ ($100\%$ kept pairs), $B{=}4$.
+  \item \textbf{\texttt{fast} (Causal Cold-Singleton Pruning):} \texttt{MaxDecay}, $\tilde{\gamma}{=}1.35$, $\beta{=}0.25$, $k_{\text{core}}{=}\text{auto}$, $W_{\text{cap}}{=}20$, $\tau{=}0.10$ (on $p_{\text{rel}}$), $B{=}4$.
+\end{itemize}
+Both presets run a single-CTA fused Triton~\cite{tillet2019triton} router (\texttt{\_echoroute\_kernel}) and zero-copy active-expert SwiGLU dispatch kernels (\texttt{if counts[e] == 0: return}) skipping $100\%$ of unhit and pruned ($w{=}0$) experts with zero GPU-CPU synchronizations.
+
+% ============================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+We evaluate across \textbf{four MoE models} ($64\text{E}$--$512\text{E}$, $7\text{B}$--$125\text{B}$) and \textbf{two GPU architectures}:
+\begin{itemize}
+  \item \textbf{\texttt{Qwen3.8-125B NVFP4-DQ6\_K}} ($L{=}48, E{=}512, K{=}10, S_{\text{exp}}{=}2.35$\,MB, native 2.7B MTP MoE head): Evaluated in native SM120 C++/CUDA (\texttt{basalt}) on NVIDIA RTX PRO 6000 Blackwell (98\,GB, 188 SMs, $1.792$\,TB/s HBM3e) across \textbf{Bilingual-14} (11 EN + 3 ZH), \textbf{GSM8K-200}~\cite{cobbe2021gsm8k}, \textbf{HumanEval-164}~\cite{chen2021humaneval} (pass@1), standalone AR (\texttt{spec=0}), and $14$-prompt causal parity (\texttt{spec=8 $\equiv$ spec=0}).
+  \item \textbf{\texttt{Qwen3.6-35B-A3B NVFP4}} ($L{=}40, E{=}256, K{=}8, S_{\text{exp}}{=}1.76$\,MB): Evaluated on Blackwell RTX PRO 6000 comparing native MTP8 vs.\ external \texttt{DFlash-16} lossless drafting and \texttt{EchoRoute} \texttt{spec=16 $\equiv$ spec=0} tree parity.
+  \item \textbf{\texttt{Qwen4-35B-A3B UD-Q4\_K\_M}} ($L{=}40, E{=}256, K{=}8$, native MTP sidecar, partial CPU/PCIe offloading on 24\,GB VRAM): Evaluated full-stack (Stage~1 45-min single-L4 \texttt{LLR-MTP-32K} + Stage~2 zero-spill \texttt{\_\_shared\_\_}-SRAM CUDA-Graph \texttt{EchoRoute} + \textsc{LuckySpec} co-design) in patched native C++/CUDA \texttt{Strata} (\texttt{-DSTRATA\_GEOMETRY=q4\_lite}) on \textbf{NVIDIA L4 Ada} (24\,GB, SM89) across Bilingual-14, batched serving ($B{=}4, 8$), WikiText-2 PPL ($16{,}352$ tok), ARC-Challenge-200, GSM8K-100, HumanEval-164, MATH-100~\cite{hendrycks2021math}, and a strict 12-scenario out-of-distribution EN/ZH stress test (\texttt{OOD-ENZH-12}).
+  \item \textbf{\texttt{OLMoE-1B-7B-0125-Instruct}} ($L{=}16, E{=}64, K{=}8$, BF16, $S_{\text{exp}}{=}12.58$\,MB): Evaluated via 1-line \texttt{echoroute.enable(model)} (benchmarked as \texttt{coact\_moe 0.8.2}) on Blackwell RTX PRO 6000 (Tier~A/B OOD quality: WikiText-2~\cite{merity2016pointer}, ARC-Challenge-500~\cite{clark2018arc}, MMLU-400~\cite{hendrycks2021mmlu}, GSM8K-200) and \textbf{live NVIDIA L4 Ada} (24\,GB, 58 SMs, $300$\,GB/s HBM, PyTorch~2.14, Triton~3.8) across fixed-shape verification steps, actual 64-token \texttt{model.generate()}, router vs.\ full-model rollback parity, WikiText-2 PPL, and ARC-Challenge-200.
+\end{itemize}
+\textbf{Zero Benchmark Contamination:} All Stage~1 \texttt{LLR-MTP} prompts (both 125B and 35B L4), optional Tier~B OLMoE LoRA corpora (FineWeb-Edu + Alpaca-EN), and \texttt{OOD-ENZH-12} scenarios are strictly disjoint from evaluation benchmarks; all Stage~2 flagship 125B, 35B L4 \texttt{Strata}, and live L4 \texttt{OLMoE} \texttt{EchoRoute} results use \textbf{0 training steps}.
+
+% ============================================================================
+\section{Main Experimental Results}
+\label{sec:results}
+
+\subsection{Stage 1: \texttt{LLR-MTP} Lossless Drafting \& The Verification Wall Paradox}
+\label{sec:llrmtp_results}
+
+Table~\ref{tab:llrmtp_stage1} reports Stage~1 \texttt{LLR-MTP} results on \texttt{Qwen3.8-125B NVFP4}, alongside an external lossless \texttt{DFlash-16} reference on \texttt{Qwen3.6-35B-A3B NVFP4}. All rows maintain \textbf{14/14 bit-exact base-model equivalence}.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Stage 1 (\texttt{LLR-MTP}) Strictly Base-Model Lossless Drafting on \texttt{Qwen3.8-125B NVFP4} (14/14 Bit-Exact vs.\ Unmodified Base), plus External \texttt{DFlash-16} Reference on \texttt{Qwen3.6-35B-A3B}.} Source records: \texttt{KMCP\_V5\_MASTER\_SUMMARY.json}, \texttt{train\_history\_v5.json}, \texttt{stage3\_v4\_showdown.json}. Panel~(b) directly demonstrates the \textbf{Verification Wall Paradox}: extending draft horizon $s{=}8 \to 12$ increases $\text{dl}$ ($4.94 \to 5.69$) yet \emph{reduces} throughput ($455.9 \to 432.1$\,tok/s).}
+\label{tab:llrmtp_stage1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Stage 1 Evaluation / Configuration} & \textbf{Bit-Exact} & \textbf{All-5 / B14} & \textbf{EN / Code} & \textbf{ZH / Math} & \textbf{JSON / DL} & \textbf{Draft (ms)} & \textbf{Verify (ms)} \\
+\midrule
+\multicolumn{8}{l}{\textit{(a) Held-Out 5-Domain Acceptance Length ($\tau_8$ / $\tau_{12}$) on \texttt{Qwen3.8-125B} Native 2.7B MTP Head}} \\
+Native MTP Step 0 (Q8\_0, top-10) & --- & $\tau_8{=}4.46$ / $\tau_{12}{=}5.01$ & Code $\tau_{12}{=}5.17$ & Math $\tau_{12}{=}6.75$ & JSON $\tau_{12}{=}5.54$ & --- & --- \\
+Native MTP Step 0 (Fast Q4/Q2, top-$K$) & --- & $\tau_8{=}4.25$ / $\tau_{12}{=}4.61$ & Code $\tau_{12}{=}4.73$ & Math $\tau_{12}{=}6.19$ & JSON $\tau_{12}{=}5.11$ & --- & --- \\
+\textbf{\texttt{LLR-MTP} Distilled (Q8\_0, top-10)} & --- & \textbf{$\tau_8{=}5.14$ / $\tau_{12}{=}6.29$} & \textbf{Code $\tau_{12}{=}6.69$} & \textbf{Math $\tau_{12}{=}8.54$} & \textbf{JSON $\tau_{12}{=}6.68$} & --- & --- \\
+\textbf{\texttt{LLR-MTP} Distilled (Fast Q4/Q2, top-$K$)} & --- & \textbf{$\tau_8{=}5.10$ / $\tau_{12}{=}6.25$} & \textbf{Code $\tau_{12}{=}6.62$} & \textbf{Math $\tau_{12}{=}8.46$} & \textbf{JSON $\tau_{12}{=}6.69$} & --- & --- \\
+\midrule
+\multicolumn{8}{l}{\textit{(b) Live SM120 Lossless Decode Throughput (\texttt{dec\_tps}) on \texttt{Qwen3.8-125B NVFP4} (512E, $K{=}10$, 48L)}} \\
+Plain Autoregressive (\texttt{spec=0}) & \textbf{14/14} & 186.1 tok/s (1.00$\times$) & --- & --- & $\text{dl}{=}1.00$ & 0.00 & 5.37 \\
+Native MTP8 (\texttt{gy24\_pre0}, Q8/top-10) & \textbf{14/14} & 471.5 tok/s (2.53$\times$) & EN11: 500.4 & ZH3: 389.9 & $\text{dl}{=}5.05$ & 1.01 & 9.19 \\
+SM120 Verify Tune (\texttt{gy48\_pre1}) & \textbf{14/14} & 472.8 tok/s (2.54$\times$) & EN11: 501.6 & ZH3: 391.2 & $\text{dl}{=}5.05$ & 1.00 & 9.21 \\
+\textit{Memory Wall Paradox:} Q8 \texttt{spec=8} $\to$ \texttt{spec=12} & \textbf{14/14} & 455.9 $\to$ \textbf{432.1} (\textcolor{red!70!black}{-5.2\%}) & 484.8 $\to$ 459.8 & 374.8 $\to$ 354.4 & $\text{dl}{:}~4.94 \to \mathbf{5.69}$ & --- & HBM $|U|\uparrow$ \\
+\texttt{LLR-MTP} Pure FT ($\alpha{=}1.0$, Q4/Q2, $K{=}6$) & \textbf{14/14} & 475.9 tok/s (2.56$\times$) & EN11: 504.1 & ZH3: 395.5 & JSON: 538.7 ($\text{dl}{=}4.86$) & \textbf{0.80} & 8.74 \\
+\textbf{\texttt{LLR-MTP} Champ (WiSE $\alpha{=}0.55$, Q4/Q2, $K{=}8$)} & \textbf{14/14} & \textbf{488.4 tok/s (2.62$\times$)} & \textbf{EN11: 517.6} & \textbf{ZH3: 405.3} & \textbf{JSON: 564.4} ($\text{dl}{=}5.06$) & \textbf{0.87} & 8.85 \\
+\midrule
+\multicolumn{8}{l}{\textit{(c) External Lossless Drafter Reference on \texttt{Qwen3.6-35B-A3B NVFP4} (256E, $K{=}8$, 40L; Separate from 125B \texttt{LLR-MTP})}} \\
+Native MTP8 Lossless & \textbf{14/14} & B14: 560.6 tok/s & HE164: 90.85\% @ 788.2 & GSM200: 84.5\% @ 677.0 & $\text{dl}{=}3.73$ (B14) & --- & --- \\
+\texttt{DFlash-16} Lossless (External Drafter) & \textbf{14/14} & B14: 639.4 (+14.1\%)$^\dagger$ & HE164: 90.85\% @ 991.5 & GSM200: 84.5\% @ 763.0 & $\text{dl}{=}5.19$ / 9.89 (HE) & --- & --- \\
+\bottomrule
+\multicolumn{8}{l}{\footnotesize $^\dagger$Measured with \texttt{z-lab/Qwen3.5-35B-A3B-DFlash} in \texttt{KMCP\_V5\_MASTER\_SUMMARY.json} (\texttt{phase1\_35b}); clean standalone showdown reached $760.3$ vs.\ $590.4$\,tok/s.}
+\end{tabular}%
+}
+\end{table*}
+
+Key Stage~1 takeaways: (1)~Mixed-precision QAT + stochastic top-$K$ lifts fast Q4/Q2 acceptance by $+20.2\%$ ($\tau_8: 4.25 \to 5.10$) and $+35.5\%$ ($\tau_{12}: 4.61 \to 6.25$), collapsing the Q4-vs-Q8 quantization gap from $0.40$ to $0.03\text{--}0.05$ tokens while cutting draft time by up to $21\%$ ($1.01 \to 0.80\text{--}0.87$\,ms). (2)~WiSE-FT merging at $\alpha{=}0.55$ reaches \textbf{488.4\,tok/s} on Bilingual-14 (\textbf{2.62$\times$} bit-exact lossless over AR). (3)~Because verification consumes $91\%$ of window latency ($8.74\text{--}9.21$\,ms), extending draft horizon $s{=}8 \to 12$ lowers speed by $-5.2\%$ despite $+15.2\%$ higher acceptance, directly motivating Stage~2.
+
+\subsection{Version-Bound 125B Full-Stack Leaderboard (\texttt{LLR-MTP} + \texttt{EchoRoute})}
+\label{sec:flagship_125b}
+
+Table~\ref{tab:flagship_125b} reports every \texttt{Qwen3.8-125B NVFP4} operating point strictly bound to its exact build version, speed, quality evaluation, full-model causal parity, and raw JSON log---keeping \texttt{v7} (\texttt{522.2\,tok/s}, full quality measured) and Single-CTA fused \texttt{v8} (\texttt{526.6\,tok/s}, speed-only sweep) on separate rows with unmeasured cells left blank (\texttt{---}).
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Version-Bound Full-Stack Decode Throughput Leaderboard on \texttt{Qwen3.8-125B NVFP4} (512E, $K{=}10$, 48L, Blackwell RTX PRO 6000).} All throughput figures report \textbf{decode throughput} (\texttt{dec\_tps}; e.g., $557.4$\,tok/s decode corresponds to $487.87$\,tok/s wall-clock including prefill/harness overhead; raw JSONs record both). Every row binds decode speed, quality, and full-model causal parity strictly to a single build/run record (unmeasured cells marked \texttt{---}). Same-process Stage~1 anchors: $473.25$\,tok/s (\texttt{v6/v7}) and $468.66\text{--}468.88$\,tok/s (\texttt{v8/v8.2}); plain AR $186.1$\,tok/s ($5.37$\,ms). Unlike Stage~1, \texttt{EchoRoute} modifies tail routing relative to the base model and reports accuracy vs.\ base separately.}
+\label{tab:flagship_125b}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccl@{}}
+\toprule
+\textbf{Tier / Build-Bound Configuration} & \textbf{Full-Model} & \textbf{Bilingual-14} & \textbf{Cum.\ vs.\ AR} & \textbf{GSM8K-200} & \textbf{HumanEval-164} & \textbf{AR ($T{=}1$)} & \textbf{$|U|$ (kept\%)} & \textbf{Raw Record} \\
+ & ($\text{s8}\equiv\text{s0}$) & (dec tok/s, $\Delta$ S1) & ($\times$ / 186.1) & (Acc @ dec tok/s) & (Acc @ dec tok/s) & (tok/s, ms) & (raw $\to$ kept) & (Release Bundle) \\
+\midrule
+Plain AR (\texttt{spec=0}) & \textbf{14/14} & 186.1 & 1.00$\times$ & --- & --- & 186.1 (5.37) & 10.00 (100\%) & \texttt{stage2e\_v7} \\
+\textbf{Tier 1: Stage 1 \texttt{LLR-MTP}} (Same-Proc Anchor) & \textbf{14/14} & 468.7--473.3 (+0.0\%) & 2.52--2.54$\times$ & 82.0\% @ 510.5 & 92.68\% @ 572.7 & 186.1 (5.37) & 32.14 (100\%) & \texttt{stage2g} / \texttt{p1\_only} \\
+\textbf{Tier 1: Stage 1 \texttt{LLR-MTP}} (Peak Sweep) & \textbf{14/14} & 488.4 & 2.62$\times$ & --- & --- & --- & --- & \texttt{KMCP\_V5\_MASTER} \\
+\midrule
+\multicolumn{9}{l}{\textit{Tier 2: Stage 1 \texttt{LLR-MTP} + Stage 2 \texttt{EchoRoute} (Zero Training, Strictly Causal Router, Version-Bound Rows)}} \\
+\texttt{EchoRoute-v6-B4} ($k_c{=}3, \tau{=}0$, unfused) & \textbf{14/14} & 519.4 (+9.8\%) & 2.79$\times$ & 80.5\% @ 569.2 & 92.68\% @ 648.1 & 185.9 (5.38) & 21.05 (100\%) & \texttt{stage2d\_results} \\
+\textbf{\texttt{EchoRoute-v7-W24-pt0.13}} (unfused, \texttt{cum24}) & \textbf{14/14} & \textbf{522.2 (+10.4\%)} & \textbf{2.81$\times$} & \textbf{83.0\% (+1.0\%)} @ 573.5 & \textbf{93.29\% (+0.6\%)} @ 657.8 & 186.1 (5.37) & 20.5 $\to$ 19.8 (96.8\%) & \texttt{stage2e\_v7} \\
+\textbf{\texttt{EchoRoute-v8-W24-pt0.13}} (Single-CTA fused) & --- & \textbf{526.6 (+12.4\%)} & \textbf{2.83$\times$} & --- & --- & --- & 20.0 $\to$ 19.4 (96.9\%) & \texttt{stage2g\_v8} \\
+\textbf{\texttt{EchoRoute-v8-W12-pt0.25}} (soft prune) & \textbf{14/14} & \textbf{537.7 (+14.7\%)} & \textbf{2.89$\times$} & \textbf{86.5\% (+4.5\%)} @ 571.3 & 82.93\% @ 621.6 & \textbf{200.7 (4.98)} & 22.5 $\to$ 15.5 (68.8\%) & \texttt{final\_p8\_soft} \\
+\textbf{\texttt{EchoRoute-v8-W12-pt1.0}} (peak causal) & 13/14$^\star$ & \textbf{557.4 (+18.9\%)} & \textbf{3.00$\times$} & \textbf{85.0\% (+3.0\%)} @ 572.9 & 86.59\% @ 633.5 & \textbf{200.7 (4.99)} & 22.5 $\to$ 15.5 (68.8\%) & \texttt{stage2g\_v8} \\
+\midrule
+\multicolumn{9}{l}{\textit{Tier 3: Co-Design with \textsc{LuckySpec} (\textsc{CoPrune} Non-Causal Window Pruning + \textsc{DriftGuard})}} \\
+\textbf{\texttt{EchoRoute-v8} $\times$ \textsc{DriftGuard}} ($r_2{=}0$) & Semi & \textbf{574.7 (+22.6\%)} & \textbf{3.09$\times$} & --- & --- & 200.7 (4.99) & 25.8 $\to$ 18.2 (70.5\%) & \texttt{stage2g\_v8} \\
+\textsc{LuckySpec-Full} (\texttt{Turbo}, $k_{\min}{=}2, w_{\min}{=}0.22$) & No & 609.9--635.8 (+35.6\%) & 3.42$\times$ & 81.5\% @ 678.2 & 92.68\% @ 754.6 & 186.1 (+0.0\%) & 37.9 $\to$ 12.8 (33.7\%) & \texttt{p1\_only} / \texttt{stage2h} \\
+\textsc{LuckySpec} \texttt{Max} ($k_{\min}{=}1, w_{\min}{=}0.24$) & No & 640.5 (+36.7\%) & 3.44$\times$ & \textcolor{red!70!black}{\textbf{72.0\% (36/50)$^\ddagger$}} & --- & 186.1 (+0.0\%) & 38.1 $\to$ 10.6 (28.0\%) & \texttt{stage2g\_v8} \\
+\texttt{EchoRoute-v8.2} $\times$ \textsc{LuckySpec} (\texttt{S1/S4}) & No & 598.4--602.0 (+28.9\%) & 3.23$\times$ & \textbf{88.0\% (44/50)$^\ddagger$} & --- & 196+ & 29.2 $\to$ 10.5--12.9 & \texttt{v82\_results} \\
+\texttt{EchoRoute-v8.2} $\times$ \textsc{LuckySpec} (\texttt{S6}) & No & 617.5 (+32.2\%) & 3.32$\times$ & 82.0\% (41/50)$^\ddagger$ & --- & 196+ & 29.2 $\to$ 10.4 (33.1\%) & \texttt{v82\_results} \\
+\texttt{EchoRoute-v6} $\times$ \textsc{LuckySpec} (\texttt{B16\_Turbo}) & No & 589.0 (+24.5\%) & 3.17$\times$ & 84.0\% @ 647.8 & 91.46\% @ 696.8 & --- & 26.0 $\to$ 12.2 (46.9\%) & \texttt{stage2d\_results} \\
+\bottomrule
+\multicolumn{9}{l}{\footnotesize $^\star$\texttt{EchoRoute-v8-W12-pt1.0} matches $13/14$ prompts bit-exact (1 prompt tie divergence on \texttt{code\_edit\_1}); $14/14$ holds on \texttt{v6}, \texttt{v7-W24-pt0.13}, and \texttt{v8-W12-pt0.25}.}\\
+\multicolumn{9}{l}{\footnotesize $^\ddagger$GSM8K-50 subset (\textsc{LuckySpec} \texttt{Max}: $36/50$ [$72.0\%$]; \texttt{S1}/\texttt{S4}: $44/50$ [$88.0\%$, $+16.0$\,pp vs.\ \texttt{Max}]; \texttt{S6}: $41/50$ [$82.0\%$]).}
+\end{tabular}%
+}
+\end{table*}
+
+Four clear, version-exact findings emerge from Table~\ref{tab:flagship_125b}:
+\begin{enumerate}
+  \item \textbf{High-Fidelity Speedup Without Quality Drop (\texttt{v7-W24-pt0.13} \& \texttt{v8-W24-pt0.13}):} At $W_{\text{cap}}{=}24, k_{\text{core}}{=}2, \tilde{\gamma}{=}2.2, \tau{=}0.13$, unfused \texttt{EchoRoute-v7-W24-pt0.13} reaches \textbf{522.2\,tok/s (+10.4\% vs.\ Stage~1, 2.81$\times$ vs.\ AR)} with \textbf{83.0\%} GSM8K-200 ($+1.0\%$, $166/200$), \textbf{93.29\%} HumanEval-164 ($+0.61\%$, $153/164$), and $14/14$ full-model parity. Single-CTA fusion (\texttt{EchoRoute-v8-W24-pt0.13}, without \texttt{cum24}) increases Bilingual-14 throughput further to \textbf{526.6\,tok/s (+12.4\%, 2.83$\times$)} (full GSM/HE quality was not re-evaluated on \texttt{v8-W24}).
+  \item \textbf{Tight Capacity Speed--Quality Trade-Off (\texttt{v8-W12-pt0.25} vs.\ \texttt{pt1.0}):} Tightening capacity to $W_{\text{cap}}{=}12$ splits into two distinct points: \texttt{v8-W12-pt0.25} achieves \textbf{537.7\,tok/s (+14.7\%, 2.89$\times$)} with \textbf{86.5\%} GSM8K-200 ($+4.5\%$, $173/200$), $82.93\%$ HumanEval-164, and $14/14$ parity; raising $\tau$ to $1.0$ (\texttt{v8-W12-pt1.0}) reaches \textbf{557.4\,tok/s (+18.9\%, 3.00$\times$)} with $85.0\%$ GSM8K-200 ($170/200$), $86.59\%$ HumanEval-164 ($142/164$), and $13/14$ parity ($1$ tie mismatch on \texttt{code\_edit\_1}). Cold-singleton pruning acts as a math regularizer while occasionally dropping rare API/syntax experts on HumanEval.
+  \item \textbf{Standalone AR Acceleration ($T{=}1$):} Unlike window-only pruning ($+0.0\%$ at $T{=}1$), \texttt{EchoRoute-Prune} sheds weak cold tail slots per token, cutting \texttt{spec=0} AR verify latency from $5.37 \to 4.98$\,ms (\textbf{+7.8\%}, $200.7$\,tok/s).
+\end{enumerate}
+
+\subsection{Live NVIDIA L4 Plugin Evaluation (\texttt{OLMoE-1B-7B}): Verify Steps vs.\ Full Generation}
+\label{sec:l4}
+
+We benchmarked our plugin live on an \textbf{NVIDIA L4 Ada} GPU (24\,GB, 58 SMs, 300\,GB/s HBM, PyTorch~2.14, Triton~3.8) running \texttt{allenai/OLMoE-1B-7B-0125-Instruct} ($E{=}64, K{=}8, 16\text{L}$, BF16, $S_{\text{exp}}{=}12.58$\,MB, zero training, $0.553$\,s calibration; logged under \texttt{coact\_moe 0.8.2}, identical in routing math, presets, and kernels to \texttt{echoroute 1.0.0}). Table~\ref{tab:l4_plugin} places \textbf{fixed-shape verification/batch steps}, \textbf{actual 64-token \texttt{model.generate()}}, \textbf{ARC-Challenge / WikiText-2 quality}, and \textbf{router-level vs.\ full-model rollback parity} side by side.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Live NVIDIA L4 Ada Benchmark on \texttt{OLMoE-1B-7B} (BF16, 64E, $K{=}8$, $L_{\text{past}}{=}128$, Zero Training; Raw Log: \texttt{l4\_plugin\_benchmark.json/.log}, Benchmarked on \texttt{coact\_moe 0.8.2} $\equiv$ \texttt{echoroute 1.0.0}).} Fixed-shape verification/batched steps, eager single-token \texttt{model.generate()}, quality benchmarks, and router-level vs.\ full-model BF16 rollback parity are reported side by side.}
+\label{tab:l4_plugin}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{L4 Metric / Inference Regime} & \textbf{Stock HF} & \textbf{Triton Base} & \multicolumn{3}{c}{\textbf{\texttt{balanced} (Default, $\tau{=}0.0$)}} & \multicolumn{3}{c}{\textbf{\texttt{fast} (Causal Prune, $\tau{=}0.10$)}} \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-9}
+ & E2E (ms) & E2E / MoE (ms), $|U|$ & E2E (ms) & Fair E2E / MoE & vs.\ HF ($|U|$) & E2E (ms) & Fair E2E / MoE & vs.\ HF ($|U|$) \\
+\midrule
+\multicolumn{9}{l}{\textit{(a) Fixed-Shape Full 16-Layer Forward Steps (Real WikiText-2 Streams, $L_{\text{past}}{=}128$)}} \\
+\texttt{SpecVerify} ($B{=}1, T{=}4$) & 55.52 & 35.54 / 24.48 (21.3) & 37.72 & $-5.8\%$ / \textbf{+9.2\%} & \textbf{1.47$\times$} (19.0) & 38.07 & $-6.6\%$ / \textbf{+13.4\%} & \textbf{1.46$\times$} (17.7) \\
+\texttt{SpecVerify} ($B{=}1, T{=}8$) & 62.96 & 39.29 / 32.47 (30.4) & \textbf{37.07} & \textbf{+6.0\%} / \textbf{+18.5\%} & \textbf{1.70$\times$} (24.2) & 38.37 & \textbf{+2.4\%} / \textbf{+26.7\%} & \textbf{1.64$\times$} (22.0) \\
+\texttt{SpecVerify} ($B{=}1, T{=}16$) & 72.46 & 49.80 / 43.49 (42.7) & \textbf{42.76} & \textbf{+16.5\%} / \textbf{+21.7\%} & \textbf{1.69$\times$} (33.1) & \textbf{40.90} & \textbf{+21.8\%} / \textbf{+31.7\%} & \textbf{1.77$\times$} (29.8) \\
+\texttt{BatchAR} ($B{=}4, T{=}1$) & 55.13 & 33.68 / 26.46 (23.7) & 34.97 & $-3.7\%$ / \textbf{+6.9\%} & \textbf{1.58$\times$} (21.9) & 36.25 & $-7.1\%$ / \textbf{+8.6\%} & \textbf{1.52$\times$} (21.0) \\
+\texttt{BatchAR} ($B{=}8, T{=}1$) & 65.25 & 43.84 / 36.71 (35.2) & \textbf{40.73} & \textbf{+7.6\%} / \textbf{+9.6\%} & \textbf{1.60$\times$} (31.7) & \textbf{40.01} & \textbf{+9.6\%} / \textbf{+12.6\%} & \textbf{1.63$\times$} (30.3) \\
+\texttt{BatchSpec} ($B{=}4, T{=}4$) & 73.69 & 52.11 / 44.34 (44.0) & \textbf{47.29} & \textbf{+10.2\%} / \textbf{+11.3\%} & \textbf{1.56$\times$} (38.7) & \textbf{45.68} & \textbf{+14.1\%} / \textbf{+16.2\%} & \textbf{1.61$\times$} (36.6) \\
+\texttt{AR} ($B{=}1, T{=}1$)$^\dagger$ & 43.93 & 33.61 / 12.42 (8.0) & 35.12 & $-4.3\%$ / $-8.7\%$ & \textbf{1.25$\times$} (8.0) & 36.66 & $-8.3\%$ / $-14.4\%$ & \textbf{1.20$\times$} (7.9) \\
+\midrule
+\multicolumn{9}{l}{\textit{(b) Actual End-to-End Eager Generation, Quality, and Rollback Consistency (Same Live L4 Run)}} \\
+\textbf{Actual \texttt{model.generate()} (64 tok)} & 30.74 tok/s & 29.19 tok/s & \multicolumn{3}{c}{27.65 tok/s (\textcolor{red!70!black}{-5.3\%} vs.\ Triton Base)} & \multicolumn{3}{c}{27.14 tok/s (\textcolor{red!70!black}{-7.0\%} vs.\ Triton Base)} \\
+\textbf{ARC-Challenge (200q)} & --- & 92/200 (46.0\%) & \multicolumn{3}{c}{\textbf{92/200 (46.0\%, $\Delta{=}0.0\%$)} (\texttt{balanced} only)} & \multicolumn{3}{c}{83/200 (41.5\%, \textcolor{red!70!black}{-4.5\%})} \\
+\textbf{WikiText-2 PPL (8,160 tok)} & --- & 17.65 ($U_{16}{=}43.1$) & \multicolumn{3}{c}{18.86 ($U_{16}{=}34.7$, 100\% kept, 0 dead)} & \multicolumn{3}{c}{20.82 ($U_{16}{=}31.7$, 98.6\% kept, 0 dead)} \\
+\textbf{Router-Level Rollback} (fixed $z$) & --- & --- & \multicolumn{3}{c}{\textbf{0 idx mismatch, $10^{-7}$ $w$ diff, 0.0 $m$ diff}} & \multicolumn{3}{c}{\textbf{0 idx mismatch, $10^{-7}$ $w$ diff, 0.0 $m$ diff}} \\
+\textbf{Full-Model 16L BF16 Rollback} & --- & --- & \multicolumn{3}{c}{\textbf{8/9 greedy tok} (max $|\Delta z|{=}2.86$, $\Delta m{=}1.0$)} & \multicolumn{3}{c}{\textbf{7/9 greedy tok} (max $|\Delta z|{=}2.16$, $\Delta m{=}1.0$)} \\
+\bottomrule
+\multicolumn{9}{l}{\footnotesize $^\dagger$In eager single-token HF decoding on Colab's 2-vCPU VM, Python dispatch imposes a $\sim 35$\,ms floor (\texttt{non\_moe\_ms} $= 21.5$\,ms), so \texttt{model.generate()} slows by $-5.3\% / -7.0\%$}\\
+\multicolumn{9}{l}{\footnotesize vs.\ Triton Base while HBM-bound fixed-shape verification/batched steps ($T{\ge}8$ or $B{\ge}4$) accelerate by $+6.0\%$ to $+21.8\%$ Fair E2E ($+9.6\%$ to $+31.7\%$ MoE-layer).}
+\end{tabular}%
+}
+\end{table*}
+
+Table~\ref{tab:l4_plugin} clarifies four essential systems boundaries on NVIDIA L4:
+\begin{enumerate}
+  \item \textbf{HBM-Bound Verify/Batched Steps Accelerate Strongly:} On fixed-shape HBM-bound steps ($B{=}1, T{=}16$; $B{=}4, T{=}4$; $B{=}8, T{=}1$), \texttt{EchoRoute} delivers $+7.6\%$ to $+21.8\%$ fair same-kernel E2E speedup ($+9.6\%$ to $+31.7\%$ on MoE layers alone; $1.56\times\text{--}1.77\times$ vs.\ stock HF).
+  \item \textbf{Single-Token Eager \texttt{model.generate()} Is Slower Than Baseline:} Because Colab's 2-vCPU eager Python loop imposes a $\sim 35$\,ms host dispatch floor and $B{=}1, T{=}1$ loads only $8$ experts anyway, actual 64-token \texttt{model.generate()} runs at $27.65$\,tok/s (\texttt{balanced}, $-5.3\%$) and $27.14$\,tok/s (\texttt{fast}, $-7.0\%$) vs.\ $29.19$\,tok/s Triton Base ($30.74$\,tok/s Stock HF). End-to-end single-request acceleration in Python therefore requires either speculative verification ($T{\ge}8$), batched serving ($B{\ge}4$), or CUDA-Graph capture.
+  \item \textbf{Quality Parity Holds Only for \texttt{balanced}:} On ARC-Challenge (200q), \texttt{balanced} matches baseline identically ($92/200, 46.0\%$, $+1.21$ WikiText-2 PPL, $0$ dead experts), whereas \texttt{fast} drops to $83/200$ ($41.5\%$, $+3.17$ PPL) in exchange for faster $T{=}16$ steps.
+  \item \textbf{Router-Level vs.\ Full-Model BF16 Rollback Parity:} On fixed input logits, the fused Triton router matches PyTorch and linear rollback with $0$ index mismatches and $0.0$ state diff. In full 16-layer BF16 model execution (\texttt{Prefill(16)} $\to$ \texttt{Verify(8)} + \texttt{kv.crop(-3)} + \texttt{commit(5)} + \texttt{Verify(4)} vs.\ $9\times\text{AR}(1)$), BF16 GEMM/attention non-associativity across batch sizes ($T{=}8$ vs.\ $T{=}1$; already visible in Triton-vs-HF parity at $\cos{=}0.999556$, $94.74\%$ greedy match) can flip a near-tie router argmax at an intermediate layer, altering one binary working-set slot ($\Delta m{=}1.0$) and resulting in $8/9$ (\texttt{balanced}) and $7/9$ (\texttt{fast}) greedy token matches.
+\end{enumerate}
+
+\subsection{Full-Stack Native CUDA Evaluation on NVIDIA L4 (\texttt{Qwen4-35B-A3B} in \texttt{Strata})}
+\label{sec:qwen4_l4}
+
+To isolate \texttt{EchoRoute}'s algorithmic efficiency from eager Python dispatch overhead on the \emph{exact same 24\,GB NVIDIA L4 Ada GPU} (SM89), we port both Stage~1 (\texttt{LLR-MTP-32K}) and Stage~2 (\texttt{EchoRoute}) into the native C++/CUDA MoE inference engine \texttt{Strata} (\texttt{-DSTRATA\_GEOMETRY=q4\_lite}) running \texttt{Qwen4-35B-A3B UD-Q4\_K\_M} ($L{=}40, E{=}256, K{=}8$, native MTP sidecar, partial CPU/PCIe offloading within 24\,GB VRAM; patch: \texttt{strata\_q4\_planb.patch}, \texttt{echoroute\_strata.cuh}).
+
+\paragraph{45-Minute Single-L4 Stage~1 (\texttt{LLR-MTP-32K}).}
+We harvest $350$ zero-contamination 5-domain on-policy rollouts ($174{,}613$ tokens, $154.0$\,tok/s), construct a 32K frequency-ranked draft vocabulary (\texttt{draft\_vocab\_32k.bin}), extract $174{,}263$ aligned BF16 final hidden states ($1{,}384$\,tok/s), and fine-tune the native MTP head for $45$\,min ($283$ steps, loss $4.524 \to 0.632$) using 8-step parallel EAGLE-3 TTT, exact GGML \texttt{Q4\_0} STE QAT, L2 weight anchoring, and WiSE-FT interpolation ($\alpha{=}0.70$). On held-out 248K teacher evaluation, $\tau_8$ climbs from $2.45$ (step-0 native 248K Q8) to \textbf{3.72} (32K/Q4/$K_{\text{mtp}}{=}8$: EN $2.81$, ZH $2.66$, Code $3.92$, Math $4.82$, JSON $4.42$).
+
+\paragraph{Zero-Spill \texttt{\_\_shared\_\_}-SRAM CUDA-Graph \texttt{EchoRoute}.}
+Replacing PyTorch/Triton dispatch with a single-CTA CUDA kernel in \texttt{Strata} (relaxed-mode init stream for CUDA-Graph safety, single-launch device commit \texttt{d\_commit[1]}, and native \texttt{-1} zero-copy skip inside both GPU and CPU/PCIe expert planners) eliminates host overhead completely. Table~\ref{tab:qwen4_l4} reports both decode (\texttt{dec\_tps}) and wall-clock (\texttt{wall\_tps}) throughput alongside full zero-contamination quality benchmarks and cross-method co-design with \textsc{LuckySpec}.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Full-Stack Live NVIDIA L4 Ada Evaluation on \texttt{Qwen4-35B-A3B} (256E, $K{=}8$, 40L, \texttt{UD-Q4\_K\_M}, Native C++/CUDA \texttt{Strata q4\_lite}).} Source records: \texttt{STRATA\_QWEN4\_L4\_PLANB\_RESULTS.json}, \texttt{train\_history.json}, \texttt{sigma\_40.txt}, \texttt{planb\_master.log}. \textbf{Shared Provenance:} The Wave~1 \texttt{Strata} baselines, \texttt{LLR-MTP-32K}, \textsc{MoE-Spec}, \textsc{LuckySpec} \textsc{CoPrune}/\textsc{Full}, and \texttt{EchoRoute}+\textsc{LuckySpec} co-design rows in this table (and Table~\ref{tab:ood_enzh12}) come from the same shared L4 \texttt{Strata} experimental campaign archived byte-for-byte with companion work \textsc{LuckySpec}~\cite{li2026luckyspec}. Both decode (\texttt{dec}) and wall-clock (\texttt{wall}) tok/s are reported side by side. \texttt{EchoRoute balanced} (zero pruning) improves decode throughput across all four generation benchmarks and wall-clock throughput on B14, GSM8K, and MATH (HumanEval wall-clock $117.73 \to 117.45$, $-0.2\%$), with $0.0\%$ drop on ARC-Challenge and HumanEval-164.}
+\label{tab:qwen4_l4}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\multicolumn{10}{l}{\textit{(a) End-to-End Throughput Progression on Bilingual-14 and Batched Serving ($B{=}4, 8$)}} \\
+\textbf{Configuration (L4 \texttt{Strata q4\_lite})} & \textbf{B14 dec} & \textbf{B14 wall} & \textbf{EN / ZH dec} & \textbf{vs.\ AR} & \textbf{Acc\%} & \textbf{tpw} & \textbf{Window $|U|$} & \textbf{Kept\%} & \textbf{Notes} \\
+\midrule
+Plain AR (\texttt{spec=2}, no MTP) & 59.58 & 54.15 & 59.7 / 59.2 & 1.00$\times$ & --- & 1.00 & 8.00 & 100\% & Baseline \\
+Official Native MTP 248K ($N{=}2$, best) & 93.87 & 84.75 & 94.7 / 91.0 & 1.58$\times$ & 74.8\% & 2.48 & --- & 100\% & Official peak \\
+Official Native MTP 248K ($N{=}4 / N{=}7$) & 72.71 / 52.43 & 67.38 / 50.31 & 74.4 / 53.3 & 1.22 / 0.88$\times$ & 43.9 / 24.7\% & 2.73 / 2.71 & --- & 100\% & Collapses $<$AR at $N{=}7$ \\
+Zero-Train 32K \texttt{d2t} + Q4\_0 ($N{=}2$) & 104.38 & 92.93 & 106.5 / 97.2 & 1.75$\times$ & 67.5\% & 2.34 & --- & 100\% & $+11.2\%$ vs.\ official \\
+\textbf{Stage 1 \texttt{LLR-MTP-32K} ($N{=}4$, \texttt{a70})} & \textbf{116.81} & \textbf{106.29} & \textbf{121.0 / 103.7} & \textbf{1.96$\times$} & 54.5\% & 3.15 & 23.06$^\dagger$ & 100\% & $+24.4\%$ vs.\ official $N{=}2$ \\
+Stage 1 \texttt{LLR-MTP-32K} ($N{=}6 / N{=}7$) & 102.53 / 98.32 & 95.01 / 91.63 & 107.7 / 101.1 & 1.72 / 1.65$\times$ & 39.2 / 35.5\% & 3.32 / 3.45 & 28.49 / 31.03 & 100\% & $+87.5\%$ vs.\ official $N{=}7$ \\
+\textbf{Stage 1 Adaptive ($N{=}7$, \texttt{min-p 0.35})} & \textbf{111.87} & \textbf{102.83} & \textbf{114.6 / 102.9} & \textbf{1.88$\times$} & 51.8\% & 3.28 & --- & 100\% & OOD-safe default (\S\ref{sec:ood_enzh12}) \\
+\midrule
+Stage 1+2 \texttt{EchoRoute} $\gamma{=}0$ ($N{=}4$) & 113.63 & 102.34 & 118.9 / 97.9 & 1.91$\times$ & 54.0\% & 3.13 & 23.06 & 100\% & Hook overhead check \\
+\textbf{Stage 1+2 \texttt{EchoRoute balanced} ($N{=}4$)} & \textbf{119.36} & \textbf{108.45} & \textbf{122.3 / 109.6} & \textbf{2.00$\times$} & 54.8\% & 3.17 & \textbf{20.87 (-9.5\%)} & \textbf{100\%} & Zero pruning, net E2E win \\
+Stage 1+2 \texttt{EchoRoute fast\_prune} ($N{=}4$) & \textbf{119.61} & \textbf{108.62} & 124.1 / 105.7 & \textbf{2.01$\times$} & 54.5\% & 3.15 & \textbf{19.46 (-15.6\%)} & 99.7\% & Causal singleton prune \\
+Stage 1+2 \texttt{EchoRoute balanced} ($N{=}6 / N{=}7$) & 103.94 / 99.86 & 96.36 / 93.11 & 108.9 / 103.5 & 1.74 / 1.68$\times$ & 38.9 / 36.1\% & 3.31 / 3.49 & 25.65 / 27.91 & \textbf{100\%} & $-10.0\%$ $|U|$ across all $N$ \\
+\midrule
+Batched Serving $B{=}4$ (AR $\to$ \texttt{LLR-MTP-32K}) & 140.09 $\to$ \textbf{164.90} & 90.81 $\to$ \textbf{112.23} & --- & \multicolumn{6}{l}{Aggregate throughput: \textbf{+17.7\% dec / +23.6\% wall} ($512$ tok, $4{\times}128$)} \\
+Batched Serving $B{=}8$ (AR $\to$ \texttt{LLR-MTP-32K}) & 178.73 $\to$ 174.39 & 109.97 $\to$ \textbf{119.42} & --- & \multicolumn{6}{l}{Aggregate throughput: $-2.4\%$ dec / \textbf{+8.6\% wall} ($1024$ tok; decode crossover at $B{=}8$)} \\
+\midrule
+\multicolumn{10}{l}{\textit{(b) Zero-Contamination Quality Benchmarks \& Cross-Method Co-Design on \texttt{LLR-MTP-32K} ($N{=}4$)}} \\
+\textbf{Method (Atop \texttt{LLR-MTP-32K}, $N{=}4$)} & \textbf{B14 dec / wall} & \textbf{WT-2 PPL} & \textbf{ARC-C (200)} & \multicolumn{2}{c}{\textbf{GSM8K-100 (Acc @ dec/wall)}} & \multicolumn{2}{c}{\textbf{HumanEval-164 (pass@1 @ dec/wall)}} & \multicolumn{2}{c}{\textbf{MATH-100 (Acc @ dec/wall)}} \\
+\midrule
+\textbf{Stage 1 \texttt{LLR-MTP-32K} (Unpruned)} & 116.81 / 106.29 & \textbf{7.76} & \textbf{189/200 (94.5\%)} & \multicolumn{2}{c}{\textbf{97/100} @ 116.65 / 87.55} & \multicolumn{2}{c}{\textbf{148/164 (90.24\%)} @ 137.13 / 117.73} & \multicolumn{2}{c}{68/100 @ 134.22 / 125.75} \\
+\textbf{+ \texttt{EchoRoute balanced} (0-prune)} & \textbf{119.36 / 108.45} & 7.83 (+0.07) & \textbf{189/200 (94.5\%)} & \multicolumn{2}{c}{96/100 @ \textbf{124.39 / 107.37}} & \multicolumn{2}{c}{\textbf{148/164 (90.24\%)} @ \textbf{138.40 / 117.45}} & \multicolumn{2}{c}{\textbf{71/100} @ \textbf{138.47 / 129.36}} \\
++ \texttt{EchoRoute fast} (Causal) & 117.53 / 107.04 & 7.86 (+0.10) & \textbf{190/200 (95.0\%)} & \multicolumn{2}{c}{96/100 @ \textbf{131.00 / 113.43}} & \multicolumn{2}{c}{---} & \multicolumn{2}{c}{---} \\
+\midrule
++ \textsc{MoE-Spec} ($B{=}14$, budget baseline) & 119.09 / 107.80 & --- & --- & \multicolumn{2}{c}{92/100 @ 131.42 / 113.61} & \multicolumn{2}{c}{140/164 (85.37\%) @ 143.23 / 122.38} & \multicolumn{2}{c}{69/100 @ 135.11 / 124.70} \\
++ \textsc{LuckySpec CoPrune} (Non-causal) & 114.83 / 103.88 & --- & --- & \multicolumn{2}{c}{96/100 @ 130.97 / 108.65} & \multicolumn{2}{c}{146/164 (89.02\%) @ 146.88 / 125.27} & \multicolumn{2}{c}{68/100 @ 142.12 / 132.45} \\
++ \textsc{LuckySpec Full} ($D{=}3.0$, $k_{\min}{=}2$) & 128.89 / 115.29 & --- & --- & \multicolumn{2}{c}{\textcolor{red!70!black}{83/100} @ 138.41 / 119.05} & \multicolumn{2}{c}{141/164 (85.98\%) @ 151.72 / 132.08} & \multicolumn{2}{c}{71/100 @ 145.69 / 137.07} \\
+\textbf{+ Triple Stack (\texttt{ER bal} + \textsc{LS Full} $D{=}3.0$)} & \textbf{129.83 / 117.66} & --- & --- & \multicolumn{2}{c}{86/100 (+3) @ \textbf{139.78 / 118.87}} & \multicolumn{2}{c}{141/164 (85.98\%) @ 148.20 / 125.84} & \multicolumn{2}{c}{63/100 @ 145.79 / 136.93} \\
++ \textsc{LuckySpec Full} ($D{=}5.5$, peak) & \textbf{138.81 / 125.15} & --- & --- & \multicolumn{2}{c}{\textcolor{red!70!black}{80/100} @ 141.75 / 123.81} & \multicolumn{2}{c}{\textcolor{red!70!black}{133/164 (81.10\%)} @ 153.72 / 135.96} & \multicolumn{2}{c}{\textcolor{red!70!black}{60/100} @ 151.20 / 143.33} \\
+\bottomrule
+\multicolumn{10}{l}{\footnotesize $^\dagger$Window $|U|$ measured via \texttt{STRATA\_ECHOROUTE\_STATS=1} at $\gamma{=}0$. WikiText-2 PPL evaluated over $16{,}352$ tokens (\texttt{--short-read 600}). Standalone \textsc{LuckySpec Full} ($D{=}3.0$) atop}\\
+\multicolumn{10}{l}{\footnotesize official Native MTP $N{=}2$ reaches $101.76$ dec / $91.71$ wall ($+8.4\%$); \texttt{ER bal + CoPrune} reaches $120.31 / 107.22$ B14 ($+5.5$\,tok/s over \textsc{CoPrune} alone, $+9.7\%$ kept pairs on triple stack).}
+\end{tabular}%
+}
+\end{table*}
+
+Four findings from Table~\ref{tab:qwen4_l4} close the gap between Python prototyping and production L4 deployment:
+\begin{enumerate}
+  \item \textbf{Native L4 Speedup with Zero-Pruning \texttt{EchoRoute balanced} \& Empirical \texttt{Strata} AR Parity:} Unlike eager PyTorch on \texttt{OLMoE} ($-5.3\%$ in \texttt{model.generate()}), our zero-spill CUDA kernel inside \texttt{Strata} cuts $|U|$ by $-9.5\%$ to $-10.0\%$ across $N{=}4,6,7$ and improves \emph{decode throughput} across all four benchmarks---Bilingual-14 $116.81 \to \mathbf{119.36}$ dec / $106.29 \to \mathbf{108.45}$ wall (\textbf{2.00$\times$ AR}), GSM8K-100 $116.65 \to \mathbf{124.39}$ dec / $87.55 \to \mathbf{107.37}$ wall ($+22.6\%$ wall), HumanEval-164 $137.13 \to \mathbf{138.40}$ dec (wall-clock $117.73 \to 117.45$, $-0.2\%$), and MATH-100 $134.22 \to \mathbf{138.47}$ dec / $125.75 \to \mathbf{129.36}$ wall---while maintaining \textbf{0.0\% accuracy drop on ARC-Challenge ($189/200$) and HumanEval-164 ($148/164$)} and gaining $+3$ points on MATH-100 ($71/100$). In \texttt{planb\_master.log}, exact token-by-token parity against \texttt{Strata} plain AR across Bilingual-14 is \textbf{2/14} for official MTP ($N{=}2$), \textbf{0/14} for zero-train 32K Q4 ($N{=}2$), \textbf{1/14} for distilled \texttt{LLR-MTP-32K} ($N{=}4$), \textbf{0/14} for adaptive ($N{=}7$, \texttt{min-p 0.35}), and \textbf{1/14} for \texttt{+ EchoRoute balanced}, reflecting batch-dependent Q4/BF16 GEMM non-associativity in \texttt{Strata q4\_lite} even under unmodified official speculative verification.
+  \item \textbf{45-Minute Single-L4 \texttt{LLR-MTP-32K} Unlocks Long Horizons:} Official 248K MTP peaks at $N{=}2$ ($93.87$ dec) and collapses below plain AR at $N{=}7$ ($52.43 < 59.58$). Combining 32K \texttt{d2t} + Q4\_0 QAT + 45-min EAGLE-3 TTT + WiSE-FT ($\alpha{=}0.70$) shifts peak throughput to $N{=}4$ (\textbf{116.81 dec / 106.29 wall}, $+24.4\%$ vs.\ official peak, $+60.7\%$ vs.\ official $N{=}4$) and keeps $N{=}7$ at $98.32$ dec ($+87.5\%$ vs.\ official $N{=}7$), while accelerating batched $B{=}4$ serving by $+23.6\%$ wall ($90.81 \to 112.23$ tok/s).
+  \item \textbf{Super-Additive Co-Design on PCIe-Offloaded L4:} Whereas single-batch Blackwell HBM3e hit a 188-SM straggler knee below $|U| \approx 12$ (\S\ref{sec:codesign}), on PCIe-offloaded 24\,GB L4 pre-concentrating experts with \texttt{EchoRoute balanced} before \textsc{LuckySpec} \emph{increases both kept token-expert density and speed}: \texttt{ER bal + CoPrune} gains $+5.5$\,tok/s over \textsc{CoPrune} alone ($114.83 \to 120.31$ B14), and the triple stack (\texttt{ER bal + LS Full} $D{=}3.0$) retains $+9.7\%$ more token-expert pairs ($25.67 \to 28.17$) while raising B14 speed ($128.89 \to \mathbf{129.83}$ dec / $115.29 \to \mathbf{117.66}$ wall, $2.18\times$ AR) and recovering $+3$ GSM8K points ($83 \to 86/100$; MATH trades off $71 \to 63/100$).
+  \item \textbf{Honest Quality Frontier Under Aggressive Pruning:} Aggressive $k_{\min}{=}2$ non-causal pruning (\textsc{LuckySpec Full} $D{=}5.5$) reaches $138.81$ dec / $125.15$ wall ($2.33\times$ AR) on B14, but drops GSM8K from $97 \to 80/100$, HumanEval from $90.24\% \to 81.10\%$, and MATH from $68 \to 60/100$. Quality-critical deployments should pair \texttt{LLR-MTP-32K} with \texttt{EchoRoute balanced} ($148/164$ HE, $71/100$ MATH, $96/100$ GSM8K, $189/200$ ARC-C) or \textsc{CoPrune} ($146/164$ HE, $68/100$ MATH, $96/100$ GSM8K).
+\end{enumerate}
+
+\paragraph{Zero-Training Instant Mode \& Restricted-Cache Partial-VRAM Offload Showdown (24\,GB L4).}
+Table~\ref{tab:qwen4_ztrain_offload} evaluates our unified zero-training \texttt{LLR-MTP} (\S\ref{sec:llrmtp_ztrain}) + \texttt{EchoRoute v2} (\S\ref{sec:sm120}) stack on the 24\,GB NVIDIA L4 both under full expert residency and under a restricted expert-cache regime simulating a 16\,GB-class VRAM budget (\texttt{--expert-cache 5120} allocating $5{,}967$ resident slots $= 10.98$\,GiB, $58.3\%$ expert coverage, with \texttt{STRATA\_ROUTE\_TAIL\_SKIP=0} so default tail skipping does not contaminate baselines). Three findings stand out cleanly:
+\begin{enumerate}
+  \item \textbf{Zero-Training \texttt{LLR-MTP} \& Single-CTA Fused \texttt{EchoRoute v2} (Unmodified Target Verification):} Folding 30\,s Zipf profiling, balanced 32K Q4 drafting, online \texttt{Dynamic-d2t} ($156$ prompt + $622$ online inserts; $+3.53$\,tok/s OOD jump), and GDN-aware \texttt{MoE-Survival} stopping ($\theta{=}0.35$) raises Bilingual-14 from $61.50$ (AR) / $87.89$ (same-wave official 248K MTP) to \textbf{102.20 dec / 95.91 wall ($1.66\times$ AR, $+16.3\%$ vs.\ official)} and Wave~2 \texttt{OOD-ENZH-12} from $77.65 / 70.66$ (same-wave official MTP) to \textbf{89.67 dec / 83.55 wall ($+15.5\%$ dec / $+18.2\%$ wall vs.\ official)}---outperforming both \texttt{--spec-min-p 0.35} (B14 $96.93 / 91.22$, OOD $87.77 / 81.89$) and \texttt{STRATA\_SPEC\_COST=1} (B14 $99.84 / 93.71$, OOD $88.25 / 82.20$). \emph{Cross-wave note:} Wave~2 \texttt{OOD-ENZH-12} uses revised prompt wordings under the same 12 scenario IDs as Wave~1 (Table~\ref{tab:ood_enzh12}), so Wave~2's $89.67$\,tok/s and Wave~1's $84.24$\,tok/s are \emph{not} directly comparable across waves (compare strictly against each wave's same-prompt official MTP anchor); likewise, Wave~2 scripts did not log token-by-token parity against AR. Stacking Single-CTA fused \texttt{EchoRoute v2} eliminates Wave~1's $-3.18$\,tok/s hook overhead ($\gamma{=}0$: $83.39$ vs.\ $83.51$), cuts $T{=}5$ unique experts by \textbf{-25.9\%} ($22.36 \to 16.57$) at $N{=}4$ ($83.51 \to \mathbf{86.13\text{--}88.90}$), and pushes adaptive English decode to \textbf{105.1\,tok/s} ($102.11 / 95.98$ overall). (Honest negative ablations: suffix-chain drafting on short non-repetitive B14 chats slows $102.20 \to 95.72$ due to lookup/chain mismatch, while unfused \texttt{EchoRoute v2 + CoPrune} trails \textsc{CoPrune} alone at $97.61$ vs.\ $99.98$ because \texttt{can\_fuse} disables Single-CTA fusion when non-causal pruning is active.)
+  \item \textbf{Unguarded Residency Biasing (\texttt{Strata \#4402}) Collapses Reasoning Under Restricted-Cache Offload:} Under $10.98$\,GiB restricted expert caching on the 24\,GB L4, a faithful $256{\times}8$ port of upstream \texttt{STRATA\_ROUTE\_PRIOR=1.5}~\cite{strata2026} (adding unscaled $+1.5$ to all 8 ranks across all 40 layers without core or margin guards) raises cache hit to $99.86\%$ only by \emph{exploding WikiText-2 PPL by $+22.3\%$} ($7.75 \to 9.47$), \emph{collapsing GSM8K by $-31$\,pp} ($97/100 \to 66/100$), and \emph{slowing decoding} below lossless Zipf ($84.80 \to 80.12$ B14; $103.73 \to 99.76$ GSM8K) because corrupted logits hurt draft acceptance ($35.1\% \to 32.8\%$) without reducing $T{=}5$ unique experts ($|U|{=}22.95$).
+  \item \textbf{Strictly Zero-Pruning \texttt{EchoRoute v2-Res} (\texttt{OFF3}) vs.\ $99.96\%$-Kept \texttt{v2-Res-Fast} (\texttt{OFF4}):} Adding tail-only residency bias, causal margin gating, and GDN/QSA depth protection yields two distinct operating points relative to \texttt{OFF1}'s $6.16\%$ expert-cache miss rate ($93.84\%$ hit): (a)~strictly zero-pruning \textbf{\texttt{OFF3} (\texttt{v2-Res}, $100\%$ kept pairs)} cuts $T{=}5$ $|U|$ to $17.22$, lowers the expert-cache miss rate from $6.16\% \to 1.39\%$ (\textbf{-77.4\%}, $98.61\%$ hit), reduces 4-gram repetition ($5.25\% \to \mathbf{3.44\%}$), reaches $84.49 / 79.35$ B14 and \textbf{107.83 / 92.80\,tok/s} GSM8K ($+8.07$ over \texttt{\#4402}), and preserves \textbf{96/100 GSM8K (+30\,pp vs.\ \texttt{\#4402})} and \textbf{188/200 (94.0\%) ARC-C} ($8.13$ PPL); (b)~\textbf{\texttt{OFF4} (\texttt{v2-Res-Fast}, gentle GDN tail pruning retaining $99.96\%$ of pairs)} cuts $T{=}5$ $|U|$ by $-28.9\%$ ($22.95 \to 16.31$), lowers the expert-cache miss rate from $6.16\% \to 1.35\%$ (\textbf{-78.1\%}, $98.65\%$ hit), reaches \textbf{86.00 / 80.75\,tok/s} B14 ($+7.98$ dec / $+8.61$ wall vs.\ dummy, edging out non-causal \textsc{CoPrune}'s $80.51$ wall) and \textbf{107.99 / 93.31\,tok/s} GSM8K ($+4.26$ over \texttt{OFF1}, \textbf{+8.23 over \texttt{\#4402}}), and \textbf{matches \texttt{OFF1} accuracy on both GSM8K (97/100, +31\,pp vs.\ \texttt{\#4402}) and ARC-C (190/200, 95.0\%)} ($8.20$ PPL). Moreover, on full 24\,GB VRAM (Panel~c), zero-pruning \texttt{EchoRoute v2\_bal} achieves \textbf{192/200 (96.0\%) ARC-C}, \textbf{98/100 GSM8K}, and \textbf{151/164 (92.07\%) HumanEval-164} ($7.99$ PPL), surpassing both \texttt{Q0} and non-causal \textsc{CoPrune} ($185/200$, $91/100$, $143/164$, $9.05$ PPL).
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Unified Zero-Training \texttt{LLR-MTP} + \texttt{EchoRoute v2} Progression, Restricted-Cache Partial-VRAM Offload Showdown (24\,GB L4), and Full-24\,GB Quality Matrix (\texttt{Qwen4-35B-A3B UD-Q4\_K\_M}, \texttt{Strata q4\_lite} SM89).} Source record: \texttt{STRATA\_QWEN4\_L4\_ZTRAIN\_WAVE2.json} ($0$ gradient steps across all panels; token-by-token parity vs.\ AR not logged in Wave~2). Panel~(a) folds all four zero-training upgrades into Stage~1 \texttt{LLR-MTP} and evaluates Single-CTA fused \texttt{EchoRoute v2} (Wave~2 \texttt{OOD-ENZH-12} uses revised prompt text under the same 12 IDs as Table~\ref{tab:ood_enzh12}; compare within wave vs.\ same-wave Official MTP). Panel~(b) restricts expert VRAM cache on the 24\,GB L4 to $5{,}967$ slots ($10.98$\,GiB / $58.3\%$ coverage, \texttt{STRATA\_ROUTE\_TAIL\_SKIP=0}), where relative miss-rate reductions ($-77.4\%$ for zero-pruning \texttt{OFF3}, $-78.1\%$ for $99.96\%$-kept \texttt{OFF4}) measure expert-cache miss rate dropping from \texttt{OFF1}'s $6.16\%$ to $1.39\%$ / $1.35\%$. Panel~(c) compares full 4-benchmark quality on full 24\,GB VRAM atop \texttt{Z5c}.}
+\label{tab:qwen4_ztrain_offload}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\multicolumn{10}{l}{\textit{(a) Zero-Training Instant \texttt{LLR-MTP} + Single-CTA Fused \texttt{EchoRoute v2} on Full 24\,GB L4 (\texttt{B14} \& Wave~2 \texttt{OOD-ENZH-12})}} \\
+\textbf{Configuration (0 Gradient Steps)} & \textbf{B14 dec / wall} & \textbf{EN / ZH dec} & \textbf{vs.\ AR} & \textbf{OOD dec / wall} & \textbf{vs.\ Off.} & \textbf{Acc\% / tpw} & \textbf{$T{=}5$ $|U|$} & \textbf{Kept\%} & \textbf{Notes} \\
+\midrule
+Plain AR (\texttt{dummy} profile) & 61.50 / 56.76 & 61.5 / 61.3 & 1.00$\times$ & 60.95 / 55.26 & $-21.5\%$ & --- / 1.00 & 8.00 & 100\% & Baseline \\
+Official 248K MTP ($N{=}2$, \texttt{dummy} / \texttt{Zipf}) & 87.89 / 80.59 & 88.2 / 86.6 & 1.43$\times$ & 77.65 / 70.66 & +0.0\% & 66.7\% / 2.32 & --- & 100\% & Zipf: $89.90 / 82.37$ \\
++ Zero-Train 32K Q4 (\texttt{Zipf}, $N{=}2$) & 96.55 / 87.81 & 96.6 / 96.3 & 1.57$\times$ & 83.01 / 74.87 & +6.9\% & 57.9\% / 2.15 & --- & 100\% & Balanced EN+CJK \\
++ \texttt{Dynamic-d2t} ($2048$ slots, $N{=}2$) & 98.63 / 89.49 & 98.9 / 97.6 & 1.60$\times$ & 86.54 / 77.83 & +11.4\% & 60.5\% / 2.20 & --- & 100\% & $+3.53$ OOD jump \\
+\textbf{+ \texttt{MoE-Survival} $0.35$ ($N{=}6$, Stage~1 Champ)} & \textbf{102.20 / 95.91} & \textbf{102.3 / 101.7} & \textbf{1.66$\times$} & \textbf{89.67 / 83.55} & \textbf{+15.5\%} & \textbf{65.5\% / 2.29} & --- & \textbf{100\%} & Beats \texttt{min-p}/\texttt{spec-cost} \\
+\midrule
+Fixed $N{=}4$ Base $\to$ \texttt{ER v2} $\gamma{=}0$ (fused check) & 83.51 $\to$ 83.39 & 83.6 / 82.6 & 1.36$\times$ & 70.37 $\to$ 72.32 & --- & 34.8\% / 2.38 & 22.36 & 100\% & 0 hook overhead! \\
+\textbf{Fixed $N{=}4$ + \texttt{EchoRoute v2\_bal} (0-prune)} & \textbf{86.13 / 80.93} & 86.5 / 84.9 & 1.40$\times$ & 73.55 / 68.79 & --- & 34.0\% / 2.35 & \textbf{16.57 (-25.9\%)} & \textbf{100\%} & \texttt{no\_ada}: \textbf{88.90 / 83.47} \\
+\textbf{Adaptive Champ + \texttt{EchoRoute v2\_bal} ($N{=}6$)} & \textbf{102.11 / 95.98} & \textbf{105.1} / 92.4 & \textbf{1.66$\times$} & 87.18 / 81.52 & +12.3\% & \textbf{66.3\%} / 2.28 & --- & \textbf{100\%} & EN peak $+2.8$\,tok/s \\
+\midrule
+\multicolumn{10}{l}{\textit{(b) Restricted-Cache Partial-VRAM Offload on 24\,GB L4 (\texttt{--expert-cache 5120} $= 10.98$\,GiB / $58.3\%$, \texttt{STRATA\_ROUTE\_TAIL\_SKIP=0}, $N{=}4$)}} \\
+\textbf{Offload Arm (10.98\,GiB Restricted Cache)} & \textbf{B14 dec / wall} & \textbf{Hit (Miss)} & \textbf{Rep-4} & \textbf{GSM8K dec / wall} & \textbf{WT-2 PPL} & \textbf{ARC-C (200)} & \textbf{GSM8K-100} & \textbf{$T{=}5$ $|U|$} & \textbf{Kept\% / Verdict} \\
+\midrule
+\texttt{OFF0}: Dummy Profile Baseline & 78.02 / 72.14 & 93.15\% (6.85\%) & 5.11\% & --- & --- & --- & --- & --- & 100\% (Unprofiled) \\
+\textbf{\texttt{OFF1}: \texttt{LLR-MTP} (\texttt{Zipf+Dyn-d2t})} & 84.80 / 78.01 & 93.84\% (6.16\%) & 5.25\% & 103.73 / 88.69 & \textbf{7.75} & \textbf{190/200 (95.0\%)} & \textbf{97/100} & --- & \textbf{100\%} (Unmodified ref) \\
+\texttt{OFF2}: Upstream \texttt{Strata \#4402} (\texttt{PRIOR=1.5}) & \textcolor{red!70!black}{80.12 / 75.37} & 99.86\% (0.14\%) & 5.70\% & 99.76 / 85.86 & \textcolor{red!70!black}{\textbf{9.47 (+22.3\%)}} & 187/200 (93.5\%) & \textcolor{red!70!black}{\textbf{66/100 (-31\%)}} & 22.95 & 100\% (Collapses!) \\
+\textbf{\texttt{OFF3}: \texttt{LLR-MTP} + \texttt{EchoRoute v2-Res}} & 84.49 / 79.35 & \textbf{98.61\% (1.39\%)} & \textbf{3.44\%} & \textbf{107.83 / 92.80} & \textbf{8.13} & 188/200 (94.0\%) & \textbf{96/100 (+30)} & 17.22 & \textbf{100\%} (-77.4\% miss) \\
+\textbf{\texttt{OFF4}: \texttt{LLR-MTP} + \texttt{EchoRoute v2-Res-Fast}} & \textbf{86.00 / 80.75} & \textbf{98.65\% (1.35\%)} & \textbf{3.75\%} & \textbf{107.99 / 93.31} & \textbf{8.20} & \textbf{190/200 (95.0\%)} & \textbf{97/100 (+31)} & \textbf{16.31} & \textbf{99.96\%} (-78.1\% miss) \\
+\texttt{OFF5}: \texttt{LLR-MTP} + \textsc{CoPrune} (Non-causal) & 86.25 / 80.51 & 95.25\% (4.75\%) & 5.76\% & --- & --- & --- & --- & 13.07 & 54.5\% uniq kept \\
+\midrule
+\multicolumn{10}{l}{\textit{(c) Full 24\,GB L4 Quality Matrix Atop Zero-Training Stage~1 Winner (\texttt{Z5c}: \texttt{DYN\_D2T=2048}, \texttt{MOE\_SURVIVAL=0.35}, $N{=}6$)}} \\
+\textbf{Zero-Train 24\,GB Quality Arm} & \multicolumn{2}{c}{\textbf{WT-2 PPL ($16{,}384$ tok)}} & \multicolumn{2}{c}{\textbf{ARC-C (200q)}} & \multicolumn{2}{c}{\textbf{GSM8K-100 (Acc @ dec/wall)}} & \multicolumn{2}{c}{\textbf{HumanEval-164 (pass@1 @ dec/wall)}} & \textbf{Routing} \\
+\midrule
+\texttt{Q0}: Zero-Train \texttt{LLR-MTP} (Unmodified) & \multicolumn{2}{c}{\textbf{7.7400}} & \multicolumn{2}{c}{189/200 (94.5\%)} & \multicolumn{2}{c}{97/100 @ 114.86 / 101.26} & \multicolumn{2}{c}{148/164 (90.24\%) @ 124.56 / 111.94} & Unmodified router \\
+\textbf{\texttt{Q1}: + \texttt{EchoRoute v2\_bal} (0-prune)} & \multicolumn{2}{c}{7.9883} & \multicolumn{2}{c}{\textbf{192/200 (96.0\%, +1.5\%)}} & \multicolumn{2}{c}{\textbf{98/100 (+1\%)} @ \textbf{115.71} / 101.10} & \multicolumn{2}{c}{\textbf{151/164 (92.07\%, +1.8\%)} @ \textbf{125.60} / 111.47} & \textbf{Strictly causal} \\
+\texttt{Q2}: + \textsc{CoPrune} (Non-causal) & \multicolumn{2}{c}{\textcolor{red!70!black}{9.0524 (+17.0\%)}} & \multicolumn{2}{c}{185/200 (92.5\%, -2.0\%)} & \multicolumn{2}{c}{91/100 (-6\%) @ 120.01 / 106.04} & \multicolumn{2}{c}{143/164 (87.20\%, -3.0\%) @ 132.87 / 118.56} & Non-causal \\
+\bottomrule
+\multicolumn{10}{l}{\footnotesize Panel~(a) reference ablations in JSON: \texttt{Z5a} \texttt{min-p 0.35} (B14 $96.93 / 91.22$, OOD $87.77 / 81.89$), \texttt{Z5d} \texttt{STRATA\_SPEC\_COST=1} (B14 $99.84 / 93.71$, OOD $88.25 / 82.20$), \texttt{Z6} suffix-chain ($95.72$) $\to$ \texttt{Z7e} \texttt{+ER v2} ($98.80$, $100\%$ kept) vs.\ \texttt{Z7f} \textsc{CoPrune} ($99.98$, $52.4\%$ kept).}\\
+\multicolumn{10}{l}{\footnotesize Panels~(b)--(c): True verify-path WT-2 PPL ($16{,}384$ tok) and ARC-C ($200$q) evaluated via \texttt{--spec 5 --short-read 600}.}
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Out-of-Distribution EN/ZH Generalization Audit (\texttt{OOD-ENZH-12})}
+\label{sec:ood_enzh12}
+
+A critical practitioner concern with 32K-vocabulary distilled drafters (\texttt{LLR-MTP-32K}) is \emph{benchmark specialization}: does a 45-minute 5-domain drafter with a 32K draft vocabulary regress below the official 248K MTP head on unseen real-world English and Chinese prose? We evaluate all configurations on \textbf{\texttt{OOD-ENZH-12}}, a strict 12-scenario EN/ZH stress suite disjoint from all training domains: 6 Chinese domains (classical policy essay \texttt{zh\_classical}, clinical medicine \texttt{zh\_medical}, civil/commercial law \texttt{zh\_legal}, literary fiction/dialogue \texttt{zh\_fiction}, culinary/botanical prose \texttt{zh\_culinary}, corporate audit/tax \texttt{zh\_finance}) and 6 English domains (Victorian fiction \texttt{en\_fiction}, clinical neurology \texttt{en\_medical}, corporate M\&A law \texttt{en\_legal}, musicology/art \texttt{en\_arts}, casual advice \texttt{en\_casual}, macroeconomics/antitrust \texttt{en\_macro}).
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Strict Out-of-Distribution EN/ZH Stress Test (Wave~1 \texttt{OOD-ENZH-12}) on \texttt{Qwen4-35B-A3B} (NVIDIA L4, \texttt{Strata q4\_lite}).} Source: \texttt{OOD\_ENZH12\_RESULTS.json} (shared byte-for-byte with companion work \textsc{LuckySpec}~\cite{li2026luckyspec}; Wave~2 in Table~\ref{tab:qwen4_ztrain_offload} uses revised prompt text under the same 12 IDs and is compared within wave against its own official MTP anchor). Unseen real-world prose drives exact 32K vocabulary OOV rates to $16.5\text{--}17.7\%$ overall ($14.3\text{--}15.6\%$ EN, $18.7\text{--}19.9\%$ ZH; peaking at $24.2\%$ on \texttt{zh\_fiction} and $23.1\%$ on \texttt{zh\_culinary}). Fixed $N{=}4$ regresses $-2.5\%$ due to over-drafting into the Verification Memory Wall, whereas confidence-gated adaptive drafting (\texttt{--spec-min-p 0.35}) achieves the \textbf{\#1 fastest Wave~1 OOD speed (+11.3\% dec / +14.1\% wall vs.\ same-wave official 248K MTP, winning 11/12 scenarios)} while keeping $+19.2\%$ gain on Bilingual-14.}
+\label{tab:ood_enzh12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Configuration (\texttt{OOD-ENZH-12})} & \textbf{OOD dec} & \textbf{OOD wall} & \textbf{EN / ZH dec} & \textbf{vs.\ Official} & \textbf{Acc\% / tpw} & \textbf{OOV\_32K} & \textbf{zh\_class / zh\_fic} & \textbf{zh\_fin / en\_fic} & \textbf{B14 dec} \\
+\midrule
+Plain AR (\texttt{spec=2}) & 59.99 & 54.18 & 59.9 / 60.1 & $-20.8\%$ & --- / 1.00 & 16.54\% & 60.0 / 59.9 & 59.9 / 59.9 & 59.58 \\
+Official Native 248K MTP ($N{=}2$) & 75.72 & 68.46 & 77.4 / 74.1 & +0.0\% & 50.8\% / 2.01 & 16.99\%$^\star$ & 61.3 / 65.3 & 79.7 / 69.8 & 93.87 \\
+Zero-Train 32K + Q4\_0 ($N{=}2$) & 83.56 & 75.01 & \textbf{87.6} / 79.9 & +10.4\% & 41.5\% / 1.82 & 17.12\% & 76.9 / \textbf{75.9} & 81.6 / \textbf{84.1} & 104.38 \\
+\midrule
+\texttt{LLR-MTP-32K} Fixed $N{=}4$ (\texttt{min-p 0}) & 73.80 & 68.30 & 76.4 / 71.4 & \textcolor{red!70!black}{-2.5\%} & 25.2\% / 2.00 & 17.02\% & 62.3 / 62.0 & 76.8 / 69.9 & \textbf{116.81} \\
+\texttt{LLR-MTP-32K} Fixed $N{=}4$ + \texttt{ER bal} & 74.27 & 68.87 & 76.3 / 72.3 & -1.9\% & 25.4\% / 2.01 & 17.48\% & 62.6 / 62.4 & 80.2 / 67.5 & \textbf{119.36} \\
+\texttt{LLR-MTP-32K} Same-Horizon $N{=}2$ & 83.11 & 74.14 & 84.7 / \textbf{81.6} & \textbf{+9.8\%} & 42.6\% / 1.84 & 17.74\% & 74.8 / 72.5 & 83.4 / 77.9 & 110.67 \\
+\textbf{\texttt{LLR-MTP-32K} Adaptive ($N{=}7$, \texttt{min-p 0.35})} & \textbf{84.24} & \textbf{78.10} & \textbf{87.3 / 81.4} & \textbf{+11.3\% (+14.1\%w)} & \textbf{43.1\% / 1.96} & 17.12\% & \textbf{77.0} / 71.9 & \textbf{87.2} / 82.3 & \textbf{111.87} \\
+\bottomrule
+\multicolumn{10}{l}{\footnotesize $^\star$OOV\_32K measures the fraction of target-generated tokens outside \texttt{draft\_vocab\_32k.bin} (for reference on AR/Official 248K). Adaptive \texttt{LLR-MTP-32K} beats Official 248K on 11/12}\\
+\multicolumn{10}{l}{\footnotesize scenarios (\texttt{zh\_classical} $+25.6\%$, \texttt{en\_fiction} $+17.9\%$, \texttt{en\_casual} $+16.0\%$, \texttt{en\_macro} $+14.9\%$, \texttt{en\_legal} $+13.4\%$, \texttt{zh\_culinary} $+11.2\%$) and is within $2.0\%$ on \texttt{zh\_legal} ($86.5$ vs.\ $88.3$).}
+\end{tabular}%
+}
+\end{table*}
+
+Table~\ref{tab:ood_enzh12} provides an exact three-way causal decomposition of OOD behavior:
+\begin{enumerate}
+  \item \textbf{Fixed Long Horizons Trigger the Verification Wall on OOD Prose:} Under $16.5\text{--}17.7\%$ 32K OOV and high narrative entropy, mean accepted length saturates at $\text{tpw} \approx 2.00$. Running fixed $N{=}4$ (\texttt{--spec-min-p 0}) verifies $T{=}5$ tokens ($|U| \approx 23$) just to reject 3 draft tokens per window, slowing throughput to $73.80$\,tok/s ($-2.5\%$ vs.\ official $N{=}2$). Stacking \texttt{EchoRoute balanced} recovers $+0.47$\,dec / $+0.57$\,wall ($74.27 / 68.87$) even here, but cannot cure wasted draft slots.
+  \item \textbf{The Trained Weights Generalize Across OOD Chinese and Only Mildly Shift English Fiction:} Matched at $N{=}2$, \texttt{LLR-MTP-32K} runs at \textbf{83.11 dec / 74.14 wall (+9.8\% vs.\ official 248K)}, with \emph{higher} overall acceptance ($42.6\%$ vs.\ $41.5\%$) and $\text{tpw}$ ($1.84$ vs.\ $1.82$) than zero-train 32K+Q4. On unseen Chinese domains ($19.9\%$ OOV), trained \texttt{LLR-MTP-32K} ($81.6$\,tok/s) outperforms \emph{both} official 248K ($74.1$, $+10.1\%$) and zero-train 32K ($79.9$, $+2.1\%$), whereas on English creative/casual prose (\texttt{en\_fiction} $77.9$ vs.\ $84.1$; \texttt{en\_casual} $78.4$ vs.\ $87.3$) 45-min 5-domain training slightly trails zero-train 32K ($84.7$ vs.\ $87.6$ EN) while still outperforming official 248K ($77.4$) by $+9.4\%$.
+  \item \textbf{Confidence-Gated Adaptive Horizon Resolves the Trade-Off Completely:} Enabling \texttt{--spec-min-p 0.35} stops drafting early whenever draft confidence drops on OOD/OOV tokens while still drafting up to $N{=}7$ on structured code/math/JSON. This single runtime flag delivers the \textbf{\#1 fastest overall speed on \texttt{OOD-ENZH-12} (84.24 dec / 78.10 wall, +11.3\% dec / +14.1\% wall vs.\ official 248K, beating official on 11/12 scenarios)} while simultaneously sustaining \textbf{111.87 dec / 102.83 wall (+19.2\% dec / +21.3\% wall)} on Bilingual-14---eliminating the benchmark-specialization penalty in production serving.
+\end{enumerate}
+
+\subsection{Cross-Architecture Generalization (\texttt{OLMoE} Tier A/B \& \texttt{Qwen3.6-35B})}
+\label{sec:cross_arch}
+
+Table~\ref{tab:cross_arch} summarizes zero-contamination generalization across \texttt{OLMoE-1B-7B} ($64\text{E}$, BF16) and \texttt{Qwen3.6-35B-A3B NVFP4} ($256\text{E}$, 40L). On \texttt{OLMoE}, zero-train Tier~A reduces $U_8$ by $15.2\%\text{--}19.7\%$ while lifting ARC-C ($+1.6\%$) and MMLU ($+3.5\%$); optional zero-overhead Tier~B merged LoRA reaches $-28.2\%$ $U_8$, lower PPL ($13.681 \to 13.068$), $+8.5\%$ GSM8K-200, and $+23.1\%/+32.0\%$ MoE speedup. On \texttt{Qwen3.6-35B-A3B}, \texttt{EchoRoute} verifies $14/14$ \texttt{spec=16 $\equiv$ spec=0} tree parity while confirming Eq.~\eqref{eq:timing_law}'s small-expert bound ($\approx 0.20$\,ms HBM savings at $1.76$\,MB/expert on $1.8$\,TB/s Blackwell).
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Cross-Architecture Generalization on \texttt{OLMoE-1B-7B} (64E, BF16, Zero-Contamination OOD) and \texttt{Qwen3.6-35B-A3B} (256E, NVFP4).} Tier~A uses $0$ training steps; optional Tier~B merges LoRA-$r16$ trained solely on FineWeb-Edu+Alpaca-EN ($0.00$\,ms inference overhead).}
+\label{tab:cross_arch}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Model / Configuration} & \textbf{Train} & \textbf{$U_8$ ($\Delta\%$)} & \textbf{MoE Speedup} & \textbf{WikiText PPL} & \textbf{ARC-C (500)} & \textbf{MMLU (400)} & \textbf{GSM8K (200)} \\
+\midrule
+\multicolumn{8}{l}{\textit{\texttt{OLMoE-1B-7B-0125-Instruct} ($E{=}64, K{=}8, 16\text{L}$, BF16, Pure PyTorch/HF on Blackwell G4)}} \\
+Baseline (\texttt{echoroute=off}) & None & 31.07 (0.0\%) & $11.99$\,ms (1.00$\times$) & 13.681 & 63.80\% & 53.75\% & 49.50\% \\
+Tier A Drop-In ($\tilde{\gamma}{=}0.75$, 0.26\,s calib) & \textbf{0 steps} & 26.36 (-15.2\%) & --- & 13.915 & \textbf{65.40\% (+1.6\%)} & \textbf{57.25\% (+3.5\%)} & --- \\
+Tier A Drop-In ($\tilde{\gamma}{=}1.00$, 0.26\,s calib) & \textbf{0 steps} & 24.96 (-19.7\%) & --- & 14.160 & 64.40\% (+0.6\%) & 55.75\% (+2.0\%) & --- \\
+Tier B Merged LoRA (\texttt{MaxDecay}, $\tilde{\gamma}{=}0.95$) & 600 steps & 23.70 (-23.7\%) & +16.0\% ($W_8$) / +23.0\% ($W_{16}$) & \textbf{12.836} & 64.40\% (+0.6\%) & 53.75\%$^\dagger$ & --- \\
+Tier B Merged LoRA (\texttt{AddEMA}, $\tilde{\gamma}{=}1.55$) & 600 steps & \textbf{22.30 (-28.2\%)} & \textbf{+23.1\% ($W_8$) / +32.0\% ($W_{16}$)} & \textbf{13.068} & \textbf{64.60\% (+0.8\%)} & --- & \textbf{58.00\% (+8.5\%)} \\
+\midrule
+\multicolumn{8}{l}{\textit{\texttt{Qwen3.6-35B-A3B NVFP4} ($E{=}256, K{=}8, 40\text{L}$, $S_{\text{exp}}{=}1.76$\,MB, \texttt{DFlash-16} + \texttt{LLR-Tree})}} \\
+Baseline (\texttt{dedup 4/8} / \texttt{8/16}) & None & \multicolumn{6}{l}{B14: $620.14$ / $602.91$\,tok/s; GSM200: $82.0\%$ @ $756.4$; HE164: $90.85\%$ @ $1011.6$} \\
+\texttt{EchoRoute-Block} ($\tilde{\gamma}{=}1.6, k_c{=}3$, 0-train) & \textbf{0 steps} & \multicolumn{6}{l}{\textbf{14/14 Exact Parity} (\texttt{spec=16 $\equiv$ spec=0}: $570.8$ vs $254.0$\,tok/s); $1.76$\,MB/exp caps HBM save at $\approx 0.20$\,ms} \\
+\bottomrule
+\multicolumn{8}{l}{\footnotesize $^\dagger$WiSE-FT $\alpha{=}0.50$ merge recovers $100\%$ of baseline MMLU ($53.75\%$, $\Delta{=}0.00\%$) while retaining full $|U_8|$ reduction.}
+\end{tabular}%
+}
+\end{table*}
+
+% ============================================================================
+\section{Deep-Dive Analyses, Co-Design Audit, and Ablations}
+\label{sec:analysis}
+
+\subsection{Honest 28-Config Co-Design Audit: \texttt{EchoRoute} $\times$ \textsc{LuckySpec}}
+\label{sec:codesign}
+
+Auditing \textbf{28 fused configurations} across \texttt{v7}--\texttt{v8.2} on \texttt{Qwen3.8-125B NVFP4} (Table~\ref{tab:codesign}) clarifies how causal \texttt{EchoRoute} interacts with non-causal \textsc{LuckySpec} (\textsc{CoPrune} + \textsc{DriftGuard}):
+\begin{enumerate}
+  \item \textbf{Multiplicative Synergy with \textsc{DriftGuard} (3.09$\times$ vs.\ AR):} Combining causal \texttt{EchoRoute} ($|U|: 32.14 \to 18.16$) with \textsc{DriftGuard} ($\text{tpw}: 4.40 \to 4.81$, no \textsc{CoPrune} $r_2{=}0$) multiplies cleanly to \textbf{574.68\,tok/s (+22.6\% vs.\ Stage~1)}.
+  \item \textbf{Quality Stabilizer for Aggressive Window Pruning (+16.0\,pp vs.\ \textsc{LuckySpec} \texttt{Max} on GSM50):} On the GSM50 subset, standalone \textsc{LuckySpec} \texttt{Max} ($k_{\min}{=}1$) drops to $36/50$ ($72.0\%$); pre-concentrating experts with \texttt{EchoRoute} (\texttt{S1} at $602.04$ and \texttt{S4} at $598.37$ decode tok/s) retains $44.1\%$ vs.\ $33.7\%$ of token-expert pairs at $|U| \approx 12.8$, raising GSM50 to \textbf{44/50 (88.0\%, +16.0\,pp vs.\ \texttt{Max})}, while the fastest co-design row \texttt{S6} ($617.46$ decode tok/s) scores $41/50$ ($82.0\%$).
+  \item \textbf{188-SM Per-Expert Straggler Knee Below $|U| \approx 12$:} Fused \texttt{EchoRoute+LuckySpec} (\texttt{S6}: $617.5$ decode tok/s) trails standalone \textsc{LuckySpec-Full} ($631.1$ decode tok/s) by $-2.2\%$ on single-batch Blackwell despite lower $|U|$ ($10.35$ vs.\ $12.78$) because below $|U| \approx 12$, Blackwell's 188-SM grouped GEMM becomes dominated by the heaviest loaded expert $\max_e M_e$; denser packing adds $\approx 0.20$\,ms straggler latency on single-batch on-device HBM3e.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Honest Co-Design Audit (Decode Throughput) of \texttt{EchoRoute} v8.2 $\times$ \textsc{LuckySpec} (\textsc{CoPrune} + \textsc{DriftGuard}) on \texttt{Qwen3.8-125B NVFP4}.} Raw records: \texttt{stage2g\_v8\_results.json}, \texttt{stage2h\_v8\_results.json}, \texttt{v82\_results.json}.}
+\label{tab:codesign}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Configuration} & \textbf{B14 dec} & \textbf{$\Delta$ S1} & \textbf{Ver (ms)} & \textbf{tpw} & \textbf{$|U|$ (kept\%)} & \textbf{GSM50} \\
+\midrule
+\texttt{LLR-MTP} Base (Stage 1) & 468.88 & +0.0\% & 8.57 & 4.40 & 32.14 (100\%) & 82.0\% \\
+\texttt{EchoRoute-v8-W12-pt1.0} (Causal) & 557.40 & +18.9\% & 7.13 & 4.40 & 15.45 (68.8\%) & 82.0\%$^\dagger$ \\
+\textbf{\texttt{EchoRoute} $\times$ \textsc{DriftGuard} ($r_2{=}0$)} & \textbf{574.68} & \textbf{+22.6\%} & 7.52 & \textbf{4.81} & 18.16 (70.5\%) & --- \\
+\midrule
+\textsc{LuckySpec-Full} (\texttt{Turbo}, $k_{\min}{=}2$) & \textbf{631.1--635.8} & \textbf{+35.6\%} & 6.91 & 4.95 & 12.78 (33.7\%) & 81.5\%$^*$ \\
+\textsc{LuckySpec} \texttt{Max} ($k_{\min}{=}1$) & 640.5 & +36.7\% & 6.74 & 4.88 & 10.62 (28.0\%) & \textcolor{red!70!black}{\textbf{72.0\%}} \\
+\texttt{EchoRoute} $\times$ \textsc{LuckySpec} \texttt{S1} ($k_c{=}1$) & 602.04 & +28.9\% & 7.12 & 4.80 & 12.91 (44.1\%) & \textbf{88.0\%} \\
+\texttt{EchoRoute} $\times$ \textsc{LuckySpec} \texttt{S4} ($w_{\min}{=}0.35$) & 598.37 & +28.2\% & 6.77 & 4.55 & 10.45 (36.9\%) & \textbf{88.0\%} \\
+\texttt{EchoRoute} $\times$ \textsc{LuckySpec} \texttt{S6} ($w_{\min}{=}0.50$) & \textbf{617.46} & \textbf{+32.2\%} & 6.97 & 4.86 & 10.35 (33.1\%) & 82.0\% \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize $^\dagger$Full GSM200 is $85.0\%$ (\texttt{pt1.0}) / $86.5\%$ (\texttt{pt0.25}). $^*$Full GSM200 for \textsc{LuckySpec-Full} is $81.5\%$.}
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Why Stage 2 Requires Zero Drafter Retraining (Stage 2D Ablation)}
+\label{sec:stage2d}
+Rolling out $400$ balanced 5-domain sequences ($147{,}495$ tokens) directly under \texttt{EchoRoute-v6-B4}, warm-start fine-tuning \texttt{LLR-MTP} for $10$\,min, and sweeping WiSE-FT $\alpha \in \{0.0, 0.35, 0.55, 0.75, 1.0\}$ showed that \textbf{zero-train \texttt{EchoRoute} ($\alpha{=}0.0$: 520.28\,tok/s)} strictly outperformed every retrained checkpoint ($\alpha{=}0.35$: $514.08$, $\alpha{=}0.55$: $517.17$, $\alpha{=}0.75$: $513.20$, $\alpha{=}1.0$: $509.39$\,tok/s; record: \texttt{stage2d\_results.json}), confirming Core-Tail protection preserves drafter alignment out of the box.
+
+\subsection{SM120 Kernel Evolution, Component Ablations, and Cross-GPU Roofline}
+\label{sec:ablations}
+
+Table~\ref{tab:kernel_evo} tracks SM120 kernel latency (\texttt{v1} $\to$ \texttt{v8.2}). On \texttt{OLMoE-1B-7B} (live L4 ablations, \texttt{stage3\_ablations\_roofline.json}): (i)~\textbf{Static-Std vs.\ Raw} improves PPL by $-1.30$ ($18.288$ vs.\ $19.588$), halves dead experts ($12$ vs.\ $20$), and lifts Blackwell ARC-C by $+3.80\%$; (ii)~\textbf{Core-Tail $k_{\text{core}}: 0 \to 4$} monotonically improves PPL by $-0.237$ ($18.022 \to 17.785$), with $k_{\text{core}}{=}2$ acting as the 125B accuracy floor; and (iii)~\textbf{Block Stride $B{=}4$} matches $B{=}1$ on $U_{16}$ ($35.32$ vs.\ $35.42$) at $4\times$ lower sequential depth while $W_{\text{cap}}$ prevents $B{=}16$ saturation. Table~\ref{tab:roofline} projects empirically measured 125B $|U|$ reductions across hardware tiers using Eq.~\eqref{eq:timing_law}.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{SM120 CUDA Kernel Evolution on \texttt{Qwen3.8-125B} (48L, 512E) and \texttt{Qwen3.6-35B} (40L, 256E).}}
+\label{tab:kernel_evo}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Kernel Generation} & \textbf{125B 48L ($T{=}5$)} & \textbf{35B 40L ($T{=}16$)} & \textbf{Key Architectural Win} \\
+\midrule
+\texttt{v1} (Naive global scan) & 2.30\,ms & 2.77\,ms & Baseline causal routing \\
+\texttt{v3} (Warp register cache) & 1.01\,ms & --- & Eliminated global spills \\
+\texttt{v5} (32-lane Bitonic, $B{=}1$) & 0.62\,ms & 1.62\,ms & Branchless warp Bitonic merge \\
+\texttt{v6} (\texttt{EchoRoute-Block}, $B{=}8/16$) & 0.191\,ms & 0.176\,ms & Parallel block routing ($3.98\,\mu$s/L) \\
+\texttt{v8} (Single-CTA \texttt{<<<1,256>>>}) & \textbf{0 bubbles} & --- & $-48$ graph nodes, $-48$ PDL barriers (+2.1\% E2E) \\
+\texttt{v8.2} ($O(1)$ \texttt{\_\_popc}+Bitonic) & \textbf{$-0.27\text{--}0.31$\,ms} & --- & Fixed $\gamma{=}10^{-6}$ serial eviction stall (8/8 tests) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Fitted Cross-GPU and PCIe-Offload Projection} anchored to empirically measured 125B $|U|$ ($32.2 \to 20.7$ [\texttt{B4}] / $15.5$ [\texttt{v8}]).}
+\label{tab:roofline}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Hardware Platform \& Precision} & \textbf{Model} & \textbf{MoE Share} & \textbf{\texttt{EchoRoute} B4} & \textbf{\texttt{EchoRoute} v8} \\
+\midrule
+RTX PRO 6000 Blackwell (NVFP4, 1.8\,TB/s) & 125B & 33.0\% & \textbf{+12.4\%}$^\star$ & \textbf{+18.9\%}$^\star$ \\
+H100-SXM5 80GB $\times 2$ TP2 (FP8) & 125B & 43.7\% & +15.5\% & +24.8\% \\
+A100-SXM4 80GB $\times 4$ TP4 (BF16) & 125B & 67.8\% & +29.7\% & +49.1\% \\
+RTX 5090 32GB (NVFP4 + 25\% PCIe5 Offload) & 125B & 83.4\% & +41.3\% & +70.2\% \\
+RTX 4090 24GB (NVFP4 + 35\% PCIe4 Offload) & 125B & 91.3\% & +47.7\% & +84.5\% \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^\star$Measured live end-to-end on Blackwell RTX PRO 6000; remaining rows are Eq.~\eqref{eq:timing_law} projections.}
+\end{tabular}%
+}
+\end{table}
+
+% ============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Speculative Decoding \& Multi-Token Prediction.} Speculative sampling~\cite{leviathan2023fast,chen2023accelerating}, Medusa~\cite{cai2024medusa}, EAGLE-1/2/3~\cite{li2024eagle,li2024eagle2,li2025eagle3}, native MTP~\cite{gloeckle2024better,deepseek2024v3}, and hybrid parallel drafters such as \texttt{DMTP}~\cite{shen2026dmtp} (combining native MTP with parallel DFlash2 block drafting at $T{=}8$ on \texttt{Qwen4-35B-A3B}) maximize draft acceptance length $\tau$ while treating verification cost as flat in window length $T$. Stage~1 (\texttt{LLR-MTP}) resolves quantization, vocabulary OOV (\texttt{Dynamic-d2t}), GDN stopping (\texttt{MoE-Survival}), and on-policy drift in native MTP heads, while Stage~2 (\texttt{EchoRoute}) directly addresses the MoE verification expert-union bottleneck---making it directly complementary to next-generation parallel block drafters like \texttt{DMTP} whose longer $T{=}8$ verification windows amplify $|U(T)|$ savings.
+
+\textbf{Sparse MoE Caching, Offloading, and Cache-Aware Routing.} Prior systems explore passive LRU expert caching~\cite{eliseev2023fast}, activation-aware prefetching~\cite{xue2024moe,hwang2024pre}, and static expert pruning~\cite{lu2024not}. Most closely related to \texttt{EchoRoute}, \emph{Cache-Conditional Experts}~\cite{skliar2024cache} and \texttt{Strata \#4402}~\cite{strata2026} (\texttt{STRATA\_ROUTE\_PRIOR}) introduce training-free cache-aware routing that biases router scores toward resident cached experts to reduce offloading misses. \texttt{EchoRoute} distinguishes itself along three specific axes required for parallel speculative verification and reasoning preservation: (i)~\textbf{absolute-position state commits (\texttt{EchoRoute-Block}) and deterministic snapshot rollback}, enabling identical router state trajectories under arbitrary linear window partitionings (Theorem~\ref{thm:causal}); (ii)~\textbf{Core-Tail raw-logit protection, static per-layer logit dispersion scaling, strictly causal margin gating (\texttt{EchoRoute-Ada}), and GDN/QSA depth protection}, which our controlled $10.98$\,GiB offload evaluation (Table~\ref{tab:qwen4_ztrain_offload}b) proves are essential to avoid the $+22.3\%$ PPL explosion and $-31$\,pp GSM8K collapse of unguarded $+1.5$ residency biasing; and (iii)~\textbf{strictly causal cold-singleton pruning (\texttt{EchoRoute-Prune})} fused into single-CTA CUDA and zero-copy Triton active-expert kernels.
+
+% ============================================================================
+\section{Limitations, Reproducibility, and Conclusion}
+\label{sec:conclusion}
+
+\paragraph{Limitations.}
+First, \texttt{EchoRoute} modifies tail expert selection relative to the unmodified base model and is not base-model lossless; aggressive cold or window pruning (\texttt{v8-W12-pt0.25/pt1.0}; L4 \texttt{OLMoE fast}; \textsc{LuckySpec Full} $D{=}3.0/5.5$ on \texttt{Qwen4-35B}) trades coding, ARC, or GSM8K accuracy ($-6.1\%$ to $-9.8\%$ 125B HumanEval; $-4.5\%$ OLMoE ARC-C; $-14\text{--}17$\,pp 35B GSM8K at $k_{\min}{=}2$) for speed, so quality-sensitive workloads should use \texttt{v7-W24-pt0.13} or zero-pruning \texttt{EchoRoute balanced} ($0.0\%$ drop on \texttt{OLMoE} ARC-C, \texttt{Qwen4-35B} ARC-C, and \texttt{Qwen4-35B} HumanEval-164). Second, in eager PyTorch \texttt{model.generate()} on CPU-limited hosts (Colab 2-vCPU), host dispatch overhead makes $B{=}1, T{=}1$ slower than the Triton baseline ($-5.3\% / -7.0\%$); realizing L4 speedups requires either speculative verification ($T{\ge}8$), batched decode ($B{\ge}4$), or native CUDA-Graph engines such as \texttt{Strata} (\S\ref{sec:qwen4_l4}). Third, fixed long draft horizons ($N{=}4$) under a 32K draft vocabulary regress slightly ($-2.5\%$) on high-entropy OOD prose (\S\ref{sec:ood_enzh12}), making adaptive stopping (\texttt{--spec-min-p 0.35} or \texttt{MoE-Survival}) essential in general-purpose deployment; moreover, Wave~2 \texttt{OOD-ENZH-12} revised prompt wording under the same 12 IDs, so cross-wave absolute OOD speeds are not directly comparable. Fourth, exact end-to-end token identity against AR holds on $14/14$ tested SM120 configurations (\texttt{LLR-MTP}, \texttt{v6}, \texttt{v7-W24-pt0.13}, \texttt{v8-W12-pt0.25}; $13/14$ on \texttt{v8-W12-pt1.0}), drops to $8/9$ / $7/9$ in L4 BF16 \texttt{OLMoE} rollback, and drops to $2/14$ (official MTP $N{=}2$), $1/14$ (distilled $N{=}4$), $0/14$ (adaptive), and $1/14$ (\texttt{EchoRoute balanced}) in \texttt{Strata q4\_lite} due to batch-dependent Q4/BF16 GEMM non-associativity (Wave~2 did not log token-by-token AR parity); proving end-to-end greedy identity across all engines requires deterministic batch-invariant GEMMs, and Theorem~\ref{thm:causal} applies strictly to absolute-position block-commit implementations rather than \texttt{Strata}'s per-token ($B{=}1$) residency-masked kernels. Fifth, single-batch stacking with non-causal \textsc{CoPrune} hits Blackwell's 188-SM straggler knee below $|U| \approx 12$, whereas PCIe-offloaded L4 remains bandwidth-bound and exhibits super-additive speedups (\S\ref{sec:qwen4_l4}).
+
+\paragraph{Reproducibility \& Artifact Scope.}
+Our companion release bundle (\texttt{echoroute\_llrmtp\_release.zip}) cleanly separates self-contained runnable artifacts from archival experiment records and documents all external prerequisites in \texttt{REPRODUCIBILITY.md}: (i)~\emph{directly runnable}: the \texttt{echoroute v1.0.0} Python/Triton plugin and $33$ synthetic preset/rollback/residency/margin-gate unit tests; (ii)~\emph{archival L4 \texttt{OLMoE} script \& logs}: the unmodified \texttt{run\_l4\_plugin\_bench.py} (\texttt{coact\_moe 0.8.2} $\equiv$ \texttt{echoroute 1.0.0}) and raw logs (\texttt{l4\_plugin\_benchmark.json/.log}); (iii)~\emph{archival L4 \texttt{Qwen4-35B-A3B} (\texttt{Strata}) patches, scripts, \& raw records}: both the Wave~1 distilled stack (\texttt{strata\_l4\_sources/}, \texttt{benchmarks/l4\_qwen4\_strata/}---shared byte-for-byte with companion work \textsc{LuckySpec}~\cite{li2026luckyspec}, with \texttt{REPRODUCIBILITY.md} pinning the companion \texttt{graders.py} and \texttt{run\_g4\_full\_125b.py} paths/SHA256s required by \texttt{run\_strata\_q4\_planb.py}) and the Wave~2 zero-training / restricted-cache offload stack (\texttt{strata\_l4\_ztrain\_v2\_sources/}: \texttt{strata\_ztrain\_wave2.patch}, \texttt{echoroute\_v2\_strata.cuh}, \texttt{patch\_strata\_ztrain.py}, \texttt{run\_ztrain\_wave2\_l4.py}; \texttt{benchmarks/l4\_qwen4\_ztrain\_v2/}: \texttt{STRATA\_QWEN4\_L4\_ZTRAIN\_WAVE2.json}, \texttt{ztrain\_wave2\_master.log}, \texttt{sigma\_40.txt}, \texttt{calib\_expert\_freq.txt}, \texttt{SHA256SUMS.txt}); (iv)~\emph{archival SM120 sources \& Stage~1 driver}: the $8$ modified \texttt{basalt v8.2} CUDA/C++ files (\texttt{basalt\_sm120\_sources/}) and Stage~1 driver (\texttt{run\_kmcp\_v5\_option\_b.py}), noting external prerequisites (upstream \texttt{basalt}/\texttt{Strata} trees, base checkpoints, helper scripts, and the $759.6$\,MB 125B overlay archive with SHA256); and (v)~all raw JSON records backing Tables~\ref{tab:llrmtp_stage1}--\ref{tab:roofline}.
+
+\paragraph{Conclusion.}
+We addressed both walls of fine-grained MoE decoding with \textbf{\texttt{LLR-MTP}} (Stage~1: $2.52\times\text{--}2.62\times$ bit-exact decode speedup on tested \texttt{Qwen3.8-125B} SM120 configurations, a zero-training instant mode reaching \textbf{102.20 dec / 95.91 wall} B14 and \textbf{89.67 dec / 83.55 wall} Wave~2 OOD [$+15.5\%$ dec vs.\ same-wave official 248K MTP] on \texttt{Qwen4-35B-A3B}, and $1.96\times$ AR / $+24.4\%$ vs.\ official in $45$\,min on a single L4) and \textbf{\texttt{EchoRoute}} (Stage~2: zero-training causal working-set and residency routing reaching $522.2\text{--}557.4$ decode tok/s [$2.81\times\text{--}3.00\times$ vs.\ AR] on Blackwell 125B, $+16.5\% / +21.8\%$ fair $T{=}16$ verification speedup in Python/Triton on L4 \texttt{OLMoE}, \textbf{119.36 dec / 108.45 wall} [$2.00\times$ AR] on B14 with $0.0\%$ drop on ARC-C and HumanEval-164 in full-VRAM L4 \texttt{Strata}, and on a 24\,GB L4 with restricted $10.98$\,GiB expert cache cutting the expert-cache miss rate from $6.16\%$ to $1.39\%$ [$-77.4\%$, strictly zero-pruning \texttt{v2-Res}: \textbf{96/100 GSM8K}, \textbf{188/200 ARC-C}] and $1.35\%$ [$-78.1\%$, $99.96\%$-kept \texttt{v2-Res-Fast}: \textbf{97/100 GSM8K} at \textbf{107.99\,tok/s}, \textbf{190/200 ARC-C}, where unguarded \texttt{\#4402} collapses to $66/100$], while full-24\,GB \texttt{EchoRoute v2\_bal} reaches \textbf{96.0\% ARC-C / 98/100 GSM8K / 92.07\% HumanEval-164} [$151/164$]).
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

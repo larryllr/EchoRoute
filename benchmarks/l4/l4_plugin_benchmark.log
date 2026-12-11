@@ -1,0 +1,33 @@
+[07:18:50] [L4-PluginBench] === Loading allenai/OLMoE-1B-7B-0125-Instruct on NVIDIA L4 ===
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   2%|▏         | 4/179 [00:00<00:08, 21.02it/s]Loading weights:   8%|▊         | 15/179 [00:00<00:04, 38.75it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:03, 43.18it/s]Loading weights:  21%|██        | 37/179 [00:00<00:03, 45.16it/s]Loading weights:  27%|██▋       | 48/179 [00:01<00:02, 46.20it/s]Loading weights:  33%|███▎      | 59/179 [00:01<00:02, 46.79it/s]Loading weights:  39%|███▉      | 70/179 [00:01<00:02, 47.18it/s]Loading weights:  45%|████▌     | 81/179 [00:01<00:02, 47.18it/s]Loading weights:  51%|█████▏    | 92/179 [00:02<00:01, 47.54it/s]Loading weights:  58%|█████▊    | 103/179 [00:02<00:01, 47.52it/s]Loading weights:  64%|██████▎   | 114/179 [00:02<00:01, 47.71it/s]Loading weights:  70%|██████▉   | 125/179 [00:02<00:01, 47.84it/s]Loading weights:  76%|███████▌  | 136/179 [00:02<00:00, 47.94it/s]Loading weights:  82%|████████▏ | 147/179 [00:03<00:00, 47.99it/s]Loading weights:  88%|████████▊ | 158/179 [00:03<00:00, 47.96it/s]Loading weights:  94%|█████████▍| 169/179 [00:03<00:00, 47.96it/s]Loading weights: 100%|██████████| 179/179 [00:03<00:00, 49.20it/s]
+[07:18:58] [L4-PluginBench] 1-click coact_moe.enable(model) ready in 0.553s | CoActHandle(preset='balanced', enabled=True, layers=16, gamma=1.05, w_cap=24, prune_tau=0.0, B=4, dispatch='triton-fused')
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[07:19:07] [L4-PluginBench] Triton Router Exact Parity [balanced]: {'triton_vs_torch_idx_mismatches': 0, 'triton_vs_torch_w_max_diff': 1e-07, 'triton_vs_torch_m_max_diff': 0.0, 'rollback_idx_mismatches': 0, 'rollback_w_max_diff': 0.0, 'rollback_m_max_diff': 0.0}
+[07:19:10] [L4-PluginBench] Triton Router Exact Parity [fast    ]: {'triton_vs_torch_idx_mismatches': 0, 'triton_vs_torch_w_max_diff': 1e-07, 'triton_vs_torch_m_max_diff': 0.0, 'rollback_idx_mismatches': 0, 'rollback_w_max_diff': 0.0, 'rollback_m_max_diff': 0.0}
+[07:19:10] [L4-PluginBench] Triton vs StockHF parity: max_diff=1.0 mean_diff=0.08269 cos=0.999556 greedy_match=94.74%
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py:1036: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `OlmoeForCausalLM.forward`. Use `cache` instead.
+  output = func(self, *args, **kwargs)
+[07:19:13] [L4-PluginBench] Causal Rollback Parity [balanced]: greedy=8/9 max_logit_diff=2.85938 mean_diff=0.146530 state_diff=1.00e+00
+[07:19:19] [L4-PluginBench] Causal Rollback Parity [fast    ]: greedy=7/9 max_logit_diff=2.16406 mean_diff=0.237762 state_diff=1.00e+00
+[07:19:19] [L4-PluginBench] === Live NVIDIA L4 Full 16-Layer E2E & MoE Speedup Matrix ===
+[07:19:39] [L4-PluginBench] [AR_B1_T1         ] HF=43.93ms | Base=33.61ms (MoE=12.42, U= 8.0) | balanced=35.12ms (Fair  -4.3% E2E /  -8.7% MoE, vsHF 1.25x, U= 8.0) | fast=36.66ms (Fair  -8.3% E2E / -14.4% MoE, vsHF 1.20x, U= 7.9)
+[07:19:57] [L4-PluginBench] [SpecVerify_B1_T4 ] HF=55.52ms | Base=35.54ms (MoE=24.48, U=21.3) | balanced=37.72ms (Fair  -5.8% E2E /  +9.2% MoE, vsHF 1.47x, U=19.0) | fast=38.07ms (Fair  -6.6% E2E / +13.4% MoE, vsHF 1.46x, U=17.7)
+[07:20:14] [L4-PluginBench] [SpecVerify_B1_T8 ] HF=62.96ms | Base=39.29ms (MoE=32.47, U=30.4) | balanced=37.07ms (Fair  +6.0% E2E / +18.5% MoE, vsHF 1.70x, U=24.2) | fast=38.37ms (Fair  +2.4% E2E / +26.7% MoE, vsHF 1.64x, U=22.0)
+[07:20:32] [L4-PluginBench] [SpecVerify_B1_T16] HF=72.46ms | Base=49.80ms (MoE=43.49, U=42.7) | balanced=42.76ms (Fair +16.5% E2E / +21.7% MoE, vsHF 1.69x, U=33.1) | fast=40.90ms (Fair +21.8% E2E / +31.7% MoE, vsHF 1.77x, U=29.8)
+[07:20:51] [L4-PluginBench] [BatchAR_B4_T1    ] HF=55.13ms | Base=33.68ms (MoE=26.46, U=23.7) | balanced=34.97ms (Fair  -3.7% E2E /  +6.9% MoE, vsHF 1.58x, U=21.9) | fast=36.25ms (Fair  -7.1% E2E /  +8.6% MoE, vsHF 1.52x, U=21.0)
+[07:21:16] [L4-PluginBench] [BatchAR_B8_T1    ] HF=65.25ms | Base=43.84ms (MoE=36.71, U=35.2) | balanced=40.73ms (Fair  +7.6% E2E /  +9.6% MoE, vsHF 1.60x, U=31.7) | fast=40.01ms (Fair  +9.6% E2E / +12.6% MoE, vsHF 1.63x, U=30.3)
+[07:21:35] [L4-PluginBench] [BatchSpec_B4_T4  ] HF=73.69ms | Base=52.11ms (MoE=44.34, U=44.0) | balanced=47.29ms (Fair +10.2% E2E / +11.3% MoE, vsHF 1.56x, U=38.7) | fast=45.68ms (Fair +14.1% E2E / +16.2% MoE, vsHF 1.61x, U=36.6)
+[07:21:35] [L4-PluginBench] === Live `model.generate()` 64-Token Wall-Clock Throughput ===
+[07:21:40] [L4-PluginBench] Generate 64tok [stock_hf   ]: 30.74 tok/s (4.164s)
+[07:21:45] [L4-PluginBench] Generate 64tok [triton_base]: 29.19 tok/s (4.385s)
+[07:21:51] [L4-PluginBench] Generate 64tok [balanced   ]: 27.65 tok/s (4.629s)
+[07:21:57] [L4-PluginBench] Generate 64tok [fast       ]: 27.14 tok/s (4.716s)
+[07:21:57] [L4-PluginBench] === Quality Validation: WikiText-2 PPL (8,192 tok) & ARC-Challenge (200q) ===
+[07:22:02] [L4-PluginBench] WikiText-2 PPL [baseline]: PPL=17.6522 U4=21.2 U8=31.85 U16=43.12 kept=100.0%
+[07:22:07] [L4-PluginBench] WikiText-2 PPL [balanced]: PPL=18.8618 U4=19.41 U8=26.2 U16=34.71 kept=100.0%
+[07:22:13] [L4-PluginBench] WikiText-2 PPL [fast    ]: PPL=20.8243 U4=18.39 U8=24.08 U16=31.71 kept=98.64%
+[07:23:06] [L4-PluginBench] ARC-Challenge (200q) [baseline]: 46.00% (92/200)
+[07:23:53] [L4-PluginBench] ARC-Challenge (200q) [balanced]: 46.00% (92/200)
+[07:24:39] [L4-PluginBench] ARC-Challenge (200q) [fast    ]: 41.50% (83/200)
+[07:24:39] [L4-PluginBench] === L4 PLUGIN BENCHMARK COMPLETE -> /content/coact_l4_plugin_bench/l4_plugin_benchmark.json ===

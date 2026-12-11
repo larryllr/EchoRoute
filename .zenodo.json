@@ -1,0 +1,35 @@
+{
+  "title": "Breaking Both Walls of Fine-Grained MoE Decoding: Lossless Multi-Token Drafting (LLR-MTP) and Strictly Causal Working-Set Routing (EchoRoute)",
+  "upload_type": "software",
+  "description": "Two-stage fine-grained MoE decoding framework: Stage 1 (LLR-MTP) lossless multi-token drafting (both zero-training instant Dynamic-d2t + MoE-Survival mode and optional on-policy multi-step QAT + WiSE-FT distillation) and Stage 2 (EchoRoute) zero-training strictly causal working-set & residency-aware MoE routing with Core-Tail protection, causal margin gating, and Single-CTA CUDA-Graph fusion. Includes the echoroute PyTorch/Triton plugin (33 unit tests), Basalt SM120 & Strata SM89 C++/CUDA sources, and archived GPU benchmark records.",
+  "creators": [
+    {
+      "name": "Li, Liangrui",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "speculative decoding",
+    "mixture of experts",
+    "multi-token prediction",
+    "causal routing",
+    "large language models",
+    "CUDA",
+    "Triton",
+    "Blackwell",
+    "Qwen"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/larryllr/EchoRoute",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.24958174",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ]
+}

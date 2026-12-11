@@ -1,0 +1,38 @@
+Breaking Both Walls of Fine-Grained MoE Decoding:
+Lossless Multi-Token Drafting (LLR-MTP) and Strictly Causal Working-Set Routing (EchoRoute)
+Copyright (c) 2026 Liangrui Li <kuankuanllr@gmail.com>
+
+ORIGINALITY, AUTHORSHIP, AND PRIORITY DECLARATION
+-------------------------------------------------
+This repository, manuscript, mathematical proofs, PyTorch/Triton plugin
+(`echoroute`), C++/CUDA engine integrations (`Basalt` SM120, `Strata` SM89),
+distillation and evaluation pipelines, and archived GPU benchmark records
+constitute original research authored independently by Liangrui Li
+(Independent Researcher, GitHub: @larryllr, Email: kuankuanllr@gmail.com).
+
+First Public Release Date: 2026-12-11
+Canonical Repository:      https://github.com/larryllr/EchoRoute
+Preprint DOI (Zenodo):     PENDING_ECHOROUTE_DOI
+License:                   Apache License, Version 2.0 (see LICENSE);
+                           Preprint manuscript PDF licensed under CC-BY-4.0.
+
+Part of the Sparse & Hybrid Speculative Decoding Trilogy by Liangrui Li (2026):
+  1. LLR (Lossless Logit Regrafting):
+     https://github.com/larryllr/LLR | DOI: 10.5281/zenodo.24958174
+  2. LuckySpec (CoPrune / CoPrune+ & DriftGuard / DriftGuard+):
+     https://github.com/larryllr/LuckySpec | DOI: PENDING_LUCKYSPEC_DOI
+  3. EchoRoute & LLR-MTP (Lossless Multi-Token Drafting & Strictly Causal Working-Set Routing):
+     https://github.com/larryllr/EchoRoute | DOI: PENDING_ECHOROUTE_DOI
+
+Cryptographic Artifact Fingerprints (v1.0.0, SHA-256):
+  - paper/echoroute_llrmtp_paper.pdf : 333ee2ca23befad94b4233f56b3f213e08e29b6d621ba5ecc3883834f28f8170
+  - echoroute_llrmtp_overleaf.zip    : 81d1f3b1c972a8c7e1c408cfca64a573d9b40a220e220ed186782357f65595e7
+  - echoroute_llrmtp_release.zip     : 391265f20adbb7c89c2141c46f6d1c04939052d45fe0f7640696c19b740b90a1
+
+Attribution & Upstream Integration Notice:
+  Redistribution, derivative implementations, or upstream engine integrations
+  (e.g., Basalt, Strata, vLLM, SGLang, HuggingFace Transformers) must retain
+  this NOTICE and the Apache-2.0 LICENSE header and attribute the original work
+  (`EchoRoute` & `LLR-MTP`, Liangrui Li, 2026). All third-party upstream engines
+  (`jesdga95/basalt`, `Niko1221/Strata`) remain subject to their respective
+  upstream licenses.

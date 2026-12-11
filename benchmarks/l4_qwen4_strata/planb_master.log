@@ -1,0 +1,596 @@
+[04:27:16] [STRATA-PLANB] === STAGE 0: Build Strata q4_lite (SM89) + Convert Qwen4-35B-A3B Assets ===
+[04:27:16] [STRATA-PLANB] $ /usr/bin/python3 -m pip install -q huggingface_hub datasets gguf
+[04:27:18] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_scripts/patch_strata_q4.py /content/strata_work/Strata /content/strata_scripts/echoroute_strata.cuh
+[04:27:18] [STRATA-PLANB] [ASSETS] Downloading unsloth/Qwen4-35B-A3B-GGUF UD-Q4_K_M shards...
+[04:28:57] [STRATA-PLANB] [ASSETS] MTP Q8_0 sidecar: /content/strata_work/models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf (2.01 GB)
+[04:28:57] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_work/Strata/terminal/tools/qwen4_split_gguf.py --gguf /content/strata_work/models/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --out /content/strata_work/qwen4-35b-a3b-trunk40.gguf
+[04:30:32] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_work/Strata/terminal/tools/iq_pack.py --gguf /content/strata_work/qwen4-35b-a3b-trunk40.gguf --out /content/strata_work/pack-trunk40 --compat-bf16
+[04:30:50] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_work/Strata/terminal/tools/make_profile.py --no-base --n-layer 40 --n-expert 256 --out /content/strata_work/expert-profile.bin
+[04:30:50] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_work/Strata/terminal/tools/mtp_qwen4_rt.py --gguf /content/strata_work/models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf --out /content/strata_work/mtp_native_rt
+[04:31:05] [STRATA-PLANB] [EXPORT] Dequantizing token_embd [248320, 2048] and output [248320, 2048] to BF16...
+[04:31:14] [STRATA-PLANB] [EXPORT] Done in 9.1s | meta={"n_vocab": 248320, "hidden_size": 2048, "hc": 4, "hc_lr": 256, "n_head": 16, "n_head_kv": 2, "head_dim": 256, "n_rot": 64, "n_expert": 256, "n_expert_used": 8, "moe_ff": 512, "rms_norm_eps": 9.999999974752427e-07, "rope_theta": 10000000.0}
+[04:31:47] [STRATA-PLANB] [WARM-RAM] Pre-warmed Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf (11.52 GB) into Linux page cache in 33.5s
+[04:34:20] [STRATA-PLANB] === STAGE 0: Build Strata q4_lite (SM89) + Convert Qwen4-35B-A3B Assets ===
+[04:34:20] [STRATA-PLANB] $ /usr/bin/python3 -m pip install -q huggingface_hub datasets gguf
+[04:34:22] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_scripts/patch_strata_q4.py /content/strata_work/Strata /content/strata_scripts/echoroute_strata.cuh
+[04:34:22] [STRATA-PLANB] [ASSETS] Downloading unsloth/Qwen4-35B-A3B-GGUF UD-Q4_K_M shards...
+[04:34:22] [STRATA-PLANB] [ASSETS] MTP Q8_0 sidecar: /content/strata_work/models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf (2.01 GB)
+[04:34:22] [STRATA-PLANB] [EXPORT] Frozen embed_tokens.bf16 / lm_head.bf16 / output_hc already exist, skipping.
+[04:34:31] [STRATA-PLANB] [WARM-RAM] Pre-warmed Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf (11.52 GB) into Linux page cache in 8.5s
+[04:34:33] [STRATA-PLANB] [REDZONE] Built /content/strata_work/redzone_mask.bin (17267/248320 = 7.0% tokens protected)
+[04:34:33] [STRATA-PLANB] === STAGE 1: Strata AR & Native MTP (248K Q8_0) Baselines on Bilingual-14 ===
+[04:34:33] [STRATA-PLANB] [STRATA-START] --spec 0 | env={}
+[04:37:57] [STRATA-PLANB] === STAGE 0: Build Strata q4_lite (SM89) + Convert Qwen4-35B-A3B Assets ===
+[04:37:57] [STRATA-PLANB] $ /usr/bin/python3 -m pip install -q huggingface_hub datasets gguf
+[04:37:58] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_scripts/patch_strata_q4.py /content/strata_work/Strata /content/strata_scripts/echoroute_strata.cuh
+[04:37:58] [STRATA-PLANB] [ASSETS] Downloading unsloth/Qwen4-35B-A3B-GGUF UD-Q4_K_M shards...
+[04:37:59] [STRATA-PLANB] [ASSETS] MTP Q8_0 sidecar: /content/strata_work/models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf (2.01 GB)
+[04:37:59] [STRATA-PLANB] [EXPORT] Frozen embed_tokens.bf16 / lm_head.bf16 / output_hc already exist, skipping.
+[04:38:06] [STRATA-PLANB] [WARM-RAM] Pre-warmed Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf (11.52 GB) into Linux page cache in 7.6s
+[04:38:07] [STRATA-PLANB] === STAGE 1: Strata AR & Native MTP (248K Q8_0) Baselines on Bilingual-14 ===
+[04:38:07] [STRATA-PLANB] [STRATA-START] --spec 2 | env={}
+[04:39:27] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (80.0s)
+[04:40:33] [STRATA-PLANB] [B14] strata_ar                              | dec= 61.71 (EN= 61.8 ZH= 61.4) | wall= 56.85 | acc=  0.0% (0/0) | tpw=1.00 | parity=ref
+[04:40:33] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 3 --spec-min-p 0 | env={}
+[04:41:51] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (77.6s)
+[04:42:35] [STRATA-PLANB] [B14] native_mtp_248k_N2                     | dec= 95.12 (EN= 96.0 ZH= 92.1) | wall= 85.96 | acc= 74.1% (2132/2876) | tpw=2.47 | parity=1/14
+[04:42:35] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 5 --spec-min-p 0 | env={}
+[04:43:52] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (77.9s)
+[04:44:45] [STRATA-PLANB] [B14] native_mtp_248k_N4                     | dec= 76.84 (EN= 77.0 ZH= 76.4) | wall= 71.63 | acc= 44.8% (2291/5116) | tpw=2.77 | parity=0/14
+[04:44:45] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 7 --spec-min-p 0 | env={}
+[04:46:08] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (82.4s)
+[04:47:15] [STRATA-PLANB] [B14] native_mtp_248k_N6                     | dec= 58.63 (EN= 59.6 ZH= 55.3) | wall= 55.47 | acc= 29.1% (2271/7794) | tpw=2.73 | parity=2/14
+[04:47:15] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 9 --spec-min-p 0 | env={}
+[04:54:39] [STRATA-PLANB] === STAGE 0: Build Strata q4_lite (SM89) + Convert Qwen4-35B-A3B Assets ===
+[04:54:39] [STRATA-PLANB] $ /usr/bin/python3 -m pip install -q huggingface_hub datasets gguf
+[04:54:41] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_scripts/patch_strata_q4.py /content/strata_work/Strata /content/strata_scripts/echoroute_strata.cuh
+[04:54:41] [STRATA-PLANB] [ASSETS] Downloading unsloth/Qwen4-35B-A3B-GGUF UD-Q4_K_M shards...
+[04:54:42] [STRATA-PLANB] [ASSETS] MTP Q8_0 sidecar: /content/strata_work/models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf (2.01 GB)
+[04:54:42] [STRATA-PLANB] [EXPORT] Frozen embed_tokens.bf16 / lm_head.bf16 / output_hc already exist, skipping.
+[04:54:57] [STRATA-PLANB] [WARM-RAM] Pre-warmed Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf (11.52 GB) into Linux page cache in 15.3s
+[04:54:58] [STRATA-PLANB] === STAGE 1: Strata AR & Native MTP (248K Q8_0) Baselines on Bilingual-14 ===
+[04:54:58] [STRATA-PLANB] [STRATA-START] --spec 2 | env={}
+[04:56:09] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (70.6s)
+[04:57:17] [STRATA-PLANB] [B14] strata_ar                              | dec= 59.58 (EN= 59.7 ZH= 59.2) | wall= 54.15 | acc=  0.0% (0/0) | tpw=1.00 | parity=ref
+[04:57:17] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 3 --spec-min-p 0 | env={}
+[04:58:44] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (86.4s)
+[04:59:28] [STRATA-PLANB] [B14] native_mtp_248k_N2                     | dec= 93.87 (EN= 94.7 ZH= 91.0) | wall= 84.75 | acc= 74.8% (2140/2860) | tpw=2.48 | parity=2/14
+[04:59:28] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 5 --spec-min-p 0 | env={}
+[05:00:50] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (81.6s)
+[05:01:44] [STRATA-PLANB] [B14] native_mtp_248k_N4                     | dec= 72.71 (EN= 74.4 ZH= 66.5) | wall= 67.38 | acc= 43.9% (2212/5044) | tpw=2.73 | parity=0/14
+[05:01:44] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 7 --spec-min-p 0 | env={}
+[05:03:12] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (88.0s)
+[05:04:19] [STRATA-PLANB] [B14] native_mtp_248k_N6                     | dec= 58.16 (EN= 59.3 ZH= 54.5) | wall= 55.48 | acc= 29.1% (2271/7794) | tpw=2.73 | parity=2/14
+[05:04:19] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 8 --spec-min-p 0 | env={}
+[05:05:48] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (88.5s)
+[05:07:01] [STRATA-PLANB] [B14] native_mtp_248k_N7                     | dec= 52.43 (EN= 53.3 ZH= 49.6) | wall= 50.31 | acc= 24.7% (2261/9163) | tpw=2.71 | parity=1/14
+[05:07:01] [STRATA-PLANB] [STAGE 2a] Generating 350 5-domain on-policy rollouts (max_new=448) via Strata native MTP...
+[05:07:01] [STRATA-PLANB] [STRATA-START] --spec 2 --suffix-draft 0 --batch 6 | env={}
+[05:08:24] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (82.5s)
+[05:08:44] [STRATA-PLANB] [STAGE 2a] Rollout progress: 6/350 seqs | 6 kept | 2,970 tok | 144.3 tok/s
+[05:12:01] [STRATA-PLANB] [STAGE 2a] Rollout progress: 66/350 seqs | 66 kept | 32,821 tok | 150.7 tok/s
+[05:15:16] [STRATA-PLANB] [STAGE 2a] Rollout progress: 126/350 seqs | 126 kept | 62,754 tok | 152.4 tok/s
+[05:18:28] [STRATA-PLANB] [STAGE 2a] Rollout progress: 186/350 seqs | 186 kept | 92,748 tok | 153.4 tok/s
+[05:21:42] [STRATA-PLANB] [STAGE 2a] Rollout progress: 246/350 seqs | 246 kept | 122,681 tok | 153.7 tok/s
+[05:24:53] [STRATA-PLANB] [STAGE 2a] Rollout progress: 306/350 seqs | 306 kept | 152,678 tok | 154.4 tok/s
+[05:27:17] [STRATA-PLANB] [STAGE 2a] Rollout progress: 350/350 seqs | 350 kept | 174,613 tok | 154.0 tok/s
+[05:27:19] [STRATA-PLANB] [STAGE 2a] Saved 350 on-policy rollouts (174,613 tokens) -> /content/strata_work/harvest/onpolicy_rollouts.json
+[05:27:19] [STRATA-PLANB] [STAGE 2b] Building 32,768-token frequency-ranked d2t draft_vocab_32k.bin (EN/ZH/Code/Math/JSON)...
+[05:27:19] [STRATA-PLANB] [STAGE 2b] Wrote /content/strata_work/harvest/draft_vocab_32k.bin (32,768 ids, 5-domain rollout token coverage=100.00%)
+[05:27:19] [STRATA-PLANB] [STAGE 2c] Teacher-forcing rollouts through Strata Prefill (STRATA_PREFILL_DUMP_R_ALL)...
+[05:27:19] [STRATA-PLANB] [STRATA-START] --spec 2 --suffix-draft 0 | env={'STRATA_PREFILL_DUMP_R_ALL': '/content/strata_work/harvest/r_all.bf16'}
+[05:28:40] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (80.5s)
+[05:28:58] [STRATA-PLANB] [STAGE 2c] Harvested 50/350 seqs | 24,850 BF16 rows (0.41 GB) | 1372 tok/s
+[05:29:16] [STRATA-PLANB] [STAGE 2c] Harvested 100/350 seqs | 49,682 BF16 rows (0.81 GB) | 1367 tok/s
+[05:29:34] [STRATA-PLANB] [STAGE 2c] Harvested 150/350 seqs | 74,602 BF16 rows (1.22 GB) | 1375 tok/s
+[05:29:52] [STRATA-PLANB] [STAGE 2c] Harvested 200/350 seqs | 99,493 BF16 rows (1.63 GB) | 1376 tok/s
+[05:30:10] [STRATA-PLANB] [STAGE 2c] Harvested 250/350 seqs | 124,449 BF16 rows (2.04 GB) | 1379 tok/s
+[05:30:28] [STRATA-PLANB] [STAGE 2c] Harvested 300/350 seqs | 149,400 BF16 rows (2.45 GB) | 1383 tok/s
+[05:30:46] [STRATA-PLANB] [STAGE 2c] Harvested 350/350 seqs | 174,263 BF16 rows (2.86 GB) | 1384 tok/s
+[05:30:48] [STRATA-PLANB] [STAGE 2c] COMPLETE: 350 aligned sequences, 174,263 exact BF16 R_final rows.
+[05:30:48] [STRATA-PLANB] === STAGE 3: Zero-Train Ablation (Native MTP + 32K d2t + Q4_0) ===
+[05:30:48] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 3 --spec-min-p 0 | env={}
+[05:32:23] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (95.7s)
+[05:33:04] [STRATA-PLANB] [B14] native_mtp_32k_q4_N2                   | dec=104.38 (EN=106.5 ZH= 97.2) | wall= 92.93 | acc= 67.5% (2051/3038) | tpw=2.34 | parity=0/14
+[05:33:04] [STRATA-PLANB] === STAGE 3: Zero-Train Ablation (Native MTP + 32K d2t + Q4_0) ===
+[05:33:04] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={}
+[05:34:58] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (113.6s)
+[05:35:43] [STRATA-PLANB] [B14] native_mtp_32k_q4_N4                   | dec= 90.27 (EN= 92.6 ZH= 82.7) | wall= 83.19 | acc= 38.5% (2165/5620) | tpw=2.53 | parity=1/14
+[05:35:43] [STRATA-PLANB] === STAGE 3: Zero-Train Ablation (Native MTP + 32K d2t + Q4_0) ===
+[05:35:43] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 7 --spec-min-p 0 | env={}
+[05:37:43] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (119.8s)
+[05:38:36] [STRATA-PLANB] [B14] native_mtp_32k_q4_N6                   | dec= 76.62 (EN= 77.4 ZH= 73.9) | wall= 71.74 | acc= 27.2% (2213/8142) | tpw=2.61 | parity=1/14
+[05:38:36] [STRATA-PLANB] === STAGE 3: Zero-Train Ablation (Native MTP + 32K d2t + Q4_0) ===
+[05:38:36] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 8 --spec-min-p 0 | env={}
+[05:40:54] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (138.9s)
+[05:41:50] [STRATA-PLANB] [B14] native_mtp_32k_q4_N7                   | dec= 70.93 (EN= 72.8 ZH= 64.8) | wall= 67.27 | acc= 22.2% (2172/9786) | tpw=2.54 | parity=0/14
+[05:41:50] [STRATA-PLANB] === STAGE 4: Training Stage 1 LLR-MTP-32K on L4 (45 min, 8-step EAGLE-3 TTT + LDCA + Q4 QAT) ===
+[05:41:50] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_scripts/train_mtp_qwen4_l4.py --harvest-dir /content/strata_work/harvest --mtp-init-dir /content/strata_work/mtp_native_rt --draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --out-dir /content/strata_work/llr_mtp_32k_rt --k-steps 8 --seq-len 256 --batch-size 2 --grad-accum 4 --lora-rank 64 --train-topk 6 --dual-topk --qat-q4-frac 0.55 --expert-fmt q4_0 --max-train-minutes 45 --eval-every-minutes 10 --export-wise-alphas 0.50,0.70,0.85
+[06:28:10] [STRATA-PLANB] === STAGE 4b: Stage 1 LLR-MTP-32K WiSE-FT x LDCA Kd x Spec N Sweep ===
+[06:28:10] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/llr_mtp_32k_rt --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 7 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '6'}
+[06:29:49] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (99.1s)
+[06:30:29] [STRATA-PLANB] [B14] llr_a100_k6_N6                         | dec=102.50 (EN=106.6 ZH= 89.7) | wall= 94.98 | acc= 38.9% (2500/6420) | tpw=3.31 | parity=0/14
+[06:30:29] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a85 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 7 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '6'}
+[06:32:11] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (101.9s)
+[06:32:52] [STRATA-PLANB] [B14] llr_a85_k6_N6                          | dec=100.60 (EN=104.8 ZH= 87.8) | wall= 92.52 | acc= 38.4% (2490/6480) | tpw=3.28 | parity=1/14
+[06:32:52] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 7 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '6'}
+[06:34:22] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (89.6s)
+[06:35:01] [STRATA-PLANB] [B14] llr_a70_k6_N6                          | dec=103.25 (EN=108.7 ZH= 87.2) | wall= 95.67 | acc= 39.1% (2503/6402) | tpw=3.32 | parity=1/14
+[06:35:01] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 3 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '4'}
+[06:36:26] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (85.1s)
+[06:37:04] [STRATA-PLANB] [B14] llr_a70_k4_N2                          | dec=111.07 (EN=113.1 ZH=103.4) | wall= 98.63 | acc= 72.7% (2061/2834) | tpw=2.44 | parity=2/14
+[06:37:04] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '4'}
+[06:38:34] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (90.1s)
+[06:39:11] [STRATA-PLANB] [B14] llr_a70_k4_N4                          | dec=113.44 (EN=118.4 ZH= 98.2) | wall=103.44 | acc= 52.3% (2415/4620) | tpw=3.07 | parity=2/14
+[06:39:11] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 7 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '4'}
+[06:40:38] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (87.4s)
+[06:41:21] [STRATA-PLANB] [B14] llr_a70_k4_N6                          | dec= 97.31 (EN=101.4 ZH= 84.7) | wall= 88.77 | acc= 37.9% (2480/6540) | tpw=3.25 | parity=1/14
+[06:41:21] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 8 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '4'}
+[06:42:52] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (91.0s)
+[06:43:38] [STRATA-PLANB] [B14] llr_a70_k4_N7                          | dec= 88.36 (EN= 91.7 ZH= 77.9) | wall= 81.34 | acc= 33.2% (2496/7518) | tpw=3.29 | parity=1/14
+[06:43:38] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 3 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '6'}
+[06:45:15] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (96.4s)
+[06:45:52] [STRATA-PLANB] [B14] llr_a70_k6_N2                          | dec=111.13 (EN=113.0 ZH=104.1) | wall= 98.70 | acc= 74.2% (2075/2796) | tpw=2.47 | parity=1/14
+[06:45:52] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '6'}
+[06:47:31] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (98.4s)
+[06:48:08] [STRATA-PLANB] [B14] llr_a70_k6_N4                          | dec=113.48 (EN=118.7 ZH= 97.8) | wall=103.48 | acc= 51.5% (2403/4668) | tpw=3.03 | parity=0/14
+[06:48:08] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 8 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '6'}
+[06:49:32] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (84.4s)
+[06:50:14] [STRATA-PLANB] [B14] llr_a70_k6_N7                          | dec= 96.17 (EN=100.8 ZH= 82.4) | wall= 89.58 | acc= 35.2% (2539/7217) | tpw=3.43 | parity=2/14
+[06:50:14] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 3 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8'}
+[06:52:10] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (115.6s)
+[06:52:49] [STRATA-PLANB] [B14] llr_a70_k8_N2                          | dec=110.67 (EN=114.8 ZH= 97.9) | wall= 98.16 | acc= 73.6% (2126/2888) | tpw=2.46 | parity=1/14
+[06:52:49] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8'}
+[06:54:55] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (126.7s)
+[06:55:31] [STRATA-PLANB] [B14] llr_a70_k8_N4                          | dec=116.81 (EN=121.0 ZH=103.7) | wall=106.29 | acc= 54.5% (2447/4492) | tpw=3.15 | parity=1/14
+[06:55:31] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 7 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8'}
+[06:57:23] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (111.8s)
+[06:58:03] [STRATA-PLANB] [B14] llr_a70_k8_N6                          | dec=102.53 (EN=107.7 ZH= 87.4) | wall= 95.01 | acc= 39.2% (2493/6366) | tpw=3.32 | parity=1/14
+[06:58:03] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 8 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8'}
+[06:59:37] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (93.8s)
+[07:00:18] [STRATA-PLANB] [B14] llr_a70_k8_N7                          | dec= 98.32 (EN=101.0 ZH= 89.5) | wall= 91.63 | acc= 35.5% (2546/7168) | tpw=3.45 | parity=0/14
+[07:00:18] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 8 --spec-min-p 0.35 | env={'STRATA_MTP_TOPK': '8'}
+[07:02:02] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (104.4s)
+[07:02:40] [STRATA-PLANB] [B14] llr_a70_k8_N7_minp035                  | dec=111.87 (EN=114.6 ZH=102.9) | wall=102.83 | acc= 51.8% (2490/4810) | tpw=3.28 | parity=0/14
+[07:02:40] [STRATA-PLANB] === STAGE 5a: Calibrating 40-layer EchoRoute sigma_l ===
+[07:02:40] [STRATA-PLANB] [STRATA-START] --spec 2 | env={'STRATA_ECHOROUTE': 'calib', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt'}
+[07:04:55] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (135.3s)
+[07:19:32] [STRATA-PLANB] === STAGE 0: Build Strata q4_lite (SM89) + Convert Qwen4-35B-A3B Assets ===
+[07:19:32] [STRATA-PLANB] $ /usr/bin/python3 -m pip install -q huggingface_hub datasets gguf
+[07:19:34] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_scripts/patch_strata_q4.py /content/strata_work/Strata /content/strata_scripts/echoroute_strata.cuh
+[07:19:34] [STRATA-PLANB] [ASSETS] Downloading unsloth/Qwen4-35B-A3B-GGUF UD-Q4_K_M shards...
+[07:19:35] [STRATA-PLANB] [ASSETS] MTP Q8_0 sidecar: /content/strata_work/models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf (2.01 GB)
+[07:19:35] [STRATA-PLANB] [EXPORT] Frozen embed_tokens.bf16 / lm_head.bf16 / output_hc already exist, skipping.
+[07:20:19] [STRATA-PLANB] [WARM-RAM] Pre-warmed Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf (11.52 GB) into Linux page cache in 43.5s
+[07:20:20] [STRATA-PLANB] [STAGE 2] Harvest + draft_vocab_32k.bin already complete, reusing.
+[07:20:20] [STRATA-PLANB] === STAGE 5a: Calibrating 40-layer EchoRoute sigma_l ===
+[07:20:20] [STRATA-PLANB] [STRATA-START] --spec 2 | env={'STRATA_ECHOROUTE': 'calib', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt'}
+[07:21:44] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (83.9s)
+[07:21:47] [STRATA-PLANB] [STAGE 5a] Calibration log:
+strata echoroute: ACTIVE mode=calib gamma=0.000 alpha=0.700 k_core=2 prune_tau=0.0000 stats=0 layers=40
+strata echoroute calib: 40 layers sigma min=0.4326 mean=0.6555 max=1.3387 -> /content/strata_work/outputs/sigma_40.txt
+strata echoroute calib: 40 layers sigma min=0.4326 mean=0.6555 max=1.3387 -> $E
+[07:21:47] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N4_er_gamma0) ===
+[07:21:47] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'gamma0', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:23:23] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (96.0s)
+[07:24:01] [STRATA-PLANB] [B14] llr32k_N4_er_gamma0                    | dec=113.63 (EN=118.8 ZH= 97.9) | wall=102.34 | acc= 54.0% (2440/4520) | tpw=3.13 | parity=0/14
+[07:24:01] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 646, "avg_U": 8.0, "kept_pairs_pct": 100.0}, "T2": {"windows": 38, "avg_U": 12.421, "kept_pairs_pct": 100.0}, "T3": {"windows": 114, "avg_U": 14.614, "kept_pairs_pct": 100.0}, "T4": {"windows": 114, "avg_U": 17.763, "kept_pairs_pct": 100.0}, "T5": {"windows": 46702, "avg_U": 23.058, "kept_pairs_pct": 100.0}}
+[07:24:01] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N4_er_balanced) ===
+[07:24:01] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:25:36] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (95.7s)
+[07:26:12] [STRATA-PLANB] [B14] llr32k_N4_er_balanced                  | dec=119.36 (EN=122.3 ZH=109.6) | wall=108.45 | acc= 54.8% (2452/4472) | tpw=3.17 | parity=1/14
+[07:26:12] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 646, "avg_U": 8.0, "kept_pairs_pct": 100.0}, "T2": {"windows": 38, "avg_U": 11.711, "kept_pairs_pct": 100.0}, "T3": {"windows": 114, "avg_U": 13.877, "kept_pairs_pct": 100.0}, "T4": {"windows": 114, "avg_U": 17.149, "kept_pairs_pct": 100.0}, "T5": {"windows": 46246, "avg_U": 20.873, "kept_pairs_pct": 100.0}}
+[07:26:12] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N4_er_fast) ===
+[07:26:12] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'fast', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:27:48] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (96.2s)
+[07:28:24] [STRATA-PLANB] [B14] llr32k_N4_er_fast                      | dec=117.53 (EN=122.4 ZH=102.7) | wall=107.04 | acc= 53.3% (2430/4560) | tpw=3.11 | parity=1/14
+[07:28:24] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 646, "avg_U": 8.0, "kept_pairs_pct": 100.0}, "T2": {"windows": 38, "avg_U": 11.789, "kept_pairs_pct": 100.0}, "T3": {"windows": 114, "avg_U": 13.553, "kept_pairs_pct": 100.0}, "T4": {"windows": 114, "avg_U": 16.439, "kept_pairs_pct": 100.0}, "T5": {"windows": 47082, "avg_U": 19.518, "kept_pairs_pct": 100.0}}
+[07:28:24] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N4_er_fast_prune) ===
+[07:28:24] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'fast_prune', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:30:02] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (97.9s)
+[07:36:34] [STRATA-PLANB] === STAGE 0: Build Strata q4_lite (SM89) + Convert Qwen4-35B-A3B Assets ===
+[07:36:34] [STRATA-PLANB] $ /usr/bin/python3 -m pip install -q huggingface_hub datasets gguf
+[07:36:36] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_scripts/patch_strata_q4.py /content/strata_work/Strata /content/strata_scripts/echoroute_strata.cuh
+[07:36:37] [STRATA-PLANB] [ASSETS] Downloading unsloth/Qwen4-35B-A3B-GGUF UD-Q4_K_M shards...
+[07:36:37] [STRATA-PLANB] [ASSETS] MTP Q8_0 sidecar: /content/strata_work/models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf (2.01 GB)
+[07:36:37] [STRATA-PLANB] [EXPORT] Frozen embed_tokens.bf16 / lm_head.bf16 / output_hc already exist, skipping.
+[07:36:59] [STRATA-PLANB] [WARM-RAM] Pre-warmed Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf (11.52 GB) into Linux page cache in 21.6s
+[07:37:00] [STRATA-PLANB] [STAGE 2] Harvest + draft_vocab_32k.bin already complete, reusing.
+[07:37:00] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N4_er_fast_prune) ===
+[07:37:00] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'fast_prune', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:38:28] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (87.5s)
+[07:39:03] [STRATA-PLANB] [B14] llr32k_N4_er_fast_prune                | dec=119.61 (EN=124.1 ZH=105.7) | wall=108.62 | acc= 54.5% (2448/4488) | tpw=3.15 | parity=0/14
+[07:39:03] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 646, "avg_U": 7.947, "kept_pairs_pct": 99.34}, "T2": {"windows": 38, "avg_U": 11.789, "kept_pairs_pct": 100.0}, "T3": {"windows": 114, "avg_U": 13.412, "kept_pairs_pct": 98.72}, "T4": {"windows": 114, "avg_U": 16.482, "kept_pairs_pct": 99.48}, "T5": {"windows": 46398, "avg_U": 19.46, "kept_pairs_pct": 99.73}}
+[07:39:03] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N6_er_gamma0) ===
+[07:39:03] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 7 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'gamma0', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:40:41] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (98.0s)
+[07:41:22] [STRATA-PLANB] [B14] llr32k_N6_er_gamma0                    | dec= 99.27 (EN=102.8 ZH= 88.2) | wall= 92.25 | acc= 37.6% (2474/6576) | tpw=3.23 | parity=2/14
+[07:41:22] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 760, "avg_U": 8.0, "kept_pairs_pct": 100.0}, "T2": {"windows": 38, "avg_U": 12.421, "kept_pairs_pct": 100.0}, "T3": {"windows": 38, "avg_U": 14.132, "kept_pairs_pct": 100.0}, "T4": {"windows": 152, "avg_U": 18.408, "kept_pairs_pct": 100.0}, "T5": {"windows": 76, "avg_U": 19.0, "kept_pairs_pct": 100.0}, "T6": {"windows": 152, "avg_U": 22.053, "kept_pairs_pct": 100.0}, "T7": {"windows": 44270, "avg_U": 28.485, "kept_pairs_pct": 100.0}}
+[07:41:22] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N6_er_balanced) ===
+[07:41:22] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 7 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:43:01] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (98.5s)
+[07:43:40] [STRATA-PLANB] [B14] llr32k_N6_er_balanced                  | dec=103.94 (EN=108.9 ZH= 89.0) | wall= 96.36 | acc= 38.9% (2500/6420) | tpw=3.31 | parity=1/14
+[07:43:40] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 760, "avg_U": 8.0, "kept_pairs_pct": 100.0}, "T2": {"windows": 38, "avg_U": 11.711, "kept_pairs_pct": 100.0}, "T3": {"windows": 38, "avg_U": 13.237, "kept_pairs_pct": 100.0}, "T4": {"windows": 152, "avg_U": 17.743, "kept_pairs_pct": 100.0}, "T5": {"windows": 76, "avg_U": 17.342, "kept_pairs_pct": 100.0}, "T6": {"windows": 152, "avg_U": 20.362, "kept_pairs_pct": 100.0}, "T7": {"windows": 43282, "avg_U": 25.646, "kept_pairs_pct": 100.0}}
+[07:43:40] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N6_er_fast) ===
+[07:43:40] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 7 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'fast', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:45:20] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (99.9s)
+[07:46:00] [STRATA-PLANB] [B14] llr32k_N6_er_fast                      | dec=104.47 (EN=107.8 ZH= 93.8) | wall= 95.80 | acc= 39.7% (2505/6306) | tpw=3.35 | parity=0/14
+[07:46:00] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 760, "avg_U": 8.0, "kept_pairs_pct": 100.0}, "T2": {"windows": 38, "avg_U": 11.789, "kept_pairs_pct": 100.0}, "T3": {"windows": 38, "avg_U": 13.0, "kept_pairs_pct": 100.0}, "T4": {"windows": 152, "avg_U": 16.882, "kept_pairs_pct": 100.0}, "T5": {"windows": 76, "avg_U": 16.908, "kept_pairs_pct": 100.0}, "T6": {"windows": 152, "avg_U": 19.592, "kept_pairs_pct": 100.0}, "T7": {"windows": 42560, "avg_U": 23.914, "kept_pairs_pct": 100.0}}
+[07:46:00] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N6_er_fast_prune) ===
+[07:46:00] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 7 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'fast_prune', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:47:49] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (109.4s)
+[07:48:28] [STRATA-PLANB] [B14] llr32k_N6_er_fast_prune                | dec=104.01 (EN=108.0 ZH= 89.8) | wall= 95.46 | acc= 39.1% (2428/6210) | tpw=3.31 | parity=1/14
+[07:48:28] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 760, "avg_U": 7.937, "kept_pairs_pct": 99.21}, "T2": {"windows": 38, "avg_U": 11.789, "kept_pairs_pct": 100.0}, "T3": {"windows": 38, "avg_U": 13.0, "kept_pairs_pct": 100.0}, "T4": {"windows": 152, "avg_U": 17.007, "kept_pairs_pct": 99.26}, "T5": {"windows": 76, "avg_U": 16.776, "kept_pairs_pct": 99.08}, "T6": {"windows": 152, "avg_U": 19.487, "kept_pairs_pct": 98.6}, "T7": {"windows": 41952, "avg_U": 23.814, "kept_pairs_pct": 99.72}}
+[07:48:28] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N7_er_gamma0) ===
+[07:48:28] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 8 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'gamma0', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:50:12] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (103.7s)
+[07:50:54] [STRATA-PLANB] [B14] llr32k_N7_er_gamma0                    | dec= 96.16 (EN=100.8 ZH= 82.3) | wall= 89.78 | acc= 35.0% (2535/7245) | tpw=3.42 | parity=0/14
+[07:50:54] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 608, "avg_U": 8.0, "kept_pairs_pct": 100.0}, "T2": {"windows": 152, "avg_U": 11.263, "kept_pairs_pct": 100.0}, "T3": {"windows": 76, "avg_U": 13.789, "kept_pairs_pct": 100.0}, "T4": {"windows": 76, "avg_U": 16.316, "kept_pairs_pct": 100.0}, "T5": {"windows": 38, "avg_U": 16.474, "kept_pairs_pct": 100.0}, "T6": {"windows": 76, "avg_U": 21.513, "kept_pairs_pct": 100.0}, "T7": {"windows": 152, "avg_U": 25.079, "kept_pairs_pct": 100.0}, "T8": {"windows": 41648, "avg_U": 31.028, "kept_pairs_pct": 100.0}}
+[07:50:54] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N7_er_balanced) ===
+[07:50:54] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 8 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:52:41] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (107.6s)
+[07:53:22] [STRATA-PLANB] [B14] llr32k_N7_er_balanced                  | dec= 99.86 (EN=103.5 ZH= 88.4) | wall= 93.11 | acc= 36.1% (2557/7091) | tpw=3.49 | parity=1/14
+[07:53:22] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 608, "avg_U": 8.0, "kept_pairs_pct": 100.0}, "T2": {"windows": 152, "avg_U": 10.789, "kept_pairs_pct": 100.0}, "T3": {"windows": 76, "avg_U": 13.039, "kept_pairs_pct": 100.0}, "T4": {"windows": 76, "avg_U": 15.013, "kept_pairs_pct": 100.0}, "T5": {"windows": 38, "avg_U": 14.947, "kept_pairs_pct": 100.0}, "T6": {"windows": 76, "avg_U": 19.605, "kept_pairs_pct": 100.0}, "T7": {"windows": 152, "avg_U": 23.454, "kept_pairs_pct": 100.0}, "T8": {"windows": 40812, "avg_U": 27.913, "kept_pairs_pct": 100.0}}
+[07:53:22] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N7_er_fast) ===
+[07:53:22] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 8 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'fast', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:55:07] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (104.2s)
+[07:55:48] [STRATA-PLANB] [B14] llr32k_N7_er_fast                      | dec= 94.89 (EN= 98.7 ZH= 81.3) | wall= 88.53 | acc= 33.3% (2423/7280) | tpw=3.30 | parity=0/14
+[07:55:48] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 608, "avg_U": 8.0, "kept_pairs_pct": 100.0}, "T2": {"windows": 152, "avg_U": 10.572, "kept_pairs_pct": 100.0}, "T3": {"windows": 76, "avg_U": 12.75, "kept_pairs_pct": 100.0}, "T4": {"windows": 76, "avg_U": 14.382, "kept_pairs_pct": 100.0}, "T5": {"windows": 38, "avg_U": 14.763, "kept_pairs_pct": 100.0}, "T6": {"windows": 76, "avg_U": 18.868, "kept_pairs_pct": 100.0}, "T7": {"windows": 152, "avg_U": 22.066, "kept_pairs_pct": 100.0}, "T8": {"windows": 41800, "avg_U": 26.019, "kept_pairs_pct": 100.0}}
+[07:55:48] [STRATA-PLANB] === STAGE 5b: EchoRoute Stacking (llr32k_N7_er_fast_prune) ===
+[07:55:48] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 8 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'fast_prune', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[07:57:48] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (120.1s)
+[07:58:30] [STRATA-PLANB] [B14] llr32k_N7_er_fast_prune                | dec= 97.91 (EN=102.1 ZH= 85.2) | wall= 90.61 | acc= 35.3% (2542/7196) | tpw=3.44 | parity=0/14
+[07:58:30] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 608, "avg_U": 7.964, "kept_pairs_pct": 99.55}, "T2": {"windows": 152, "avg_U": 10.513, "kept_pairs_pct": 98.85}, "T3": {"windows": 76, "avg_U": 12.645, "kept_pairs_pct": 98.63}, "T4": {"windows": 76, "avg_U": 14.408, "kept_pairs_pct": 99.55}, "T5": {"windows": 38, "avg_U": 14.711, "kept_pairs_pct": 100.0}, "T6": {"windows": 76, "avg_U": 18.671, "kept_pairs_pct": 98.99}, "T7": {"windows": 152, "avg_U": 22.125, "kept_pairs_pct": 98.94}, "T8": {"windows": 41382, "avg_U": 25.754, "kept_pairs_pct": 99.73}}
+[07:58:30] [STRATA-PLANB] === STAGE 5c: Multi-Request Batched Serving (ar_B4) ===
+[07:58:30] [STRATA-PLANB] [STRATA-START] --batch 4 --spec 2 | env={}
+[08:00:35] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (125.2s)
+[08:00:43] [STRATA-PLANB] [BATCH B=4] ar_B4                            | agg_dec=140.09 tok/s | agg_wall= 90.81 tok/s
+[08:00:44] [STRATA-PLANB] === STAGE 5c: Multi-Request Batched Serving (llr32k_batchmtp_B4) ===
+[08:00:44] [STRATA-PLANB] [STRATA-START] --batch 4 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 4 --batch-mtp | env={'STRATA_MTP_TOPK': '8'}
+[08:02:52] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (128.6s)
+[08:02:59] [STRATA-PLANB] [BATCH B=4] llr32k_batchmtp_B4               | agg_dec=164.90 tok/s | agg_wall=112.23 tok/s
+[08:02:59] [STRATA-PLANB] === STAGE 5c: Multi-Request Batched Serving (ar_B8) ===
+[08:02:59] [STRATA-PLANB] [STRATA-START] --batch 8 --spec 2 | env={}
+[08:04:53] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (114.0s)
+[08:05:05] [STRATA-PLANB] [BATCH B=8] ar_B8                            | agg_dec=178.73 tok/s | agg_wall=109.97 tok/s
+[08:05:05] [STRATA-PLANB] === STAGE 5c: Multi-Request Batched Serving (llr32k_batchmtp_B8) ===
+[08:05:05] [STRATA-PLANB] [STRATA-START] --batch 8 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 4 --batch-mtp | env={'STRATA_MTP_TOPK': '8'}
+[08:07:00] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (114.5s)
+[08:07:11] [STRATA-PLANB] [BATCH B=8] llr32k_batchmtp_B8               | agg_dec=174.39 tok/s | agg_wall=119.42 tok/s
+[08:07:11] [STRATA-PLANB] === STAGE 5d: Quality Benchmarks (stage1_llr_mtp_32k_lossless) ===
+[08:07:13] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: WikiText-2 PPL (STRATA_LOGPOS)...
+[08:09:20] [STRATA-PLANB] === STAGE 0: Build Strata q4_lite (SM89) + Convert Qwen4-35B-A3B Assets ===
+[08:09:20] [STRATA-PLANB] $ /usr/bin/python3 -m pip install -q huggingface_hub datasets gguf
+[08:09:23] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_scripts/patch_strata_q4.py /content/strata_work/Strata /content/strata_scripts/echoroute_strata.cuh
+[08:09:23] [STRATA-PLANB] [ASSETS] Downloading unsloth/Qwen4-35B-A3B-GGUF UD-Q4_K_M shards...
+[08:09:23] [STRATA-PLANB] [ASSETS] MTP Q8_0 sidecar: /content/strata_work/models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf (2.01 GB)
+[08:09:23] [STRATA-PLANB] [EXPORT] Frozen embed_tokens.bf16 / lm_head.bf16 / output_hc already exist, skipping.
+[08:09:50] [STRATA-PLANB] [WARM-RAM] Pre-warmed Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf (11.52 GB) into Linux page cache in 26.1s
+[08:09:51] [STRATA-PLANB] [STAGE 2] Harvest + draft_vocab_32k.bin already complete, reusing.
+[08:09:51] [STRATA-PLANB] === STAGE 5d: Quality Benchmarks (stage1_llr_mtp_32k_lossless) ===
+[08:09:51] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: WikiText-2 PPL (STRATA_LOGPOS)...
+[08:10:00] [STRATA-PLANB] [STRATA-START] --prefill-until 1 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'off', 'STRATA_LOGPOS': '/content/strata_work/outputs/wt2_logpos_stage1_llr_mtp_32k_lossless.txt'}
+[08:11:31] [STRATA-PLANB] [STRATA-READY] READY 1024 stop hold holdb (90.6s)
+[08:11:47] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: WikiText-2 PPL = nan (0 tokens)
+[08:11:47] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: ARC-Challenge (200q)...
+[08:11:55] [STRATA-PLANB] [STRATA-START] --prompt-cache 0 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'off'}
+[08:13:28] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (93.2s)
+[08:14:14] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: ARC-Challenge = 43/200 (21.5%)
+[08:14:14] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: GSM8K (100q, 512 tok greedy)...
+[08:14:20] [STRATA-PLANB] [STRATA-START] --prompt-cache 0 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'off'}
+[08:15:56] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (96.0s)
+[08:18:28] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: GSM8K = 96/100 | dec=127.52 tok/s | wall=110.16 tok/s
+[08:18:28] [STRATA-PLANB] === STAGE 5d: Quality Benchmarks (stage1_plus_er_balanced) ===
+[08:18:28] [STRATA-PLANB] [QUALITY] stage1_plus_er_balanced: WikiText-2 PPL (STRATA_LOGPOS)...
+[08:18:28] [STRATA-PLANB] [STRATA-START] --prefill-until 1 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1', 'STRATA_LOGPOS': '/content/strata_work/outputs/wt2_logpos_stage1_plus_er_balanced.txt'}
+[08:19:32] [STRATA-PLANB] === STAGE 0: Build Strata q4_lite (SM89) + Convert Qwen4-35B-A3B Assets ===
+[08:19:32] [STRATA-PLANB] $ /usr/bin/python3 -m pip install -q huggingface_hub datasets gguf
+[08:19:34] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_scripts/patch_strata_q4.py /content/strata_work/Strata /content/strata_scripts/echoroute_strata.cuh
+[08:19:35] [STRATA-PLANB] [ASSETS] Downloading unsloth/Qwen4-35B-A3B-GGUF UD-Q4_K_M shards...
+[08:19:35] [STRATA-PLANB] [ASSETS] MTP Q8_0 sidecar: /content/strata_work/models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf (2.01 GB)
+[08:19:35] [STRATA-PLANB] [EXPORT] Frozen embed_tokens.bf16 / lm_head.bf16 / output_hc already exist, skipping.
+[08:19:44] [STRATA-PLANB] [WARM-RAM] Pre-warmed Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf (11.52 GB) into Linux page cache in 8.9s
+[08:19:45] [STRATA-PLANB] [STAGE 2] Harvest + draft_vocab_32k.bin already complete, reusing.
+[08:19:45] [STRATA-PLANB] === STAGE 5d: Quality Benchmarks (stage1_llr_mtp_32k_lossless) ===
+[08:19:46] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: WikiText-2 PPL (STRATA_LOGPOS)...
+[08:19:46] [STRATA-PLANB] [STRATA-START] --short-read 600 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'off', 'STRATA_LOGPOS': '/content/strata_work/outputs/wt2_logpos_stage1_llr_mtp_32k_lossless.txt'}
+[08:21:16] [STRATA-PLANB] [STRATA-READY] READY 1024 stop hold holdb (90.0s)
+[08:24:24] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: WikiText-2 PPL = 7.7599 (16352 tokens)
+[08:24:24] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: ARC-Challenge (200q)...
+[08:24:27] [STRATA-PLANB] [STRATA-START] --prompt-cache 0 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'off'}
+[08:25:49] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (81.6s)
+[08:27:44] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: ARC-Challenge = 189/200 (94.5%)
+[08:27:44] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: GSM8K (100q, 512 tok greedy)...
+[08:27:47] [STRATA-PLANB] [STRATA-START] --prompt-cache 0 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'off'}
+[08:29:16] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (89.0s)
+[08:32:28] [STRATA-PLANB] [QUALITY] stage1_llr_mtp_32k_lossless: GSM8K = 97/100 | dec=116.65 tok/s | wall=87.55 tok/s
+[08:32:28] [STRATA-PLANB] === STAGE 5d: Quality Benchmarks (stage1_plus_er_balanced) ===
+[08:32:28] [STRATA-PLANB] [QUALITY] stage1_plus_er_balanced: WikiText-2 PPL (STRATA_LOGPOS)...
+[08:32:28] [STRATA-PLANB] [STRATA-START] --short-read 600 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1', 'STRATA_LOGPOS': '/content/strata_work/outputs/wt2_logpos_stage1_plus_er_balanced.txt'}
+[08:34:10] [STRATA-PLANB] [STRATA-READY] READY 1024 stop hold holdb (101.8s)
+[08:36:17] [STRATA-PLANB] [QUALITY] stage1_plus_er_balanced: WikiText-2 PPL = 7.8257 (16352 tokens)
+[08:36:17] [STRATA-PLANB] [QUALITY] stage1_plus_er_balanced: ARC-Challenge (200q)...
+[08:36:19] [STRATA-PLANB] [STRATA-START] --prompt-cache 0 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[08:38:24] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (125.0s)
+[08:39:33] [STRATA-PLANB] [QUALITY] stage1_plus_er_balanced: ARC-Challenge = 189/200 (94.5%)
+[08:39:33] [STRATA-PLANB] [QUALITY] stage1_plus_er_balanced: GSM8K (100q, 512 tok greedy)...
+[08:39:35] [STRATA-PLANB] [STRATA-START] --prompt-cache 0 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[08:41:12] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (97.4s)
+[08:43:48] [STRATA-PLANB] [QUALITY] stage1_plus_er_balanced: GSM8K = 96/100 | dec=124.39 tok/s | wall=107.37 tok/s
+[08:43:48] [STRATA-PLANB] === STAGE 5d: Quality Benchmarks (stage1_plus_er_fast) ===
+[08:43:48] [STRATA-PLANB] [QUALITY] stage1_plus_er_fast: WikiText-2 PPL (STRATA_LOGPOS)...
+[08:43:48] [STRATA-PLANB] [STRATA-START] --short-read 600 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'fast', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1', 'STRATA_LOGPOS': '/content/strata_work/outputs/wt2_logpos_stage1_plus_er_fast.txt'}
+[08:45:42] [STRATA-PLANB] [STRATA-READY] READY 1024 stop hold holdb (113.4s)
+[08:47:47] [STRATA-PLANB] [QUALITY] stage1_plus_er_fast: WikiText-2 PPL = 7.8596 (16352 tokens)
+[08:47:47] [STRATA-PLANB] [QUALITY] stage1_plus_er_fast: ARC-Challenge (200q)...
+[08:47:49] [STRATA-PLANB] [STRATA-START] --prompt-cache 0 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'fast', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[08:49:27] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (97.4s)
+[08:50:11] [STRATA-PLANB] [QUALITY] stage1_plus_er_fast: ARC-Challenge = 190/200 (95.0%)
+[08:50:11] [STRATA-PLANB] [QUALITY] stage1_plus_er_fast: GSM8K (100q, 512 tok greedy)...
+[08:50:12] [STRATA-PLANB] [STRATA-START] --prompt-cache 0 --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'fast', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[08:51:37] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (84.9s)
+[08:54:09] [STRATA-PLANB] [QUALITY] stage1_plus_er_fast: GSM8K = 96/100 | dec=131.0 tok/s | wall=113.43 tok/s
+[08:54:09] [STRATA-PLANB] === STAGE 5e-prof: llr32k_unpruned_prof ===
+[08:54:09] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_PROFILE': '1'}
+[08:55:25] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (76.1s)
+[08:56:04] [STRATA-PLANB] [B14] llr32k_unpruned_prof                   | dec=107.18 (EN=111.0 ZH= 93.6) | wall= 96.06 | acc= 54.2% (2379/4388) | tpw=3.14 | parity=1/14
+[08:56:04] [STRATA-PLANB]       LS-STATS: {"moe": {"calls": 48120, "raw_uniq": 23.42, "kept_uniq": 23.42, "kept_uniq_pct": 100.0, "raw_ent": 39.92, "kept_ent": 39.92, "starved_pct": 0.0}}
+[08:56:04] [STRATA-PLANB] === STAGE 5e-prof: llr32k_moespec_B14_prof ===
+[08:56:04] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_PRUNE': '6', 'LUCKSPEC_BUDGET_B': '14', 'LUCKSPEC_PROTECT': '0', 'LUCKSPEC_PROFILE': '1'}
+[08:57:58] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (113.7s)
+[08:58:33] [STRATA-PLANB] [B14] llr32k_moespec_B14_prof                | dec=120.52 (EN=128.4 ZH= 98.5) | wall=109.67 | acc= 52.9% (2412/4556) | tpw=3.09 | parity=0/14
+[08:58:33] [STRATA-PLANB]       LS-STATS: {"moe": {"calls": 49800, "raw_uniq": 23.71, "kept_uniq": 13.98, "kept_uniq_pct": 58.9, "raw_ent": 39.92, "kept_ent": 30.19, "starved_pct": 0.001}}
+[08:58:33] [STRATA-PLANB] === STAGE 5e-prof: llr32k_ls_prune_prof ===
+[08:58:33] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_prune', 'LUCKSPEC_PROFILE': '1'}
+[08:59:50] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (76.9s)
+[09:00:27] [STRATA-PLANB] [B14] llr32k_ls_prune_prof                   | dec=114.24 (EN=119.5 ZH= 98.3) | wall=103.17 | acc= 50.3% (2384/4744) | tpw=2.99 | parity=0/14
+[09:00:27] [STRATA-PLANB]       LS-STATS: {"moe": {"calls": 51640, "raw_uniq": 23.61, "kept_uniq": 13.41, "kept_uniq_pct": 56.8, "raw_ent": 39.93, "kept_ent": 29.17, "starved_pct": 0.0}}
+[09:00:27] [STRATA-PLANB] === STAGE 5e-prof: llr32k_ls_full_d30_prof ===
+[09:00:27] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_full', 'LUCKSPEC_PROFILE': '1'}
+[09:01:58] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (91.0s)
+[09:02:31] [STRATA-PLANB] [B14] llr32k_ls_full_d30_prof                | dec=128.99 (EN=135.2 ZH=109.6) | wall=115.84 | acc= 56.6% (2398/4240) | tpw=3.23 | parity=0/14
+[09:02:31] [STRATA-PLANB]       LS-STATS: {"moe": {"calls": 46600, "raw_uniq": 23.81, "kept_uniq": 10.82, "kept_uniq_pct": 45.4, "raw_ent": 39.92, "kept_ent": 25.67, "starved_pct": 0.0}, "dg": {"relaxed": 80, "accepted": 2426, "relaxed_pct": 3.3, "blk_red": 452, "blk_sharp": 0, "blk_prob": 281, "blk_consec": 0, "blk_ledger": 3, "max_L": 2.884}}
+[09:02:31] [STRATA-PLANB] === STAGE 5e-prof: llr32k_ls_full_d55_prof ===
+[09:02:31] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_full_d55', 'LUCKSPEC_PROFILE': '1'}
+[09:04:09] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (97.9s)
+[09:04:44] [STRATA-PLANB] [B14] llr32k_ls_full_d55_prof                | dec=126.91 (EN=130.7 ZH=114.5) | wall=112.74 | acc= 58.2% (2482/4264) | tpw=3.30 | parity=0/14
+[09:04:44] [STRATA-PLANB]       LS-STATS: {"moe": {"calls": 46840, "raw_uniq": 24.01, "kept_uniq": 9.69, "kept_uniq_pct": 40.4, "raw_ent": 39.92, "kept_ent": 23.21, "starved_pct": 0.0}, "dg": {"relaxed": 120, "accepted": 2508, "relaxed_pct": 4.78, "blk_red": 481, "blk_sharp": 0, "blk_prob": 253, "blk_consec": 0, "blk_ledger": 2, "max_L": 5.331}}
+[09:04:44] [STRATA-PLANB] === STAGE 5e-prof: llr32k_er_bal_plus_ls_prune_prof ===
+[09:04:44] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1', 'LUCKSPEC_MODE': 'luckyspec_prune', 'LUCKSPEC_PROFILE': '1'}
+[09:06:29] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (105.5s)
+[09:07:07] [STRATA-PLANB] [B14] llr32k_er_bal_plus_ls_prune_prof       | dec=114.56 (EN=121.5 ZH= 94.7) | wall=102.92 | acc= 52.5% (2419/4604) | tpw=3.08 | parity=0/14
+[09:07:07] [STRATA-PLANB]       LS-STATS: {"moe": {"calls": 50280, "raw_uniq": 21.67, "kept_uniq": 13.12, "kept_uniq_pct": 60.6, "raw_ent": 39.92, "kept_ent": 30.85, "starved_pct": 0.0}}
+[09:07:07] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 646, "avg_U": 8.0, "kept_pairs_pct": 100.0}, "T2": {"windows": 38, "avg_U": 11.737, "kept_pairs_pct": 100.0}, "T3": {"windows": 114, "avg_U": 14.596, "kept_pairs_pct": 100.0}, "T4": {"windows": 114, "avg_U": 16.833, "kept_pairs_pct": 100.0}, "T5": {"windows": 47500, "avg_U": 21.204, "kept_pairs_pct": 100.0}}
+[09:07:07] [STRATA-PLANB] === STAGE 5e-prof: llr32k_er_bal_plus_ls_full_d30_prof ===
+[09:07:07] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1', 'LUCKSPEC_MODE': 'luckyspec_full', 'LUCKSPEC_PROFILE': '1'}
+[09:08:44] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (97.1s)
+[09:09:17] [STRATA-PLANB] [B14] llr32k_er_bal_plus_ls_full_d30_prof    | dec=129.36 (EN=134.8 ZH=112.9) | wall=116.98 | acc= 57.1% (2465/4320) | tpw=3.25 | parity=0/14
+[09:09:17] [STRATA-PLANB]       LS-STATS: {"moe": {"calls": 47400, "raw_uniq": 21.62, "kept_uniq": 11.08, "kept_uniq_pct": 51.3, "raw_ent": 39.92, "kept_ent": 28.17, "starved_pct": 0.0}, "dg": {"relaxed": 85, "accepted": 2503, "relaxed_pct": 3.4, "blk_red": 457, "blk_sharp": 0, "blk_prob": 290, "blk_consec": 2, "blk_ledger": 0, "max_L": 2.987}}
+[09:09:17] [STRATA-PLANB]       ER-STATS: {"T1": {"windows": 646, "avg_U": 8.0, "kept_pairs_pct": 100.0}, "T2": {"windows": 38, "avg_U": 12.316, "kept_pairs_pct": 100.0}, "T3": {"windows": 114, "avg_U": 13.851, "kept_pairs_pct": 100.0}, "T4": {"windows": 114, "avg_U": 16.728, "kept_pairs_pct": 100.0}, "T5": {"windows": 44764, "avg_U": 21.162, "kept_pairs_pct": 100.0}}
+[09:09:17] [STRATA-PLANB] === STAGE 5e-clean: llr32k_moespec_B14 ===
+[09:09:17] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_PRUNE': '6', 'LUCKSPEC_BUDGET_B': '14', 'LUCKSPEC_PROTECT': '0'}
+[09:10:41] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (83.1s)
+[09:11:16] [STRATA-PLANB] [B14] llr32k_moespec_B14                     | dec=119.09 (EN=126.3 ZH= 98.5) | wall=107.80 | acc= 53.1% (2415/4544) | tpw=3.10 | parity=0/14
+[09:11:16] [STRATA-PLANB] === STAGE 5e-clean: llr32k_ls_prune ===
+[09:11:16] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_prune'}
+[09:12:46] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (89.4s)
+[09:13:23] [STRATA-PLANB] [B14] llr32k_ls_prune                        | dec=114.83 (EN=120.2 ZH= 98.7) | wall=103.88 | acc= 50.3% (2384/4744) | tpw=2.99 | parity=0/14
+[09:13:23] [STRATA-PLANB] === STAGE 5e-clean: llr32k_ls_full_d30 ===
+[09:13:23] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_full'}
+[09:15:09] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (105.8s)
+[09:15:42] [STRATA-PLANB] [B14] llr32k_ls_full_d30                     | dec=128.89 (EN=135.2 ZH=109.3) | wall=115.29 | acc= 56.6% (2398/4240) | tpw=3.23 | parity=0/14
+[09:15:42] [STRATA-PLANB]       LS-STATS: {"dg": {"relaxed": 80, "accepted": 2426, "relaxed_pct": 3.3, "blk_red": 452, "blk_sharp": 0, "blk_prob": 281, "blk_consec": 0, "blk_ledger": 3, "max_L": 2.884}}
+[09:15:42] [STRATA-PLANB] === STAGE 5e-clean: llr32k_ls_full_d55 ===
+[09:15:42] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_full_d55'}
+[09:17:17] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (95.3s)
+[09:17:49] [STRATA-PLANB] [B14] llr32k_ls_full_d55                     | dec=138.81 (EN=142.0 ZH=127.9) | wall=125.15 | acc= 59.7% (2494/4180) | tpw=3.36 | parity=0/14
+[09:17:49] [STRATA-PLANB]       LS-STATS: {"dg": {"relaxed": 129, "accepted": 2523, "relaxed_pct": 5.11, "blk_red": 457, "blk_sharp": 0, "blk_prob": 251, "blk_consec": 0, "blk_ledger": 0, "max_L": 5.471}}
+[09:17:49] [STRATA-PLANB] === STAGE 5e-clean: llr32k_er_bal_plus_ls_prune ===
+[09:17:49] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'LUCKSPEC_MODE': 'luckyspec_prune'}
+[09:19:17] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (88.3s)
+[09:19:53] [STRATA-PLANB] [B14] llr32k_er_bal_plus_ls_prune            | dec=120.31 (EN=123.9 ZH=108.8) | wall=107.22 | acc= 54.3% (2444/4504) | tpw=3.14 | parity=0/14
+[09:19:53] [STRATA-PLANB] === STAGE 5e-clean: llr32k_er_bal_plus_ls_full_d30 ===
+[09:19:53] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'LUCKSPEC_MODE': 'luckyspec_full'}
+[09:21:18] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (85.0s)
+[09:21:51] [STRATA-PLANB] [B14] llr32k_er_bal_plus_ls_full_d30         | dec=129.83 (EN=135.4 ZH=112.8) | wall=117.66 | acc= 57.1% (2465/4320) | tpw=3.25 | parity=0/14
+[09:21:51] [STRATA-PLANB]       LS-STATS: {"dg": {"relaxed": 85, "accepted": 2503, "relaxed_pct": 3.4, "blk_red": 457, "blk_sharp": 0, "blk_prob": 290, "blk_consec": 2, "blk_ledger": 0, "max_L": 2.987}}
+[09:21:51] [STRATA-PLANB] === STAGE 5e-standalone: native_n2_moespec_B10 ===
+[09:21:51] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 3 --spec-min-p 0 | env={'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_PRUNE': '6', 'LUCKSPEC_BUDGET_B': '10', 'LUCKSPEC_PROTECT': '0'}
+[09:23:29] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (97.4s)
+[09:24:11] [STRATA-PLANB] [B14] native_n2_moespec_B10                  | dec= 95.91 (EN= 97.6 ZH= 88.5) | wall= 86.64 | acc= 75.0% (2039/2720) | tpw=2.48 | parity=0/14
+[09:24:11] [STRATA-PLANB] === STAGE 5e-standalone: native_n2_ls_prune ===
+[09:24:11] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 3 --spec-min-p 0 | env={'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_prune'}
+[09:26:02] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (110.9s)
+[09:26:46] [STRATA-PLANB] [B14] native_n2_ls_prune                     | dec= 96.18 (EN= 97.7 ZH= 91.1) | wall= 85.78 | acc= 73.5% (2096/2850) | tpw=2.46 | parity=0/14
+[09:26:46] [STRATA-PLANB] === STAGE 5e-standalone: native_n2_ls_full_d30 ===
+[09:26:46] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 3 --spec-min-p 0 | env={'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_full'}
+[09:28:23] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (96.5s)
+[09:29:04] [STRATA-PLANB] [B14] native_n2_ls_full_d30                  | dec=101.76 (EN=103.1 ZH= 96.6) | wall= 91.71 | acc= 75.6% (2097/2772) | tpw=2.50 | parity=0/14
+[09:29:04] [STRATA-PLANB]       LS-STATS: {"dg": {"relaxed": 85, "accepted": 2116, "relaxed_pct": 4.02, "blk_red": 376, "blk_sharp": 0, "blk_prob": 187, "blk_consec": 0, "blk_ledger": 0, "max_L": 2.677}}
+[09:29:04] [STRATA-PLANB] === STAGE 5e-standalone: native_n2_ls_full_d55 ===
+[09:29:04] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 3 --spec-min-p 0 | env={'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_full_d55'}
+[09:30:45] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (101.7s)
+[09:31:27] [STRATA-PLANB] [B14] native_n2_ls_full_d55                  | dec=101.23 (EN=101.4 ZH=100.8) | wall= 91.72 | acc= 74.1% (2093/2824) | tpw=2.47 | parity=0/14
+[09:31:27] [STRATA-PLANB]       LS-STATS: {"dg": {"relaxed": 146, "accepted": 2107, "relaxed_pct": 6.93, "blk_red": 427, "blk_sharp": 0, "blk_prob": 170, "blk_consec": 0, "blk_ledger": 1, "max_L": 4.975}}
+[09:31:27] [STRATA-PLANB] === STAGE 5e-quality: llr32k_unpruned ===
+[09:31:27] [STRATA-PLANB] [HE-164] llr32k_unpruned: Full HumanEval-164 (max_new=512)...
+[09:31:31] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin'}
+[09:33:08] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (97.0s)
+[09:34:06] [STRATA-PLANB]   [HE-164] llr32k_unpruned: 40/164 pass=40/40 dec=137.8 tok/s
+[09:35:14] [STRATA-PLANB]   [HE-164] llr32k_unpruned: 80/164 pass=77/80 dec=139.0 tok/s
+[09:36:42] [STRATA-PLANB]   [HE-164] llr32k_unpruned: 120/164 pass=112/120 dec=137.4 tok/s
+[09:38:13] [STRATA-PLANB]   [HE-164] llr32k_unpruned: 160/164 pass=144/160 dec=137.2 tok/s
+[09:38:20] [STRATA-PLANB]   [HE-164] llr32k_unpruned: 164/164 pass=148/164 dec=137.1 tok/s
+[09:38:22] [STRATA-PLANB] [HE-164] llr32k_unpruned: DONE pass@1=148/164 (90.24%) | dec=137.13 tok/s
+[09:38:22] [STRATA-PLANB] [MATH-100] llr32k_unpruned: MATH-500 first 100 (max_new=1024)...
+[09:38:25] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin'}
+[09:40:03] [STRATA-PLANB] [STRATA-READY] READY 3072 stop hold holdb (98.1s)
+[09:41:55] [STRATA-PLANB]   [MATH-100] llr32k_unpruned: 25/100 acc=16/25 dec=132.1 tok/s
+[09:43:13] [STRATA-PLANB]   [MATH-100] llr32k_unpruned: 50/100 acc=34/50 dec=131.8 tok/s
+[09:44:43] [STRATA-PLANB]   [MATH-100] llr32k_unpruned: 75/100 acc=53/75 dec=133.2 tok/s
+[09:46:18] [STRATA-PLANB]   [MATH-100] llr32k_unpruned: 100/100 acc=68/100 dec=134.2 tok/s
+[09:46:21] [STRATA-PLANB] [MATH-100] llr32k_unpruned: DONE acc=68/100 | dec=134.22 tok/s
+[09:46:21] [STRATA-PLANB] === STAGE 5e-quality: llr32k_er_balanced ===
+[09:46:21] [STRATA-PLANB] [HE-164] llr32k_er_balanced: Full HumanEval-164 (max_new=512)...
+[09:46:21] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt'}
+[09:48:06] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (105.1s)
+[09:49:05] [STRATA-PLANB]   [HE-164] llr32k_er_balanced: 40/164 pass=39/40 dec=138.6 tok/s
+[09:50:12] [STRATA-PLANB]   [HE-164] llr32k_er_balanced: 80/164 pass=77/80 dec=140.1 tok/s
+[09:51:43] [STRATA-PLANB]   [HE-164] llr32k_er_balanced: 120/164 pass=111/120 dec=138.2 tok/s
+[09:53:10] [STRATA-PLANB]   [HE-164] llr32k_er_balanced: 160/164 pass=144/160 dec=138.5 tok/s
+[09:53:17] [STRATA-PLANB]   [HE-164] llr32k_er_balanced: 164/164 pass=148/164 dec=138.4 tok/s
+[09:53:20] [STRATA-PLANB] [HE-164] llr32k_er_balanced: DONE pass@1=148/164 (90.24%) | dec=138.4 tok/s
+[09:53:20] [STRATA-PLANB] [MATH-100] llr32k_er_balanced: MATH-500 first 100 (max_new=1024)...
+[09:53:22] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt'}
+[09:55:11] [STRATA-PLANB] [STRATA-READY] READY 3072 stop hold holdb (109.0s)
+[09:56:37] [STRATA-PLANB]   [MATH-100] llr32k_er_balanced: 25/100 acc=19/25 dec=135.6 tok/s
+[09:57:58] [STRATA-PLANB]   [MATH-100] llr32k_er_balanced: 50/100 acc=37/50 dec=135.5 tok/s
+[09:59:08] [STRATA-PLANB]   [MATH-100] llr32k_er_balanced: 75/100 acc=57/75 dec=137.7 tok/s
+[10:00:35] [STRATA-PLANB]   [MATH-100] llr32k_er_balanced: 100/100 acc=71/100 dec=138.5 tok/s
+[10:00:38] [STRATA-PLANB] [MATH-100] llr32k_er_balanced: DONE acc=71/100 | dec=138.47 tok/s
+[10:00:38] [STRATA-PLANB] === STAGE 5e-quality: llr32k_ls_prune ===
+[10:00:38] [STRATA-PLANB] [HE-164] llr32k_ls_prune: Full HumanEval-164 (max_new=512)...
+[10:00:38] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_prune'}
+[10:01:58] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (80.3s)
+[10:02:54] [STRATA-PLANB]   [HE-164] llr32k_ls_prune: 40/164 pass=38/40 dec=146.9 tok/s
+[10:04:02] [STRATA-PLANB]   [HE-164] llr32k_ls_prune: 80/164 pass=76/80 dec=149.2 tok/s
+[10:05:30] [STRATA-PLANB]   [HE-164] llr32k_ls_prune: 120/164 pass=112/120 dec=147.2 tok/s
+[10:06:55] [STRATA-PLANB]   [HE-164] llr32k_ls_prune: 160/164 pass=143/160 dec=147.1 tok/s
+[10:07:04] [STRATA-PLANB]   [HE-164] llr32k_ls_prune: 164/164 pass=146/164 dec=146.9 tok/s
+[10:07:06] [STRATA-PLANB] [HE-164] llr32k_ls_prune: DONE pass@1=146/164 (89.02%) | dec=146.88 tok/s
+[10:07:06] [STRATA-PLANB] [MATH-100] llr32k_ls_prune: MATH-500 first 100 (max_new=1024)...
+[10:07:09] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_prune'}
+[10:08:41] [STRATA-PLANB] [STRATA-READY] READY 3072 stop hold holdb (92.1s)
+[10:10:38] [STRATA-PLANB]   [MATH-100] llr32k_ls_prune: 25/100 acc=18/25 dec=136.1 tok/s
+[10:12:01] [STRATA-PLANB]   [MATH-100] llr32k_ls_prune: 50/100 acc=35/50 dec=138.7 tok/s
+[10:13:28] [STRATA-PLANB]   [MATH-100] llr32k_ls_prune: 75/100 acc=53/75 dec=140.3 tok/s
+[10:15:02] [STRATA-PLANB]   [MATH-100] llr32k_ls_prune: 100/100 acc=68/100 dec=142.1 tok/s
+[10:15:04] [STRATA-PLANB] [MATH-100] llr32k_ls_prune: DONE acc=68/100 | dec=142.12 tok/s
+[10:15:06] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_prune'}
+[10:16:53] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (106.3s)
+[10:19:34] [STRATA-PLANB] [GSM8K-100] llr32k_ls_prune: 96/100 | dec=130.97 tok/s
+[10:19:34] [STRATA-PLANB] === STAGE 5e-quality: llr32k_ls_full_d30 ===
+[10:19:34] [STRATA-PLANB] [HE-164] llr32k_ls_full_d30: Full HumanEval-164 (max_new=512)...
+[10:19:34] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_full'}
+[10:21:14] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (99.7s)
+[10:22:14] [STRATA-PLANB]   [HE-164] llr32k_ls_full_d30: 40/164 pass=38/40 dec=153.9 tok/s
+[10:23:29] [STRATA-PLANB]   [HE-164] llr32k_ls_full_d30: 80/164 pass=73/80 dec=153.6 tok/s
+[10:24:59] [STRATA-PLANB]   [HE-164] llr32k_ls_full_d30: 120/164 pass=107/120 dec=153.0 tok/s
+[10:26:40] [STRATA-PLANB]   [HE-164] llr32k_ls_full_d30: 160/164 pass=137/160 dec=151.7 tok/s
+[10:26:50] [STRATA-PLANB]   [HE-164] llr32k_ls_full_d30: 164/164 pass=141/164 dec=151.7 tok/s
+[10:26:53] [STRATA-PLANB] [HE-164] llr32k_ls_full_d30: DONE pass@1=141/164 (85.98%) | dec=151.72 tok/s
+[10:26:53] [STRATA-PLANB] [MATH-100] llr32k_ls_full_d30: MATH-500 first 100 (max_new=1024)...
+[10:26:55] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_full'}
+[10:28:31] [STRATA-PLANB] [STRATA-READY] READY 3072 stop hold holdb (96.0s)
+[10:30:28] [STRATA-PLANB]   [MATH-100] llr32k_ls_full_d30: 25/100 acc=14/25 dec=144.7 tok/s
+[10:32:09] [STRATA-PLANB]   [MATH-100] llr32k_ls_full_d30: 50/100 acc=36/50 dec=142.8 tok/s
+[10:33:30] [STRATA-PLANB]   [MATH-100] llr32k_ls_full_d30: 75/100 acc=56/75 dec=144.9 tok/s
+[10:35:09] [STRATA-PLANB]   [MATH-100] llr32k_ls_full_d30: 100/100 acc=71/100 dec=145.7 tok/s
+[10:35:12] [STRATA-PLANB] [MATH-100] llr32k_ls_full_d30: DONE acc=71/100 | dec=145.69 tok/s
+[10:35:14] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_full'}
+[10:37:00] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (106.1s)
+[10:39:52] [STRATA-PLANB] [GSM8K-100] llr32k_ls_full_d30: 83/100 | dec=138.41 tok/s
+[10:39:52] [STRATA-PLANB] === STAGE 5e-quality: llr32k_ls_full_d55 ===
+[10:39:52] [STRATA-PLANB] [HE-164] llr32k_ls_full_d55: Full HumanEval-164 (max_new=512)...
+[10:39:52] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_full_d55'}
+[10:41:29] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (97.1s)
+[10:42:30] [STRATA-PLANB]   [HE-164] llr32k_ls_full_d55: 40/164 pass=37/40 dec=150.5 tok/s
+[10:43:43] [STRATA-PLANB]   [HE-164] llr32k_ls_full_d55: 80/164 pass=71/80 dec=155.0 tok/s
+[10:45:15] [STRATA-PLANB]   [HE-164] llr32k_ls_full_d55: 120/164 pass=99/120 dec=154.5 tok/s
+[10:46:45] [STRATA-PLANB]   [HE-164] llr32k_ls_full_d55: 160/164 pass=130/160 dec=153.9 tok/s
+[10:46:56] [STRATA-PLANB]   [HE-164] llr32k_ls_full_d55: 164/164 pass=133/164 dec=153.7 tok/s
+[10:46:59] [STRATA-PLANB] [HE-164] llr32k_ls_full_d55: DONE pass@1=133/164 (81.1%) | dec=153.72 tok/s
+[10:46:59] [STRATA-PLANB] [MATH-100] llr32k_ls_full_d55: MATH-500 first 100 (max_new=1024)...
+[10:47:01] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_full_d55'}
+[10:48:43] [STRATA-PLANB] [STRATA-READY] READY 3072 stop hold holdb (102.4s)
+[10:50:32] [STRATA-PLANB]   [MATH-100] llr32k_ls_full_d55: 25/100 acc=16/25 dec=146.6 tok/s
+[10:52:08] [STRATA-PLANB]   [MATH-100] llr32k_ls_full_d55: 50/100 acc=27/50 dec=147.5 tok/s
+[10:53:38] [STRATA-PLANB]   [MATH-100] llr32k_ls_full_d55: 75/100 acc=47/75 dec=150.3 tok/s
+[10:55:15] [STRATA-PLANB]   [MATH-100] llr32k_ls_full_d55: 100/100 acc=60/100 dec=151.2 tok/s
+[10:55:18] [STRATA-PLANB] [MATH-100] llr32k_ls_full_d55: DONE acc=60/100 | dec=151.2 tok/s
+[10:55:20] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_MODE': 'luckyspec_full_d55'}
+[10:56:45] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (84.7s)
+[10:59:32] [STRATA-PLANB] [GSM8K-100] llr32k_ls_full_d55: 80/100 | dec=141.75 tok/s
+[10:59:32] [STRATA-PLANB] === STAGE 5e-quality: llr32k_moespec_B14 ===
+[10:59:32] [STRATA-PLANB] [HE-164] llr32k_moespec_B14: Full HumanEval-164 (max_new=512)...
+[10:59:32] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_PRUNE': '6', 'LUCKSPEC_BUDGET_B': '14', 'LUCKSPEC_PROTECT': '0'}
+[11:01:08] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (95.4s)
+[11:02:07] [STRATA-PLANB]   [HE-164] llr32k_moespec_B14: 40/164 pass=38/40 dec=143.1 tok/s
+[11:03:27] [STRATA-PLANB]   [HE-164] llr32k_moespec_B14: 80/164 pass=74/80 dec=144.7 tok/s
+[11:05:04] [STRATA-PLANB]   [HE-164] llr32k_moespec_B14: 120/164 pass=105/120 dec=143.7 tok/s
+[11:06:32] [STRATA-PLANB]   [HE-164] llr32k_moespec_B14: 160/164 pass=136/160 dec=143.2 tok/s
+[11:06:41] [STRATA-PLANB]   [HE-164] llr32k_moespec_B14: 164/164 pass=140/164 dec=143.2 tok/s
+[11:06:44] [STRATA-PLANB] [HE-164] llr32k_moespec_B14: DONE pass@1=140/164 (85.37%) | dec=143.23 tok/s
+[11:06:44] [STRATA-PLANB] [MATH-100] llr32k_moespec_B14: MATH-500 first 100 (max_new=1024)...
+[11:06:46] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_PRUNE': '6', 'LUCKSPEC_BUDGET_B': '14', 'LUCKSPEC_PROTECT': '0'}
+[11:08:31] [STRATA-PLANB] [STRATA-READY] READY 3072 stop hold holdb (105.7s)
+[11:10:04] [STRATA-PLANB]   [MATH-100] llr32k_moespec_B14: 25/100 acc=18/25 dec=130.9 tok/s
+[11:11:28] [STRATA-PLANB]   [MATH-100] llr32k_moespec_B14: 50/100 acc=35/50 dec=131.1 tok/s
+[11:12:59] [STRATA-PLANB]   [MATH-100] llr32k_moespec_B14: 75/100 acc=56/75 dec=134.3 tok/s
+[11:14:19] [STRATA-PLANB]   [MATH-100] llr32k_moespec_B14: 100/100 acc=69/100 dec=135.1 tok/s
+[11:14:22] [STRATA-PLANB] [MATH-100] llr32k_moespec_B14: DONE acc=69/100 | dec=135.11 tok/s
+[11:14:24] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'LUCKSPEC_PRUNE': '6', 'LUCKSPEC_BUDGET_B': '14', 'LUCKSPEC_PROTECT': '0'}
+[11:16:07] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (103.3s)
+[11:18:35] [STRATA-PLANB] [GSM8K-100] llr32k_moespec_B14: 92/100 | dec=131.42 tok/s
+[11:18:35] [STRATA-PLANB] === STAGE 5e-quality: llr32k_er_bal_plus_ls_full_d30 ===
+[11:18:35] [STRATA-PLANB] [HE-164] llr32k_er_bal_plus_ls_full_d30: Full HumanEval-164 (max_new=512)...
+[11:18:35] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'LUCKSPEC_MODE': 'luckyspec_full'}
+[11:20:07] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (92.1s)
+[11:21:05] [STRATA-PLANB]   [HE-164] llr32k_er_bal_plus_ls_full_d30: 40/164 pass=40/40 dec=147.5 tok/s
+[11:22:22] [STRATA-PLANB]   [HE-164] llr32k_er_bal_plus_ls_full_d30: 80/164 pass=76/80 dec=147.8 tok/s
+[11:23:49] [STRATA-PLANB]   [HE-164] llr32k_er_bal_plus_ls_full_d30: 120/164 pass=107/120 dec=147.8 tok/s
+[11:25:18] [STRATA-PLANB]   [HE-164] llr32k_er_bal_plus_ls_full_d30: 160/164 pass=138/160 dec=148.3 tok/s
+[11:25:25] [STRATA-PLANB]   [HE-164] llr32k_er_bal_plus_ls_full_d30: 164/164 pass=141/164 dec=148.2 tok/s
+[11:25:28] [STRATA-PLANB] [HE-164] llr32k_er_bal_plus_ls_full_d30: DONE pass@1=141/164 (85.98%) | dec=148.2 tok/s
+[11:25:28] [STRATA-PLANB] [MATH-100] llr32k_er_bal_plus_ls_full_d30: MATH-500 first 100 (max_new=1024)...
+[11:25:30] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'LUCKSPEC_MODE': 'luckyspec_full'}
+[11:27:14] [STRATA-PLANB] [STRATA-READY] READY 3072 stop hold holdb (103.9s)
+[11:28:59] [STRATA-PLANB]   [MATH-100] llr32k_er_bal_plus_ls_full_d30: 25/100 acc=17/25 dec=143.0 tok/s
+[11:30:32] [STRATA-PLANB]   [MATH-100] llr32k_er_bal_plus_ls_full_d30: 50/100 acc=32/50 dec=142.9 tok/s
+[11:32:09] [STRATA-PLANB]   [MATH-100] llr32k_er_bal_plus_ls_full_d30: 75/100 acc=48/75 dec=144.9 tok/s
+[11:33:43] [STRATA-PLANB]   [MATH-100] llr32k_er_bal_plus_ls_full_d30: 100/100 acc=63/100 dec=145.8 tok/s
+[11:33:45] [STRATA-PLANB] [MATH-100] llr32k_er_bal_plus_ls_full_d30: DONE acc=63/100 | dec=145.79 tok/s
+[11:33:47] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_LUCKSPEC_REDZONE': '/content/strata_work/redzone_mask.bin', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'LUCKSPEC_MODE': 'luckyspec_full'}
+[11:35:38] [STRATA-PLANB] [STRATA-READY] READY 2048 stop hold holdb (110.7s)
+[11:38:17] [STRATA-PLANB] [GSM8K-100] llr32k_er_bal_plus_ls_full_d30: 86/100 | dec=139.78 tok/s
+[11:38:17] [STRATA-PLANB] === STAGE 5f: Out-of-Distribution EN/ZH Stress Test (OOD-ENZH-12) ===
+[11:38:17] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_scripts/eval_ood_enzh12.py
+[11:38:17] [STRATA-PLANB] === STAGE 0: Build Strata q4_lite (SM89) + Convert Qwen4-35B-A3B Assets ===
+[11:38:17] [STRATA-PLANB] $ /usr/bin/python3 -m pip install -q huggingface_hub datasets gguf
+[11:38:19] [STRATA-PLANB] $ /usr/bin/python3 /content/strata_scripts/patch_strata_q4.py /content/strata_work/Strata /content/strata_scripts/echoroute_strata.cuh
+[11:38:20] [STRATA-PLANB] [ASSETS] Downloading unsloth/Qwen4-35B-A3B-GGUF UD-Q4_K_M shards...
+[11:38:20] [STRATA-PLANB] [ASSETS] MTP Q8_0 sidecar: /content/strata_work/models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf (2.01 GB)
+[11:38:20] [STRATA-PLANB] [EXPORT] Frozen embed_tokens.bf16 / lm_head.bf16 / output_hc already exist, skipping.
+[11:38:33] [STRATA-PLANB] [WARM-RAM] Pre-warmed Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf (11.52 GB) into Linux page cache in 12.2s
+[11:38:34] [STRATA-PLANB] [OOD-12] Running arm: strata_ar ...
+[11:38:34] [STRATA-PLANB] [STRATA-START] --spec 2 | env={}
+[11:39:51] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (77.7s)
+[11:40:51] [STRATA-PLANB] [OOD-12] strata_ar                        | dec= 59.99 (EN= 59.9 ZH= 60.1) | wall= 54.18 | acc=  0.0% | tpw=1.00 | OOV_32K=16.54%
+[11:40:51] [STRATA-PLANB] [OOD-12] Running arm: native_mtp_248k_N2 ...
+[11:40:51] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --spec 3 --spec-min-p 0 | env={}
+[11:42:48] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (116.4s)
+[11:43:35] [STRATA-PLANB] [OOD-12] native_mtp_248k_N2               | dec= 75.72 (EN= 77.4 ZH= 74.1) | wall= 68.46 | acc= 50.8% | tpw=2.01 | OOV_32K=16.99%
+[11:43:35] [STRATA-PLANB] [OOD-12] Running arm: native_mtp_32k_q4_N2 ...
+[11:43:35] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 3 --spec-min-p 0 | env={}
+[11:45:36] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (120.7s)
+[11:46:20] [STRATA-PLANB] [OOD-12] native_mtp_32k_q4_N2             | dec= 83.56 (EN= 87.6 ZH= 79.9) | wall= 75.01 | acc= 41.5% | tpw=1.82 | OOV_32K=17.12%
+[11:46:20] [STRATA-PLANB] [OOD-12] Running arm: llr_mtp_32k_champion_llr_a70 ...
+[11:46:20] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8'}
+[11:47:55] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (95.2s)
+[11:48:43] [STRATA-PLANB] [OOD-12] llr_mtp_32k_champion_llr_a70     | dec= 73.80 (EN= 76.4 ZH= 71.4) | wall= 68.30 | acc= 25.2% | tpw=2.00 | OOV_32K=17.02%
+[11:48:43] [STRATA-PLANB] [OOD-12] Running arm: llr_mtp_32k_N2 ...
+[11:48:43] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 3 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8'}
+[11:50:30] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (106.6s)
+[11:51:14] [STRATA-PLANB] [OOD-12] llr_mtp_32k_N2                   | dec= 83.11 (EN= 84.7 ZH= 81.6) | wall= 74.14 | acc= 42.6% | tpw=1.84 | OOV_32K=17.74%
+[11:51:14] [STRATA-PLANB] [OOD-12] Running arm: llr_mtp_32k_N7_minp035 ...
+[11:51:14] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 8 --spec-min-p 0.35 | env={'STRATA_MTP_TOPK': '8'}
+[11:53:16] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (121.5s)
+[11:53:58] [STRATA-PLANB] [OOD-12] llr_mtp_32k_N7_minp035           | dec= 84.24 (EN= 87.3 ZH= 81.4) | wall= 78.10 | acc= 43.1% | tpw=1.96 | OOV_32K=17.12%
+[11:53:58] [STRATA-PLANB] [OOD-12] Running arm: llr_mtp_32k_echoroute_balanced ...
+[11:53:58] [STRATA-PLANB] [STRATA-START] --mtp /content/strata_work/wise_ft_qwen4/wise_a70 --mtp-q4 all --mtp-draft-vocab /content/strata_work/harvest/draft_vocab_32k.bin --spec 5 --spec-min-p 0 | env={'STRATA_MTP_TOPK': '8', 'STRATA_ECHOROUTE': 'balanced', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_work/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[11:56:04] [STRATA-PLANB] [STRATA-READY] READY 4096 stop hold holdb (126.1s)
+[11:56:52] [STRATA-PLANB] [OOD-12] llr_mtp_32k_echoroute_balanced   | dec= 74.27 (EN= 76.3 ZH= 72.3) | wall= 68.87 | acc= 25.4% | tpw=2.01 | OOV_32K=17.48%
+[11:56:52] [STRATA-PLANB] [OOD-12] COMPLETE -> saved /content/strata_work/outputs/OOD_ENZH12_RESULTS.json and merged into /content/strata_work/outputs/STRATA_QWEN4_L4_PLANB_RESULTS.json
+[11:56:52] [STRATA-PLANB] === STAGE 6: Packing Verified Deliverables ===
+[11:56:52] [STRATA-PLANB] $ git diff
+[11:56:53] [STRATA-PLANB] $ tar -czf /content/strata_work/outputs/strata_q4_planb_results.tar.gz -C /content/strata_work/outputs STRATA_QWEN4_L4_PLANB_RESULTS.json OOD_ENZH12_RESULTS.json planb_master.log train_history.json sigma_40.txt strata_q4_planb.patch echoroute_strata.cuh luckyspec_ckpts

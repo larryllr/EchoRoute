@@ -1,0 +1,644 @@
+diff --git a/engine/include/strata/kernels/native_router.hpp b/engine/include/strata/kernels/native_router.hpp
+index 419b01a..da67bf1 100644
+--- a/engine/include/strata/kernels/native_router.hpp
++++ b/engine/include/strata/kernels/native_router.hpp
+@@ -28,4 +28,16 @@ void native_router_topk_logits(const float* logits, int32_t* ids, float* weights
+ /// `stats` is nullptr or 4 device uint64 counters: tail entries seen, swaps, non-resident before, non-resident after.
+ void native_route_resident(const float* logits, int32_t* ids, float* weights, const int32_t* res_layer, int n_tok, float margin,
+                            int rank_lo, int rank_hi, unsigned long long* stats, void* stream);
++#ifdef STRATA_Q4_OPT
++int mtp_active_topk(int default_k);
++void native_router_topk_logits_kd(const float* logits, int32_t* ids, float* weights, int n_tok, int kd, void* stream);
++bool echoroute_active_for_layer(int layer, int n_layers, int ne, int k, int n_tok);
++bool echoroute_is_enabled();
++void echoroute_route_256x8(const float* logits, int32_t* ids, float* weights, int layer, int n_tok, bool self_commit, void* stream);
++void echoroute_commit_all(const int32_t* d_commit, void* stream);
++void echoroute_reset_state(void* stream);
++void echoroute_dump_diagnostics();
++bool luckyspec_is_active();
++void luckyspec_maybe_prune_window(int32_t* ids, float* weights, int layer, int n_layers, int ne, int k, int n_tok, void* stream);
++#endif
+ }
+diff --git a/engine/src/core/expert_source.cpp b/engine/src/core/expert_source.cpp
+index 3afee19..f6f6180 100644
+--- a/engine/src/core/expert_source.cpp
++++ b/engine/src/core/expert_source.cpp
+@@ -5407,6 +5407,10 @@ void expert_pool_dispatch(void* user, const float* x_f, const int32_t* ids, cons
+ 
+     for (int64_t i = 0; i < k; ++i) {
+         const int64_t e = ids[i];
++        if (e == -1) {
++            std::memset(out + (size_t) i * (size_t) n_embd, 0, (size_t) n_embd * sizeof(float));
++            continue;
++        }
+         if (e < 0 || e >= d.n_expert) {
+             d.failed = true;
+             static thread_local char oor_buf[160];
+@@ -5576,7 +5580,7 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
+         // zero, without renormalisation (the others keep the weight the router gave them).  Less PCIe and CPU work.
+         const int tail_rank = tail_skip_rank();
+         bool skip_d[kMaxWindowEntries];
+-        for (int q = 0; q < nd; ++q) skip_d[q] = false;
++        for (int q = 0; q < nd; ++q) skip_d[q] = (ids[distinct[q]] == -1);
+         // (not taken from #6023: the tail skip with a peer card - it changes the bits of a --peer-device run that sets
+         // STRATA_ROUTE_TAIL_SKIP, and the owner's default for the skip is off; the peer-resident test below stays, it is right)
+         if (tail_rank > 0 && d.peer == nullptr && d.remote_count == 0) {
+@@ -5769,7 +5773,8 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
+     } else {
+         for (int64_t i = 0; i < n; ++i) {
+             const int32_t e = ids[i];
+-            kind[i] = (e >= 0 && e < d.n_expert && d.host_res != nullptr &&
++            kind[i] = (e == -1) ? -2
++                    : (e >= 0 && e < d.n_expert && d.host_res != nullptr &&
+                        d.host_res[(size_t) d.layers * (size_t) d.n_expert + (size_t) e] >= 0) ? 0
+                     : (e >= 0 && e < d.n_expert && d.peer != nullptr && d.peer->has(d.layers, e)) ? 2 : -1;
+         }
+@@ -5888,6 +5893,11 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
+             if (!first_pass && (e < 0 || e >= d.n_expert || kind[i] != -1 || !take(e, want)))
+                 continue;   // a later batch: only the CPU entries of the experts that just landed
+             if (first_pass && kind[i] == -1 && e >= 0 && e < d.n_expert && !take(e, 0)) continue;   // being read: a later batch
++            if (e == -1) {
++                std::memset(row, 0, (size_t) H * sizeof(float));
++                ++d.tail_skipped;
++                continue;
++            }
+             if (e < 0 || e >= d.n_expert) {
+                 d.failed = true;
+                 static thread_local char oor_buf[160];
+diff --git a/engine/src/core/mtp.cpp b/engine/src/core/mtp.cpp
+index 24129bf..25a2ab7 100644
+--- a/engine/src/core/mtp.cpp
++++ b/engine/src/core/mtp.cpp
+@@ -1424,10 +1424,10 @@ bool MtpDrafter::record_rest(int step_row, cudaStream_t cs, std::string& err) {
+             bf16_gemv_fp32_mmvf_multi(mixed_, N, bf16("mlp.gate.weight"), logits_, g.n_expert, (int) N, (int) g.n_expert, T, cs);
+             native_router_top10_multi(logits_, ids_, w_, T, cs);
+         }
+-#ifdef STRATA_Q4_OPT   // qwen4-opt: the q4_lite 256 x 8 router, one launch for the window (T >= 1)
++#ifdef STRATA_Q4_OPT   // qwen4-opt: 256x8 router + LDCA STRATA_MTP_TOPK=Kd
+         else if (native_router_enabled() && strata::core::q4_router_fast(g.n_expert, K)) {
+             bf16_gemv_fp32_mmvf_multi(mixed_, N, bf16("mlp.gate.weight"), logits_, g.n_expert, (int) N, (int) g.n_expert, T, cs);
+-            native_router_topk_logits(logits_, ids_, w_, T, cs);
++            native_router_topk_logits_kd(logits_, ids_, w_, T, mtp_active_topk((int) K), cs);
+         }
+ #endif
+         else {
+@@ -1443,17 +1443,23 @@ bool MtpDrafter::record_rest(int step_row, cudaStream_t cs, std::string& err) {
+             } catch (const std::exception& e) { err = std::string("mtp route-resident: ") + e.what(); return false; }
+         }
+         g_mp.stamp(9, cs);
++#ifdef STRATA_Q4_OPT
++        const int64_t K_eff = (native_router_enabled() && strata::core::q4_router_fast(g.n_expert, K))
++                                  ? (int64_t) mtp_active_topk((int) K) : K;
++#else
++        const int64_t K_eff = K;
++#endif
+         if (native_experts_) {
+-            moe_group_resident(ids_, (int) (T * K), (int) K, experts_, (int64_t) expert_layout_.bytes, grp_ptr_,
++            moe_group_resident(ids_, (int) (T * K_eff), (int) K_eff, experts_, (int64_t) expert_layout_.bytes, grp_ptr_,
+                                grp_start_, grp_counts_, hit_dst_, hit_slot_, cs);
+             native_quantize_q8_1(mixed_, hit_xq_, (int) N, T, cs);
+             native_expert_grouped(expert_layout_, grp_ptr_, grp_start_, grp_counts_, hit_dst_, hit_slot_,
+-                                  (int64_t) T * K, (int64_t) T * K, hit_xq_, hit_scratch_, parts_, cs);
++                                  (int64_t) T * K_eff, (int64_t) T * K_eff, hit_xq_, hit_scratch_, parts_, cs);
+         } else {
+-            moe_group_resident(ids_, (int) (T * K), (int) K, experts_, (int64_t) strata::kernels::cpu::BLOB, grp_ptr_,
++            moe_group_resident(ids_, (int) (T * K_eff), (int) K_eff, experts_, (int64_t) strata::kernels::cpu::BLOB, grp_ptr_,
+                                grp_start_, grp_counts_, hit_dst_, hit_slot_, cs);
+             quantize_q8_0_scaled(mixed_, hit_xq_, hit_xs_, (int64_t) T * N, cs);
+-            moe_grouped_s2(grp_ptr_, grp_start_, grp_counts_, hit_dst_, hit_slot_, (int64_t) T * K, (int64_t) T * K, hit_xq_,
++            moe_grouped_s2(grp_ptr_, grp_start_, grp_counts_, hit_dst_, hit_slot_, (int64_t) T * K_eff, (int64_t) T * K_eff, hit_xq_,
+                            hit_xs_, hit_scratch_, parts_, cs);
+         }
+         g_mp.stamp(10, cs);
+@@ -1470,15 +1476,15 @@ bool MtpDrafter::record_rest(int step_row, cudaStream_t cs, std::string& err) {
+         for (int t = 0; t < T; ++t) {
+             if (!(T > 1 && native_moe_combine_enabled())) {
+                 if (native_moe_combine_enabled())
+-                    native_moe_combine(parts_ + (size_t) t * K * N, w_ + t * K, shared_ + t * N, y_ + t * N, N, K, cs);
++                    native_moe_combine(parts_ + (size_t) t * K_eff * N, w_ + t * K_eff, shared_ + t * N, y_ + t * N, N, K_eff, cs);
+                 else
+-                    moe_combine(parts_ + (size_t) t * K * N, w_ + t * K, shared_ + t * N, y_ + t * N, N, K, cs);
++                    moe_combine(parts_ + (size_t) t * K_eff * N, w_ + t * K_eff, shared_ + t * N, y_ + t * N, N, K_eff, cs);
+             }
+             if (!fuse_head_gr && no_multi_gr)
+                 gr_write(R_ + (size_t) t * HC * N, y_ + t * N, inj2_ + t * HC, gs, R_ + (size_t) t * HC * N, cs);
+         }
+         if (T > 1 && native_moe_combine_enabled())
+-            native_moe_combine_multi(parts_, w_, shared_, y_, N, K, T, cs);
++            native_moe_combine_multi(parts_, w_, shared_, y_, N, K_eff, T, cs);
+         // #783 PR-g (stuchapin909): the T residual writes in one launch (each token's R, block output and injection are
+         // its own, so doing them after the loop changes nothing)
+         if (!fuse_head_gr && !no_multi_gr)
+diff --git a/engine/src/core/verify.cpp b/engine/src/core/verify.cpp
+index 309004e..2ec0b31 100644
+--- a/engine/src/core/verify.cpp
++++ b/engine/src/core/verify.cpp
+@@ -3059,8 +3059,25 @@ bool Verifier::record_window(int T, cudaStream_t cs, std::string& err) {
+                 bf16_gemv_fp32_mmvf_multi(mixed_ + tb * N, N, (const uint16_t*) w_router->data, logits_ + tb * NE, NE, N,
+                                           NE, n, cs);
+ #ifdef STRATA_Q4_OPT
+-                if (NE == 256) {   // qwen4-opt: top-8 on the logits; with every expert resident the plan rides in the same launch
+-                    if (ar_on() && K == 8 && n <= 8 && !rs_on_ && hits_.d_res != nullptr && route_and_plan_256x8_supported()) {
++                if (NE == 256) {   // qwen4-opt + EchoRoute + LuckySpec (orthogonal stacking, zero overhead when off)
++                    const bool er_on = !batch_rec_ && echoroute_active_for_layer((int) l, (int) g.n_layers, (int) NE, (int) K, n);
++                    const bool ls_on = !batch_rec_ && luckyspec_is_active() && n > 1 && n <= 16;
++                    if (er_on || ls_on) {
++                        if (er_on) {
++                            const char* er_env = std::getenv("STRATA_ECHOROUTE");
++                            if (er_env && std::strcmp(er_env, "calib") == 0) {
++                                echoroute_route_256x8(logits_ + tb * NE, ids_ + tb * K, w_ + tb * K, (int) l, n, self_commit, cs);
++                                native_router_topk_logits(logits_ + tb * NE, ids_ + tb * K, w_ + tb * K, n, cs);
++                            } else {
++                                echoroute_route_256x8(logits_ + tb * NE, ids_ + tb * K, w_ + tb * K, (int) l, n, self_commit, cs);
++                            }
++                        } else {
++                            native_router_topk_logits(logits_ + tb * NE, ids_ + tb * K, w_ + tb * K, n, cs);
++                        }
++                        if (ls_on) {
++                            luckyspec_maybe_prune_window(ids_ + tb * K, w_ + tb * K, (int) l, (int) g.n_layers, (int) NE, (int) K, n, cs);
++                        }
++                    } else if (ar_on() && K == 8 && n <= 8 && !rs_on_ && hits_.d_res != nullptr && route_and_plan_256x8_supported()) {
+                         route_and_plan_256x8(logits_ + tb * NE, ids_ + tb * K, w_ + tb * K, n,
+                                              hits_.d_res + l * g.n_expert, hits_.cache_base, slot_off_d_,
+                                              (long long) hits_.blob, plan_ + (size_t) grp * (size_t) (plan_i32_ + 16),
+@@ -3999,6 +4016,9 @@ bool Verifier::capture_commit(std::string& err) {
+     bool ok = true;
+     try {
+         copy_i32_from_mapped(commit_, m_commit_, 2 + MT, cs_);
++#ifdef STRATA_Q4_OPT
++        if (echoroute_is_enabled()) echoroute_commit_all(commit_, cs_);
++#endif
+         int64_t qsa_index = 0, gdn_index = 0;
+         for (int64_t l = 0; l < lb_; ++l) (is_qsa_layer(g, l) ? qsa_index : gdn_index) += 1;
+         // engine-latency (STRATA_COMMIT_BATCH, default on; =0 keeps the per-layer loop): every GDN layer's conv history and
+diff --git a/engine/src/kernels/cuda/native_moe.cu b/engine/src/kernels/cuda/native_moe.cu
+index 0f462b0..cb80d08 100644
+--- a/engine/src/kernels/cuda/native_moe.cu
++++ b/engine/src/kernels/cuda/native_moe.cu
+@@ -48,13 +48,20 @@ __global__ void combine(const float* __restrict__ parts, const float* __restrict
+     const int64_t col = int64_t(blockIdx.x) * blockDim.x + threadIdx.x;
+     if (col >= n_embd) return;
+     // ZADD: a part is 0.0f + hit (the zeroed row plus moe_hit_add of the verify window), rounded as that add
+-    float p0 = parts[col];
+-    if (ZADD) p0 = 0.0f + p0;
+-    float sum = p0 * weights[0];
++    const float w0 = weights[0];
++    float sum = 0.0f;
++    if (w0 != 0.0f) {
++        float p0 = parts[col];
++        if (ZADD) p0 = 0.0f + p0;
++        sum = p0 * w0;
++    }
+     for (int expert = 1; expert < k; ++expert) {
+-        float p = parts[int64_t(expert) * n_embd + col];
+-        if (ZADD) p = 0.0f + p;
+-        sum += p * weights[expert];
++        const float w = weights[expert];
++        if (w != 0.0f) {
++            float p = parts[int64_t(expert) * n_embd + col];
++            if (ZADD) p = 0.0f + p;
++            sum += p * w;
++        }
+     }
+     if constexpr (GATED) {
+         // contraction off in this block only: the product is rounded on its own (scale_rows' store), then added
+@@ -84,19 +91,21 @@ __global__ void combine_k10_vec4(const float4* __restrict__ parts4, const float*
+     const int64_t c4 = int64_t(blockIdx.x) * blockDim.x + threadIdx.x;
+     if (c4 >= n4) return;
+     const float w0 = __ldg(weights + 0);
+-    const float4 p0 = parts4[c4];
+-    float4 sum = make_float4(p0.x * w0, p0.y * w0, p0.z * w0, p0.w * w0);
++    float4 sum = make_float4(0.0f, 0.0f, 0.0f, 0.0f);
++    if (w0 != 0.0f) {
++        const float4 p0 = parts4[c4];
++        sum = make_float4(p0.x * w0, p0.y * w0, p0.z * w0, p0.w * w0);
++    }
+ #pragma unroll
+     for (int expert = 1; expert < KU; ++expert) {
+         const float w = __ldg(weights + expert);
+-        const float4 p = parts4[int64_t(expert) * n4 + c4];
+-        // the documented contract spelled out: the first product rounded, then one FMA per expert in order. Left to the
+-        // compiler's contraction, a build may fuse a different product (gfx1151: the float4 kernel then differed from the
+-        // scalar one, native_multi_parity)
+-        sum.x = fmaf(p.x, w, sum.x);
+-        sum.y = fmaf(p.y, w, sum.y);
+-        sum.z = fmaf(p.z, w, sum.z);
+-        sum.w = fmaf(p.w, w, sum.w);
++        if (w != 0.0f) {
++            const float4 p = parts4[int64_t(expert) * n4 + c4];
++            sum.x = fmaf(p.x, w, sum.x);
++            sum.y = fmaf(p.y, w, sum.y);
++            sum.z = fmaf(p.z, w, sum.z);
++            sum.w = fmaf(p.w, w, sum.w);
++        }
+     }
+     const float4 sh = shared4[c4];
+     sum.x += sh.x;
+diff --git a/engine/src/kernels/cuda/native_router.cu b/engine/src/kernels/cuda/native_router.cu
+index e42bbb6..d24d3d6 100644
+--- a/engine/src/kernels/cuda/native_router.cu
++++ b/engine/src/kernels/cuda/native_router.cu
+@@ -21,6 +21,9 @@
+ // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ // SOFTWARE.
+ #include "strata/kernels/native_router.hpp"
++#ifdef STRATA_Q4_OPT
++#include "echoroute_strata.cuh"
++#endif
+ #include <cuda_runtime.h>
+ #include <atomic>
+ #include <cfloat>
+@@ -391,4 +394,62 @@ void native_route_resident(const float* logits, int32_t* ids, float* weights, co
+     const auto error = cudaGetLastError();
+     if (error != cudaSuccess) throw std::runtime_error(cudaGetErrorString(error));
+ }
++#ifdef STRATA_Q4_OPT
++int mtp_active_topk(int default_k) {
++    static const int cached = [] {
++        const char* v = std::getenv("STRATA_MTP_TOPK");
++        if (!v || !v[0]) return 0;
++        int k = std::atoi(v);
++        return (k >= 1 && k <= 8) ? k : 0;
++    }();
++    return (cached > 0 && cached < default_k) ? cached : default_k;
++}
++
++void native_router_topk_logits_kd(const float* logits, int32_t* ids, float* weights, int n_tok, int kd, void* stream) {
++    if (kd == 8) { native_router_topk_logits(logits, ids, weights, n_tok, stream); return; }
++    const unsigned blocks = (unsigned) ((n_tok + 7) / 8);
++    cudaStream_t cs = static_cast<cudaStream_t>(stream);
++    switch (kd) {
++        case 1: route_topk_logits<256, 1><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        case 2: route_topk_logits<256, 2><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        case 3: route_topk_logits<256, 3><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        case 4: route_topk_logits<256, 4><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        case 5: route_topk_logits<256, 5><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        case 6: route_topk_logits<256, 6><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        case 7: route_topk_logits<256, 7><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        default: route_topk_logits<256, 8><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++    }
++    const auto error = cudaGetLastError();
++    if (error != cudaSuccess) throw std::runtime_error(cudaGetErrorString(error));
++}
++
++bool echoroute_active_for_layer(int layer, int n_layers, int ne, int k, int n_tok) {
++    static const bool reg = [] { std::atexit(strata::echoroute::dump_diagnostics); return true; }();
++    (void) reg;
++    return strata::echoroute::active_for_layer(layer, n_layers, ne, k, n_tok);
++}
++bool echoroute_is_enabled() {
++    static const bool reg = [] { std::atexit(strata::echoroute::dump_diagnostics); return true; }();
++    (void) reg;
++    return strata::echoroute::is_enabled();
++}
++void echoroute_route_256x8(const float* logits, int32_t* ids, float* weights, int layer, int n_tok, bool self_commit, void* stream) {
++    strata::echoroute::route_256x8(logits, ids, weights, layer, n_tok, self_commit, static_cast<cudaStream_t>(stream));
++}
++void echoroute_commit_all(const int32_t* d_commit, void* stream) {
++    strata::echoroute::commit_all(d_commit, static_cast<cudaStream_t>(stream));
++}
++void echoroute_reset_state(void* stream) {
++    strata::echoroute::reset_state(static_cast<cudaStream_t>(stream));
++}
++void echoroute_dump_diagnostics() {
++    strata::echoroute::dump_diagnostics();
++}
++bool luckyspec_is_active() {
++    return strata::luckyspec::is_active();
++}
++void luckyspec_maybe_prune_window(int32_t* ids, float* weights, int layer, int n_layers, int ne, int k, int n_tok, void* stream) {
++    strata::luckyspec::maybe_prune_window(ids, weights, layer, n_layers, ne, k, n_tok, static_cast<cudaStream_t>(stream));
++}
++#endif
+ }
+diff --git a/engine/src/kernels/cuda/verify_kernels.cu b/engine/src/kernels/cuda/verify_kernels.cu
+index 096f90d..5e68dca 100644
+--- a/engine/src/kernels/cuda/verify_kernels.cu
++++ b/engine/src/kernels/cuda/verify_kernels.cu
+@@ -1542,7 +1542,7 @@ __global__ void __launch_bounds__(NT) resident_plan_kernel(const int32_t* __rest
+         s_ids[tid] = eid;
+         slot = (eid >= 0 && eid < n_expert) ? res[eid] : -1;
+         if constexpr (!AllowPartial) {
+-            if (slot < 0) atomicOr(&s_bad, 1);
++            if (eid >= 0 && slot < 0) atomicOr(&s_bad, 1);
+         }
+     }
+     __syncthreads();
+@@ -1560,7 +1560,7 @@ __global__ void __launch_bounds__(NT) resident_plan_kernel(const int32_t* __rest
+     int first_j = tid;
+     int rank_in_group = 0;
+     int count_same = 0;
+-    if (tid < n) {
++    if (tid < n && eid >= 0) {
+         for (int j = 0; j < n; ++j) {
+             if (s_ids[j] == eid) {
+                 if (j < first_j) first_j = j;
+@@ -1605,7 +1605,7 @@ __global__ void __launch_bounds__(NT) resident_plan_kernel(const int32_t* __rest
+         ptr[grp_idx] = (unsigned long long) (cache_base + (slot_off ? (size_t) slot_off[slot] : (size_t) slot * (size_t) blob));
+         start[grp_idx] = ent_start;
+     }
+-    if (tid < n && (!AllowPartial || slot >= 0)) {
++    if (tid < n && eid >= 0 && (!AllowPartial || slot >= 0)) {
+         const int fj_warp = first_j >> 5;
+         int fj_tot = s_excl[first_j];
+ #pragma unroll
+@@ -1623,7 +1623,7 @@ __global__ void __launch_bounds__(NT) resident_plan_kernel(const int32_t* __rest
+             groups += (s_wsum[w] & 0xffff);
+             entries += (s_wsum[w] >> 16);
+         }
+-        const int final_entries = AllowPartial ? entries : n;
++        const int final_entries = entries;
+         start[groups] = final_entries;
+         start2[0] = final_entries;
+         counts[0] = groups;
+diff --git a/engine/src/prefill/prefill.cpp b/engine/src/prefill/prefill.cpp
+index 1dc4cd4..170954b 100644
+--- a/engine/src/prefill/prefill.cpp
++++ b/engine/src/prefill/prefill.cpp
+@@ -1,6 +1,9 @@
+ // src/prefill/prefill.cpp - see include/strata/prefill/prefill.hpp.
+ #include "strata/kernels/fused_gr.hpp"
+ #include "strata/prefill/prefill.hpp"
++#ifdef STRATA_Q4_OPT
++#include "strata/kernels/native_router.hpp"
++#endif
+ #include "strata/prefill/lm_walk_rule.hpp"
+ #include "strata/prefill/copy_events.hpp"
+ #include "strata/prefill/timer_marks.hpp"
+@@ -4281,6 +4284,11 @@ struct KvaTap {
+ }  // namespace
+ 
+ bool Prefill::run_impl(const int64_t* tokens, int64_t n, int64_t pos0, std::string& err) {
++#ifdef STRATA_Q4_OPT
++    if (pos0 == 0 && impl_ && strata::kernels::echoroute_is_enabled()) {
++        strata::kernels::echoroute_reset_state(impl_->cs);
++    }
++#endif
+     err.clear();
+     // force_chunk is for this run only: taken before any early return can leave it to the next one
+     const int64_t forced = hand_in_ == nullptr ? std::exchange(force_chunk_, 0) : 0;
+diff --git a/engine/src/program/generate.cpp b/engine/src/program/generate.cpp
+index d8fcd1e..2730c44 100644
+--- a/engine/src/program/generate.cpp
++++ b/engine/src/program/generate.cpp
+@@ -313,6 +313,182 @@ static void emit_lp_line(const strata::core::Verifier& ver, int t, int32_t token
+     std::printf("\n");
+ }
+ 
++
++// ========================= LuckySpec DriftGuard Verifier (Strata Port) =========================
++namespace strata::luckyspec_dg {
++struct Cfg {
++    bool  on         = false;
++    int   alg        = 0;      // 0=DriftGuard (5 gates), 1=Target log-ratio, 2=Target prob-floor/ratio
++    int   redzone    = 1;
++    float sharp      = 0.95f;
++    float alpha      = 0.14f;
++    float min_p      = 0.040f;
++    float judi_kl    = 2.00f;
++    int   max_rank   = 6;
++    int   max_consec = 2;
++    float d_max      = 3.00f;
++    float gamma      = 0.82f;
++};
++struct Stats {
++    std::atomic<uint64_t> accepted{0};
++    std::atomic<uint64_t> relaxed{0};
++    std::atomic<uint64_t> blk_red{0};
++    std::atomic<uint64_t> blk_sharp{0};
++    std::atomic<uint64_t> blk_prob{0};
++    std::atomic<uint64_t> blk_consec{0};
++    std::atomic<uint64_t> blk_ledger{0};
++    float max_L = 0.0f;
++};
++static Stats g_stats;
++static void dump_stats() {
++    const uint64_t acc = g_stats.accepted.load();
++    const uint64_t rel = g_stats.relaxed.load();
++    if (acc == 0 && rel == 0) return;
++    std::fprintf(stderr,
++        "[LuckySpec-DG] relaxed=%llu/%llu accepted (%.2f%%) blk: red=%llu sharp=%llu prob=%llu consec=%llu ledger=%llu max_L=%.3f\n",
++        (unsigned long long) rel, (unsigned long long) acc,
++        acc > 0 ? 100.0 * (double) rel / (double) acc : 0.0,
++        (unsigned long long) g_stats.blk_red.load(),
++        (unsigned long long) g_stats.blk_sharp.load(),
++        (unsigned long long) g_stats.blk_prob.load(),
++        (unsigned long long) g_stats.blk_consec.load(),
++        (unsigned long long) g_stats.blk_ledger.load(),
++        (double) g_stats.max_L);
++    std::fflush(stderr);
++}
++static const Cfg& cfg() {
++    static const Cfg c = [] {
++        Cfg x;
++        if (const char* m = std::getenv("LUCKSPEC_MODE")) {
++            const std::string s(m);
++            if (s == "luckyspec_full" || s == "full") {
++                x.on = true; x.alg = 0; x.redzone = 1; x.sharp = 0.95f; x.alpha = 0.14f; x.min_p = 0.040f;
++                x.max_rank = 6; x.max_consec = 2; x.d_max = 3.00f; x.gamma = 0.82f;
++            } else if (s == "luckyspec_full_d55" || s == "full_d55") {
++                x.on = true; x.alg = 0; x.redzone = 1; x.sharp = 0.98f; x.alpha = 0.06f; x.min_p = 0.015f;
++                x.max_rank = 12; x.max_consec = 3; x.d_max = 5.50f; x.gamma = 0.85f;
++            }
++        }
++        if (const char* e = std::getenv("LUCKSPEC_DG"))         x.on = std::atoi(e) != 0;
++        if (const char* e = std::getenv("LUCKSPEC_DG_ALG"))     x.alg = std::atoi(e);
++        if (const char* e = std::getenv("LUCKSPEC_DG_REDZONE")) x.redzone = std::atoi(e);
++        if (const char* e = std::getenv("LUCKSPEC_DG_SHARP"))   x.sharp = std::strtof(e, nullptr);
++        if (const char* e = std::getenv("LUCKSPEC_DG_ALPHA"))   x.alpha = std::strtof(e, nullptr);
++        if (const char* e = std::getenv("LUCKSPEC_DG_MINP"))    x.min_p = std::strtof(e, nullptr);
++        if (const char* e = std::getenv("LUCKSPEC_DG_JUDI_KL")) x.judi_kl = std::strtof(e, nullptr);
++        if (const char* e = std::getenv("LUCKSPEC_DG_RANK"))    x.max_rank = std::atoi(e);
++        if (const char* e = std::getenv("LUCKSPEC_DG_CONSEC"))  x.max_consec = std::atoi(e);
++        if (const char* e = std::getenv("LUCKSPEC_DG_DMAX"))    x.d_max = std::strtof(e, nullptr);
++        if (const char* e = std::getenv("LUCKSPEC_DG_GAMMA"))   x.gamma = std::strtof(e, nullptr);
++        if (x.on) {
++            std::atexit(dump_stats);
++            std::fprintf(stderr,
++                "[LuckySpec-DG] init ON alg=%d redzone=%d sharp=%.2f alpha=%.2f min_p=%.3f judi_kl=%.2f Rmax=%d consec=%d Dmax=%.2f gamma=%.2f\n",
++                x.alg, x.redzone, (double) x.sharp, (double) x.alpha, (double) x.min_p, (double) x.judi_kl,
++                x.max_rank, x.max_consec, (double) x.d_max, (double) x.gamma);
++            std::fflush(stderr);
++        }
++        return x;
++    }();
++    return c;
++}
++static const std::vector<uint8_t>& redzone_mask(int n_vocab) {
++    static std::vector<uint8_t> mask;
++    static bool loaded = false;
++    if (!loaded) {
++        loaded = true;
++        if (const char* p = std::getenv("STRATA_LUCKSPEC_REDZONE"); p && p[0]) {
++            if (std::FILE* f = std::fopen(p, "rb")) {
++                mask.resize((size_t) n_vocab, 0u);
++                const size_t nr = std::fread(mask.data(), 1, (size_t) n_vocab, f);
++                std::fclose(f);
++                int n_red = 0;
++                for (size_t i = 0; i < nr; ++i) n_red += (mask[i] != 0);
++                std::fprintf(stderr, "[LuckySpec-DG] Loaded Red-Zone mask %s: %d / %d protected (%.1f%%)\n",
++                             p, n_red, n_vocab, n_vocab > 0 ? 100.0 * n_red / n_vocab : 0.0);
++                std::fflush(stderr);
++            }
++        }
++    }
++    return mask;
++}
++static bool eval_mismatch(
++    const float* logits, int n_vocab, int32_t id, int32_t d,
++    const std::vector<int64_t>& eos_ids,
++    float& dg_L, int& dg_consec
++) {
++    const Cfg& dg = cfg();
++    const auto is_eos = [&](int32_t x) {
++        return std::find(eos_ids.begin(), eos_ids.end(), (int64_t) x) != eos_ids.end();
++    };
++    if (d < 0 || id < 0 || d >= n_vocab || id >= n_vocab || is_eos(id) || is_eos(d)) {
++        g_stats.blk_red.fetch_add(1, std::memory_order_relaxed);
++        return false;
++    }
++    if (dg.alg == 0 && dg.redzone) {
++        const auto& rm = redzone_mask(n_vocab);
++        if ((int) rm.size() == n_vocab && (rm[(size_t) d] || rm[(size_t) id])) {
++            g_stats.blk_red.fetch_add(1, std::memory_order_relaxed);
++            return false;
++        }
++    }
++    const float ld = logits[d];
++    const float ly = logits[id];
++    const float diff_yd = ly - ld;
++    const float max_allowed_diff =
++        (dg.alg == 1) ? dg.judi_kl :
++        (dg.alpha > 1e-6f ? -std::log(dg.alpha) : 50.0f);
++    if (diff_yd > max_allowed_diff + 1e-5f) {
++        g_stats.blk_prob.fetch_add(1, std::memory_order_relaxed);
++        return false;
++    }
++    float max_l = logits[0];
++    int rank_d = 1;
++    for (int v = 0; v < n_vocab; ++v) {
++        const float lv = logits[v];
++        if (lv > max_l) max_l = lv;
++        if (lv > ld) ++rank_d;
++    }
++    if (dg.alg == 0 && rank_d > dg.max_rank) {
++        g_stats.blk_prob.fetch_add(1, std::memory_order_relaxed);
++        return false;
++    }
++    double sum_e = 0.0;
++    for (int v = 0; v < n_vocab; ++v) {
++        const float df = logits[v] - max_l;
++        if (df > -18.0f) sum_e += (double) std::exp(df);
++    }
++    const float p_y = (float) ((double) std::exp(ly - max_l) / sum_e);
++    const float p_d = (float) ((double) std::exp(ld - max_l) / sum_e);
++    const float s_def = (p_d > 1e-12f && p_y > p_d) ? std::log(p_y / p_d) : 0.0f;
++
++    bool relax_ok = false;
++    if (dg.alg == 1) {
++        if (p_d > 1e-12f && std::log(p_y / p_d) <= dg.judi_kl) relax_ok = true;
++        else g_stats.blk_prob.fetch_add(1, std::memory_order_relaxed);
++    } else if (dg.alg == 2) {
++        if (p_d >= dg.min_p && p_d >= dg.alpha * p_y) relax_ok = true;
++        else g_stats.blk_prob.fetch_add(1, std::memory_order_relaxed);
++    } else {
++        if (p_y >= dg.sharp) g_stats.blk_sharp.fetch_add(1, std::memory_order_relaxed);
++        else if (rank_d > dg.max_rank || p_d < dg.min_p || p_d < dg.alpha * p_y) g_stats.blk_prob.fetch_add(1, std::memory_order_relaxed);
++        else if (dg_consec >= dg.max_consec) g_stats.blk_consec.fetch_add(1, std::memory_order_relaxed);
++        else if (dg.gamma * dg_L + s_def > dg.d_max) g_stats.blk_ledger.fetch_add(1, std::memory_order_relaxed);
++        else relax_ok = true;
++    }
++    if (relax_ok) {
++        dg_L = dg.gamma * dg_L + s_def;
++        dg_consec += 1;
++        if (dg_L > g_stats.max_L) g_stats.max_L = dg_L;
++        g_stats.accepted.fetch_add(1, std::memory_order_relaxed);
++        g_stats.relaxed.fetch_add(1, std::memory_order_relaxed);
++        return true;
++    }
++    return false;
++}
++}  // namespace strata::luckyspec_dg
++// ======================= End LuckySpec DriftGuard Verifier =======================
++
+ namespace {
+ namespace nib = strata::core::nibble;
+ // llama.cpp's MMQ prompt kernels are in this build (STRATA_PREFILL_MMQ, defined on strata_prefill only): the start-up lines that name them ask
+@@ -22452,6 +22628,7 @@ int main(int argc, char** argv) {
+             strata::spec::PromptLookupSource lookup_src(sfx);
+             static const bool chain_fixed = std::getenv("STRATA_LOOKUP_CHAIN_FIXED") != nullptr;   // no policy gate
+             int64_t draft_offered = 0, draft_accepted = 0;
++            float ls_dg_L = 0.0f; int ls_dg_consec = 0; std::vector<float> ls_dg_logits;
+             // what the session holds once this request is done: the prompt read so far, then every committed token
+             std::vector<int32_t> consumed;
+             consumed.reserve((size_t) (n + max_new + S));
+@@ -23736,7 +23913,38 @@ int main(int argc, char** argv) {
+                     }
+                 }
+                 int a = merged ? T - 1 : 0;   // a merged window commits every row, as the prompt windows do
+-                while (a < T - 1 && window[(size_t) a + 1] == outv[(size_t) a]) ++a;
++                const auto& ls_dg = strata::luckyspec_dg::cfg();
++                if (!ls_dg.on || merged) {
++                    while (a < T - 1 && window[(size_t) a + 1] == outv[(size_t) a]) ++a;
++                } else {
++                    const int ls_nv = (int) ver.vocab();
++                    while (a < T - 1) {
++                        const int32_t d_tok = (int32_t) window[(size_t) a + 1];
++                        const int32_t t_tok = outv[(size_t) a];
++                        if (d_tok == t_tok) {
++                            ls_dg_consec = 0;
++                            ls_dg_L *= ls_dg.gamma;
++                            strata::luckyspec_dg::g_stats.accepted.fetch_add(1, std::memory_order_relaxed);
++                            ++a;
++                            if (std::find(o.eos_ids.begin(), o.eos_ids.end(), (int64_t) t_tok) != o.eos_ids.end()) break;
++                            continue;
++                        }
++                        if ((int) ls_dg_logits.size() != ls_nv) ls_dg_logits.resize((size_t) ls_nv);
++                        if (ver.copy_logits(a, ls_dg_logits.data()) &&
++                            strata::luckyspec_dg::eval_mismatch(ls_dg_logits.data(), ls_nv, t_tok, d_tok, o.eos_ids, ls_dg_L, ls_dg_consec)) {
++                            outv[(size_t) a] = d_tok;
++                            ++a;
++                            continue;
++                        }
++                        ls_dg_consec = 0;
++                        ls_dg_L *= ls_dg.gamma;
++                        break;
++                    }
++                    if (a == T - 1) {
++                        ls_dg_consec = 0;
++                        ls_dg_L *= ls_dg.gamma;
++                    }
++                }
+                 if (fol != nullptr && fol_lp != nullptr) {   // rows 0..a have valid logits (their inputs are the accepted tokens)
+                     std::vector<int32_t> fol_tg((size_t) a + 1, -1);
+                     for (int i = 0; i <= a; ++i) {
+diff --git a/terminal/tools/qwen4_split_gguf.py b/terminal/tools/qwen4_split_gguf.py
+index 964ceb6..16ec407 100644
+--- a/terminal/tools/qwen4_split_gguf.py
++++ b/terminal/tools/qwen4_split_gguf.py
+@@ -77,11 +77,12 @@ def merged_splits(meta: dict) -> dict:
+ 
+ def main() -> int:
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-    ap.add_argument("--gguf", required=True, help="the model's shard 1")
++    ap.add_argument("--gguf", required=True, nargs="+", help="one or more model shards (shard 1 first)")
+     ap.add_argument("--out", required=True)
+     a = ap.parse_args()
+-    src = Path(a.gguf)
+-    r = gguf.GGUFReader(str(src))
++    srcs = [Path(p) for p in a.gguf]
++    readers = [gguf.GGUFReader(str(p)) for p in srcs]
++    r = readers[0]
+     meta = {k: f.contents() for k, f in r.fields.items() if not k.startswith("GGUF.")}
+     arch = meta.get("general.architecture")
+     if arch != "qwen4exp":
+@@ -115,7 +116,8 @@ def main() -> int:
+             val = list(val)[:trunk]
+         w.add_key_value(key, val, vtype, subtype)
+ 
+-    for t in r.tensors:
++    all_tensors = [t for rr in readers for t in rr.tensors]
++    for t in all_tensors:
+         if t.name.startswith(drop_prefix) or t.name == "per_layer_token_embd.weight":
+             continue
+         data = t.data

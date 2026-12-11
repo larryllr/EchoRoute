@@ -1,0 +1,789 @@
+diff --git a/engine/include/strata/core/mtp.hpp b/engine/include/strata/core/mtp.hpp
+index 0a6b0aa..1868a83 100644
+--- a/engine/include/strata/core/mtp.hpp
++++ b/engine/include/strata/core/mtp.hpp
+@@ -261,6 +261,9 @@ public:
+         if (cs_ && cudaStreamSynchronize(cs_) != cudaSuccess) { err = "mtp: its stream failed"; return false; }
+         return true;
+     }
++    // Dynamic-d2t (STRATA_DYN_D2T=K): 0-train prompt + rolling online OOV hot-insertion into tail slots of dhead_/dvocab_
++    void dyn_vocab_reset_and_seed(const int64_t* prompt_ids, int64_t n);
++    void dyn_vocab_observe(int32_t tok);
+ 
+ private:
+     bool record_forward(int T, int step_row0, cudaStream_t cs, std::string& err);
+@@ -436,6 +439,21 @@ private:
+     std::map<std::vector<uintptr_t>, cudaGraphExec_t> bm_graphs_;
+     std::map<std::vector<uintptr_t>, uint64_t> bm_used_;
+     uint64_t bm_tick_ = 0;
++
++    // Dynamic-d2t state (0 B when STRATA_DYN_D2T=0)
++    int64_t dyn_slots_ = 0;
++    int64_t dyn_static_ = 0;
++    int64_t dyn_cursor_ = 0;
++    bool dyn_ready_ = false;
++    std::vector<int32_t> dyn_tok2slot_;
++    std::vector<uint8_t> dyn_in_buf_;
++    std::vector<uint8_t> dyn_out_buf_;
++    std::vector<float> dyn_f32_buf_;
++    uint64_t dyn_ins_prompt_ = 0;
++    uint64_t dyn_ins_online_ = 0;
++    uint64_t dyn_reqs_ = 0;
++    void dyn_vocab_init_if_needed();
++    void dyn_vocab_insert_batch(const std::vector<int32_t>& oov_toks, bool is_prompt);
+ };
+ 
+ }  // namespace strata::core
+diff --git a/engine/include/strata/kernels/native_router.hpp b/engine/include/strata/kernels/native_router.hpp
+index 419b01a..f09c06e 100644
+--- a/engine/include/strata/kernels/native_router.hpp
++++ b/engine/include/strata/kernels/native_router.hpp
+@@ -28,4 +28,23 @@ void native_router_topk_logits(const float* logits, int32_t* ids, float* weights
+ /// `stats` is nullptr or 4 device uint64 counters: tail entries seen, swaps, non-resident before, non-resident after.
+ void native_route_resident(const float* logits, int32_t* ids, float* weights, const int32_t* res_layer, int n_tok, float margin,
+                            int rank_lo, int rank_hi, unsigned long long* stats, void* stream);
++#ifdef STRATA_Q4_OPT
++int mtp_active_topk(int default_k);
++void native_router_topk_logits_kd(const float* logits, int32_t* ids, float* weights, int n_tok, int kd, void* stream);
++bool echoroute_active_for_layer(int layer, int n_layers, int ne, int k, int n_tok, bool is_batch = false);
++bool echoroute_is_enabled();
++bool echoroute_fuse_plan_enabled();
++void echoroute_register_residency(const int32_t* d_res_base, int stride);
++void echoroute_route_256x8_v2(const float* logits, int32_t* ids, float* weights,
++                              int layer, int n_layers, int is_qsa, int n_tok, bool self_commit, bool is_batch,
++                              const int32_t* res_layer, const uint8_t* cache_base, const unsigned long long* slot_off,
++                              long long blob, int32_t* pl, long long capx, volatile uint32_t* plan_err,
++                              bool fuse_plan, void* stream);
++void echoroute_seed_from_prefill(const int32_t* pf_ids, int layer, int n_layers, int n_tok, void* stream);
++void echoroute_commit_all(const int32_t* d_commit, void* stream);
++void echoroute_reset_state(void* stream);
++void echoroute_dump_diagnostics();
++bool luckyspec_is_active();
++void luckyspec_maybe_prune_window(int32_t* ids, float* weights, int layer, int n_layers, int ne, int k, int n_tok, void* stream);
++#endif
+ }
+diff --git a/engine/include/strata/spec/window_rule.hpp b/engine/include/strata/spec/window_rule.hpp
+index 634d7f0..d354a00 100644
+--- a/engine/include/strata/spec/window_rule.hpp
++++ b/engine/include/strata/spec/window_rule.hpp
+@@ -54,10 +54,23 @@ inline int df2_lookup_skip_min(int build_default) {
+     return v;
+ }
+ 
++inline double moe_survival_threshold() {
++    static const double v = [] {
++        const char* e = std::getenv("STRATA_MOE_SURVIVAL");
++        return (e && e[0]) ? std::atof(e) : 0.0;
++    }();
++    return v;
++}
++
+ inline int choose_window(const WindowRuleIn& in) {
+     int T = in.start;
++    const double surv_thr = moe_survival_threshold();
+     if (cost_window_applies(in.use_mtp, in.spec_cost, in.df2_active, in.first_window)) {
+         T = std::clamp(in.chain_rows, 1, in.cap);
++    } else if (in.draft_on && !in.df2_active && surv_thr > 0.0 && in.dprob != nullptr) {
++        T = 1;
++        double surv = 1.0;
++        while (T < in.cap && (surv *= (double) in.dprob[T - 1]) >= surv_thr) ++T;
+     } else if (in.draft_on && in.spec_min_p > 0.0 && in.dprob != nullptr) {
+         T = 1;
+         while (T < in.cap && in.dprob[T - 1] >= (float) in.spec_min_p) ++T;
+diff --git a/engine/src/core/expert_source.cpp b/engine/src/core/expert_source.cpp
+index 3afee19..f6f6180 100644
+--- a/engine/src/core/expert_source.cpp
++++ b/engine/src/core/expert_source.cpp
+@@ -5407,6 +5407,10 @@ void expert_pool_dispatch(void* user, const float* x_f, const int32_t* ids, cons
+ 
+     for (int64_t i = 0; i < k; ++i) {
+         const int64_t e = ids[i];
++        if (e == -1) {
++            std::memset(out + (size_t) i * (size_t) n_embd, 0, (size_t) n_embd * sizeof(float));
++            continue;
++        }
+         if (e < 0 || e >= d.n_expert) {
+             d.failed = true;
+             static thread_local char oor_buf[160];
+@@ -5576,7 +5580,7 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
+         // zero, without renormalisation (the others keep the weight the router gave them).  Less PCIe and CPU work.
+         const int tail_rank = tail_skip_rank();
+         bool skip_d[kMaxWindowEntries];
+-        for (int q = 0; q < nd; ++q) skip_d[q] = false;
++        for (int q = 0; q < nd; ++q) skip_d[q] = (ids[distinct[q]] == -1);
+         // (not taken from #6023: the tail skip with a peer card - it changes the bits of a --peer-device run that sets
+         // STRATA_ROUTE_TAIL_SKIP, and the owner's default for the skip is off; the peer-resident test below stays, it is right)
+         if (tail_rank > 0 && d.peer == nullptr && d.remote_count == 0) {
+@@ -5769,7 +5773,8 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
+     } else {
+         for (int64_t i = 0; i < n; ++i) {
+             const int32_t e = ids[i];
+-            kind[i] = (e >= 0 && e < d.n_expert && d.host_res != nullptr &&
++            kind[i] = (e == -1) ? -2
++                    : (e >= 0 && e < d.n_expert && d.host_res != nullptr &&
+                        d.host_res[(size_t) d.layers * (size_t) d.n_expert + (size_t) e] >= 0) ? 0
+                     : (e >= 0 && e < d.n_expert && d.peer != nullptr && d.peer->has(d.layers, e)) ? 2 : -1;
+         }
+@@ -5888,6 +5893,11 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
+             if (!first_pass && (e < 0 || e >= d.n_expert || kind[i] != -1 || !take(e, want)))
+                 continue;   // a later batch: only the CPU entries of the experts that just landed
+             if (first_pass && kind[i] == -1 && e >= 0 && e < d.n_expert && !take(e, 0)) continue;   // being read: a later batch
++            if (e == -1) {
++                std::memset(row, 0, (size_t) H * sizeof(float));
++                ++d.tail_skipped;
++                continue;
++            }
+             if (e < 0 || e >= d.n_expert) {
+                 d.failed = true;
+                 static thread_local char oor_buf[160];
+diff --git a/engine/src/core/mtp.cpp b/engine/src/core/mtp.cpp
+index 24129bf..2ad22d0 100644
+--- a/engine/src/core/mtp.cpp
++++ b/engine/src/core/mtp.cpp
+@@ -252,6 +252,12 @@ MtpDrafter::~MtpDrafter() {
+     if (state_arena_) cudaFree(state_arena_);
+     if (arena_) cudaFree(arena_);
+     if (head_logits_) cudaFree(head_logits_);
++    if (dyn_slots_ > 0 && dyn_reqs_ > 0) {
++        std::fprintf(stderr, "[Dynamic-d2t] reqs=%llu prompt_inserts=%llu online_inserts=%llu slots=%lld\n",
++                     (unsigned long long) dyn_reqs_, (unsigned long long) dyn_ins_prompt_,
++                     (unsigned long long) dyn_ins_online_, (long long) dyn_slots_);
++        std::fflush(stderr);
++    }
+     if (owns_draft_head_ && dhead_) {
+         strata::kernels::native_q6_k_unpack(dhead_);
+         strata::kernels::native_q8_0_sm60_release(dhead_);
+@@ -319,6 +325,111 @@ bool MtpDrafter::make_q4_dense(const std::vector<uint8_t>& blob, std::string& er
+ }
+ 
+ // --mtp-q4: the draft head's subset rows as Q4_0 (dequantized from the main head's format)
++static int dyn_d2t_env() {
++    static const int v = [] {
++        const char* e = std::getenv("STRATA_DYN_D2T");
++        return (e && e[0]) ? std::atoi(e) : 0;
++    }();
++    return v;
++}
++
++void MtpDrafter::dyn_vocab_init_if_needed() {
++    if (dyn_ready_) return;
++    dyn_ready_ = true;
++    const int req_slots = dyn_d2t_env();
++    if (req_slots <= 0 || !owns_draft_head_ || dhead_ == nullptr || dvocab_ == nullptr || head_ == nullptr || g_ == nullptr) return;
++    if (n_dvocab_ <= req_slots + 1024 || dvocab_host_.size() != (size_t) n_dvocab_) return;
++#ifdef STRATA_MTP_Q4
++    const bool ok_fmt = (dhead_type_ == GGML_Q4_0) || (dhead_plain_ && dhead_type_ == head_->type());
++#else
++    const bool ok_fmt = (dhead_plain_ && dhead_type_ == head_->type());
++#endif
++    if (!ok_fmt) {
++        std::fprintf(stderr, "strata dyn-d2t: unsupported dhead format (type=%d plain=%d), disabled\n", dhead_type_, (int) dhead_plain_);
++        return;
++    }
++    dyn_slots_ = req_slots;
++    dyn_static_ = n_dvocab_ - dyn_slots_;
++    dyn_cursor_ = 0;
++    dyn_tok2slot_.assign((size_t) n_vocab_, -1);
++    for (int64_t i = 0; i < n_dvocab_; ++i) {
++        const int32_t tid = dvocab_host_[(size_t) i];
++        if (tid >= 0 && tid < n_vocab_) dyn_tok2slot_[(size_t) tid] = (int32_t) i;
++    }
++    std::fprintf(stderr, "strata dyn-d2t: ENABLED static=%lld dynamic=%lld total=%lld dhead_type=%d\n",
++                 (long long) dyn_static_, (long long) dyn_slots_, (long long) n_dvocab_, dhead_type_);
++}
++
++void MtpDrafter::dyn_vocab_insert_batch(const std::vector<int32_t>& oov_toks, bool is_prompt) {
++    if (oov_toks.empty() || dyn_slots_ <= 0) return;
++    const OnDevice on_device(device_);
++    const int64_t N = g_->n_embd;
++    const size_t in_row = head_->row_bytes();
++    const bool is_q4 = (dhead_type_ == GGML_Q4_0 && head_->type() != GGML_Q4_0);
++    const size_t out_row = is_q4 ? ((size_t) (N / 32) * 18) : in_row;
++    const uint8_t* h_base = (const uint8_t*) head_->weights();
++    if (h_base == nullptr) return;
++
++    if (dyn_in_buf_.size() < in_row) dyn_in_buf_.resize(in_row);
++    if (dyn_out_buf_.size() < out_row) dyn_out_buf_.resize(out_row);
++    if (dyn_f32_buf_.size() < (size_t) N) dyn_f32_buf_.resize((size_t) N);
++
++    for (int32_t tid : oov_toks) {
++        if (tid < 0 || tid >= n_vocab_) continue;
++        if (dyn_tok2slot_[(size_t) tid] >= 0) continue;
++        const int64_t slot = dyn_static_ + dyn_cursor_;
++        dyn_cursor_ = (dyn_cursor_ + 1) % dyn_slots_;
++        const int32_t prev_tid = dvocab_host_[(size_t) slot];
++        if (prev_tid >= 0 && prev_tid < n_vocab_ && dyn_tok2slot_[(size_t) prev_tid] == (int32_t) slot) {
++            dyn_tok2slot_[(size_t) prev_tid] = -1;
++        }
++        dvocab_host_[(size_t) slot] = tid;
++        dyn_tok2slot_[(size_t) tid] = (int32_t) slot;
++
++        if (!is_q4) {
++            cudaMemcpyAsync(dhead_ + (size_t) slot * out_row, h_base + (size_t) tid * in_row, in_row, cudaMemcpyDeviceToDevice, cs_);
++        } else {
++#ifdef STRATA_MTP_Q4
++            if (cudaMemcpy(dyn_in_buf_.data(), h_base + (size_t) tid * in_row, in_row, cudaMemcpyDeviceToHost) == cudaSuccess) {
++                if (mtp_to_float(head_->type(), dyn_in_buf_.data(), dyn_f32_buf_.data(), N)) {
++                    mtp_quant_q4_0(dyn_f32_buf_.data(), dyn_out_buf_.data(), N);
++                    cudaMemcpyAsync(dhead_ + (size_t) slot * out_row, dyn_out_buf_.data(), out_row, cudaMemcpyHostToDevice, cs_);
++                }
++            }
++#endif
++        }
++        cudaMemcpyAsync(dvocab_ + slot, &dvocab_host_[(size_t) slot], sizeof(int32_t), cudaMemcpyHostToDevice, cs_);
++        if (is_prompt) ++dyn_ins_prompt_;
++        else ++dyn_ins_online_;
++    }
++}
++
++void MtpDrafter::dyn_vocab_reset_and_seed(const int64_t* prompt_ids, int64_t n) {
++    dyn_vocab_init_if_needed();
++    if (dyn_slots_ <= 0 || prompt_ids == nullptr || n <= 0) return;
++    ++dyn_reqs_;
++    std::vector<int32_t> oov;
++    oov.reserve(256);
++    for (int64_t i = 0; i < n; ++i) {
++        const int64_t id = prompt_ids[i];
++        if (id >= 0 && id < n_vocab_ && dyn_tok2slot_[(size_t) id] < 0) {
++            oov.push_back((int32_t) id);
++            if ((int64_t) oov.size() >= dyn_slots_) break;
++        }
++    }
++    if (!oov.empty()) {
++        dyn_vocab_insert_batch(oov, true);
++        cudaStreamSynchronize(cs_);
++    }
++}
++
++void MtpDrafter::dyn_vocab_observe(int32_t tok) {
++    if (dyn_slots_ <= 0 || tok < 0 || tok >= n_vocab_) return;
++    if (dyn_tok2slot_[(size_t) tok] >= 0) return;
++    std::vector<int32_t> one(1, tok);
++    dyn_vocab_insert_batch(one, false);
++}
++
+ bool MtpDrafter::make_q4_head(std::string& err) {
+ #ifdef STRATA_MTP_Q4
+     const int64_t N = g_->n_embd;
+@@ -1424,10 +1535,10 @@ bool MtpDrafter::record_rest(int step_row, cudaStream_t cs, std::string& err) {
+             bf16_gemv_fp32_mmvf_multi(mixed_, N, bf16("mlp.gate.weight"), logits_, g.n_expert, (int) N, (int) g.n_expert, T, cs);
+             native_router_top10_multi(logits_, ids_, w_, T, cs);
+         }
+-#ifdef STRATA_Q4_OPT   // qwen4-opt: the q4_lite 256 x 8 router, one launch for the window (T >= 1)
++#ifdef STRATA_Q4_OPT   // qwen4-opt: 256x8 router + LDCA STRATA_MTP_TOPK=Kd
+         else if (native_router_enabled() && strata::core::q4_router_fast(g.n_expert, K)) {
+             bf16_gemv_fp32_mmvf_multi(mixed_, N, bf16("mlp.gate.weight"), logits_, g.n_expert, (int) N, (int) g.n_expert, T, cs);
+-            native_router_topk_logits(logits_, ids_, w_, T, cs);
++            native_router_topk_logits_kd(logits_, ids_, w_, T, mtp_active_topk((int) K), cs);
+         }
+ #endif
+         else {
+@@ -1443,17 +1554,23 @@ bool MtpDrafter::record_rest(int step_row, cudaStream_t cs, std::string& err) {
+             } catch (const std::exception& e) { err = std::string("mtp route-resident: ") + e.what(); return false; }
+         }
+         g_mp.stamp(9, cs);
++#ifdef STRATA_Q4_OPT
++        const int64_t K_eff = (native_router_enabled() && strata::core::q4_router_fast(g.n_expert, K))
++                                  ? (int64_t) mtp_active_topk((int) K) : K;
++#else
++        const int64_t K_eff = K;
++#endif
+         if (native_experts_) {
+-            moe_group_resident(ids_, (int) (T * K), (int) K, experts_, (int64_t) expert_layout_.bytes, grp_ptr_,
++            moe_group_resident(ids_, (int) (T * K_eff), (int) K_eff, experts_, (int64_t) expert_layout_.bytes, grp_ptr_,
+                                grp_start_, grp_counts_, hit_dst_, hit_slot_, cs);
+             native_quantize_q8_1(mixed_, hit_xq_, (int) N, T, cs);
+             native_expert_grouped(expert_layout_, grp_ptr_, grp_start_, grp_counts_, hit_dst_, hit_slot_,
+-                                  (int64_t) T * K, (int64_t) T * K, hit_xq_, hit_scratch_, parts_, cs);
++                                  (int64_t) T * K_eff, (int64_t) T * K_eff, hit_xq_, hit_scratch_, parts_, cs);
+         } else {
+-            moe_group_resident(ids_, (int) (T * K), (int) K, experts_, (int64_t) strata::kernels::cpu::BLOB, grp_ptr_,
++            moe_group_resident(ids_, (int) (T * K_eff), (int) K_eff, experts_, (int64_t) strata::kernels::cpu::BLOB, grp_ptr_,
+                                grp_start_, grp_counts_, hit_dst_, hit_slot_, cs);
+             quantize_q8_0_scaled(mixed_, hit_xq_, hit_xs_, (int64_t) T * N, cs);
+-            moe_grouped_s2(grp_ptr_, grp_start_, grp_counts_, hit_dst_, hit_slot_, (int64_t) T * K, (int64_t) T * K, hit_xq_,
++            moe_grouped_s2(grp_ptr_, grp_start_, grp_counts_, hit_dst_, hit_slot_, (int64_t) T * K_eff, (int64_t) T * K_eff, hit_xq_,
+                            hit_xs_, hit_scratch_, parts_, cs);
+         }
+         g_mp.stamp(10, cs);
+@@ -1470,15 +1587,15 @@ bool MtpDrafter::record_rest(int step_row, cudaStream_t cs, std::string& err) {
+         for (int t = 0; t < T; ++t) {
+             if (!(T > 1 && native_moe_combine_enabled())) {
+                 if (native_moe_combine_enabled())
+-                    native_moe_combine(parts_ + (size_t) t * K * N, w_ + t * K, shared_ + t * N, y_ + t * N, N, K, cs);
++                    native_moe_combine(parts_ + (size_t) t * K_eff * N, w_ + t * K_eff, shared_ + t * N, y_ + t * N, N, K_eff, cs);
+                 else
+-                    moe_combine(parts_ + (size_t) t * K * N, w_ + t * K, shared_ + t * N, y_ + t * N, N, K, cs);
++                    moe_combine(parts_ + (size_t) t * K_eff * N, w_ + t * K_eff, shared_ + t * N, y_ + t * N, N, K_eff, cs);
+             }
+             if (!fuse_head_gr && no_multi_gr)
+                 gr_write(R_ + (size_t) t * HC * N, y_ + t * N, inj2_ + t * HC, gs, R_ + (size_t) t * HC * N, cs);
+         }
+         if (T > 1 && native_moe_combine_enabled())
+-            native_moe_combine_multi(parts_, w_, shared_, y_, N, K, T, cs);
++            native_moe_combine_multi(parts_, w_, shared_, y_, N, K_eff, T, cs);
+         // #783 PR-g (stuchapin909): the T residual writes in one launch (each token's R, block output and injection are
+         // its own, so doing them after the loop changes nothing)
+         if (!fuse_head_gr && !no_multi_gr)
+@@ -1941,8 +2058,12 @@ bool MtpDrafter::draft(int T, const int32_t* tokens, int64_t p, int a, int32_t*
+         pss->ple.table->prefetch_rows(rows16);
+     };
+ 
++    static const float moe_surv_thr = [] {
++        const char* e = std::getenv("STRATA_MOE_SURVIVAL");
++        return (e && e[0]) ? std::strtof(e, nullptr) : 0.0f;
++    }();
+     int n = 0;
+-    if (min_p <= 0.0f && !chain_rule_ && max_steps > 0) {
++    if (min_p <= 0.0f && moe_surv_thr <= 0.0f && !chain_rule_ && max_steps > 0) {
+         if (cudaGraphLaunch(cp ? round_exec_c_[T] : round_exec_[T], cs_) != cudaSuccess) {
+             err = std::string("mtp draft: ") + cudaGetErrorString(cudaGetLastError());
+             return false;
+@@ -2009,8 +2130,14 @@ bool MtpDrafter::draft(int T, const int32_t* tokens, int64_t p, int a, int32_t*
+         drafts[0] = ((volatile int32_t*) h_out_)[0];
+         float pj = ((volatile float*) h_prob_)[0];
+         if (probs) probs[0] = pj;
++        float surv = pj;
+         n = 1;
+-        for (int j = 1; j < max_steps && (chain_rule_ ? chain_rule_(j - 1, pj) : pj >= min_p); ++j) {
++        auto keep_going = [&](int step_done, float p_cur) -> bool {
++            if (chain_rule_) return chain_rule_(step_done, p_cur);
++            if (moe_surv_thr > 0.0f) return surv >= moe_surv_thr;
++            return p_cur >= min_p;
++        };
++        for (int j = 1; j < max_steps && keep_going(j - 1, pj); ++j) {
+             if (dt) cudaEventRecord(g_dt.eb[j], cs_);
+             tl = Clock::now();
+             if (cudaGraphLaunch(cp ? step_exec_c_[j] : step_exec_[j], cs_) != cudaSuccess) {
+@@ -2027,6 +2154,7 @@ bool MtpDrafter::draft(int T, const int32_t* tokens, int64_t p, int a, int32_t*
+             drafts[j] = ((volatile int32_t*) h_out_)[j];
+             pj = ((volatile float*) h_prob_)[j];
+             if (probs) probs[j] = pj;
++            surv *= pj;
+             ++n;
+         }
+         if (chain_rule_ && n >= max_steps) (void) chain_rule_(n - 1, pj);   // the last step of a full chain
+diff --git a/engine/src/core/verify.cpp b/engine/src/core/verify.cpp
+index 309004e..7394072 100644
+--- a/engine/src/core/verify.cpp
++++ b/engine/src/core/verify.cpp
+@@ -3059,8 +3059,35 @@ bool Verifier::record_window(int T, cudaStream_t cs, std::string& err) {
+                 bf16_gemv_fp32_mmvf_multi(mixed_ + tb * N, N, (const uint16_t*) w_router->data, logits_ + tb * NE, NE, N,
+                                           NE, n, cs);
+ #ifdef STRATA_Q4_OPT
+-                if (NE == 256) {   // qwen4-opt: top-8 on the logits; with every expert resident the plan rides in the same launch
+-                    if (ar_on() && K == 8 && n <= 8 && !rs_on_ && hits_.d_res != nullptr && route_and_plan_256x8_supported()) {
++                if (NE == 256) {   // qwen4-opt + EchoRoute v2 (Single-CTA Fused / Res / Ada / GDN-QSA / Batch) + LuckySpec
++                    if (hits_.d_res != nullptr) echoroute_register_residency(hits_.d_res, (int) g.n_expert);
++                    const bool er_on = echoroute_active_for_layer((int) l, (int) g.n_layers, (int) NE, (int) K, n, batch_rec_);
++                    const bool ls_on = !batch_rec_ && luckyspec_is_active() && n > 1 && n <= 16;
++                    const int32_t* res_l = (hits_.d_res != nullptr) ? (hits_.d_res + l * g.n_expert) : nullptr;
++                    if (er_on || ls_on) {
++                        if (er_on) {
++                            const char* er_env = std::getenv("STRATA_ECHOROUTE");
++                            const bool is_calib = (er_env && std::strcmp(er_env, "calib") == 0);
++                            const bool can_fuse = !is_calib && !ls_on && !batch_rec_ && ar_on() && K == 8 && n <= 8 && !rs_on_ &&
++                                                  res_l != nullptr && route_and_plan_256x8_supported() && echoroute_fuse_plan_enabled();
++                            echoroute_route_256x8_v2(
++                                logits_ + tb * NE, ids_ + tb * K, w_ + tb * K,
++                                (int) l, (int) g.n_layers, is_qsa_layer(g, l) ? 1 : 0, n, self_commit, batch_rec_,
++                                res_l, hits_.cache_base, slot_off_d_, (long long) hits_.blob,
++                                can_fuse ? (plan_ + (size_t) grp * (size_t) (plan_i32_ + 16)) : nullptr,
++                                (long long) max_t_ * K, m_plan_err_, can_fuse, cs);
++                            if (is_calib) {
++                                native_router_topk_logits(logits_ + tb * NE, ids_ + tb * K, w_ + tb * K, n, cs);
++                            } else if (can_fuse) {
++                                plan_fused = true;
++                            }
++                        } else {
++                            native_router_topk_logits(logits_ + tb * NE, ids_ + tb * K, w_ + tb * K, n, cs);
++                        }
++                        if (ls_on) {
++                            luckyspec_maybe_prune_window(ids_ + tb * K, w_ + tb * K, (int) l, (int) g.n_layers, (int) NE, (int) K, n, cs);
++                        }
++                    } else if (ar_on() && K == 8 && n <= 8 && !rs_on_ && hits_.d_res != nullptr && route_and_plan_256x8_supported()) {
+                         route_and_plan_256x8(logits_ + tb * NE, ids_ + tb * K, w_ + tb * K, n,
+                                              hits_.d_res + l * g.n_expert, hits_.cache_base, slot_off_d_,
+                                              (long long) hits_.blob, plan_ + (size_t) grp * (size_t) (plan_i32_ + 16),
+@@ -3999,6 +4026,9 @@ bool Verifier::capture_commit(std::string& err) {
+     bool ok = true;
+     try {
+         copy_i32_from_mapped(commit_, m_commit_, 2 + MT, cs_);
++#ifdef STRATA_Q4_OPT
++        if (echoroute_is_enabled()) echoroute_commit_all(commit_, cs_);
++#endif
+         int64_t qsa_index = 0, gdn_index = 0;
+         for (int64_t l = 0; l < lb_; ++l) (is_qsa_layer(g, l) ? qsa_index : gdn_index) += 1;
+         // engine-latency (STRATA_COMMIT_BATCH, default on; =0 keeps the per-layer loop): every GDN layer's conv history and
+@@ -4401,6 +4431,9 @@ static inline void metal_fold_nf(uint32_t nf_mask, uint32_t scan, int T, const i
+ 
+ bool Verifier::run(int T, const int32_t* tokens, int64_t pos0, PoolMultiFn pool, void* user, int32_t* out,
+                    std::string& err) {
++#ifdef STRATA_Q4_OPT
++    if (pos0 == 0 && strata::kernels::echoroute_is_enabled()) strata::kernels::echoroute_reset_state(cs_);
++#endif
+     const bool measure = spec_measure_;
+     // Clear this borrow and propagated stage borrows on every exit.
+     struct ProposalBorrow {
+diff --git a/engine/src/kernels/cuda/elementwise.cu b/engine/src/kernels/cuda/elementwise.cu
+index e7cc452..3594156 100644
+--- a/engine/src/kernels/cuda/elementwise.cu
++++ b/engine/src/kernels/cuda/elementwise.cu
+@@ -542,7 +542,7 @@ __global__ void doorbell_publish_res_kernel(const float* __restrict__ x, const i
+     if ((int) threadIdx.x < k) {
+         const int32_t id = ids[threadIdx.x];
+         ids_out[threadIdx.x] = id;
+-        if (d_res == nullptr || id < 0 || id >= n_expert || d_res[id] < 0) any_miss = 1;
++        if (id != -1 && (d_res == nullptr || id < 0 || id >= n_expert || d_res[id] < 0)) any_miss = 1;
+     }
+     if (__syncthreads_or(any_miss)) {
+         for (int i = threadIdx.x; i < n; i += blockDim.x) x_out[i] = x[i];
+diff --git a/engine/src/kernels/cuda/native_moe.cu b/engine/src/kernels/cuda/native_moe.cu
+index 0f462b0..cb80d08 100644
+--- a/engine/src/kernels/cuda/native_moe.cu
++++ b/engine/src/kernels/cuda/native_moe.cu
+@@ -48,13 +48,20 @@ __global__ void combine(const float* __restrict__ parts, const float* __restrict
+     const int64_t col = int64_t(blockIdx.x) * blockDim.x + threadIdx.x;
+     if (col >= n_embd) return;
+     // ZADD: a part is 0.0f + hit (the zeroed row plus moe_hit_add of the verify window), rounded as that add
+-    float p0 = parts[col];
+-    if (ZADD) p0 = 0.0f + p0;
+-    float sum = p0 * weights[0];
++    const float w0 = weights[0];
++    float sum = 0.0f;
++    if (w0 != 0.0f) {
++        float p0 = parts[col];
++        if (ZADD) p0 = 0.0f + p0;
++        sum = p0 * w0;
++    }
+     for (int expert = 1; expert < k; ++expert) {
+-        float p = parts[int64_t(expert) * n_embd + col];
+-        if (ZADD) p = 0.0f + p;
+-        sum += p * weights[expert];
++        const float w = weights[expert];
++        if (w != 0.0f) {
++            float p = parts[int64_t(expert) * n_embd + col];
++            if (ZADD) p = 0.0f + p;
++            sum += p * w;
++        }
+     }
+     if constexpr (GATED) {
+         // contraction off in this block only: the product is rounded on its own (scale_rows' store), then added
+@@ -84,19 +91,21 @@ __global__ void combine_k10_vec4(const float4* __restrict__ parts4, const float*
+     const int64_t c4 = int64_t(blockIdx.x) * blockDim.x + threadIdx.x;
+     if (c4 >= n4) return;
+     const float w0 = __ldg(weights + 0);
+-    const float4 p0 = parts4[c4];
+-    float4 sum = make_float4(p0.x * w0, p0.y * w0, p0.z * w0, p0.w * w0);
++    float4 sum = make_float4(0.0f, 0.0f, 0.0f, 0.0f);
++    if (w0 != 0.0f) {
++        const float4 p0 = parts4[c4];
++        sum = make_float4(p0.x * w0, p0.y * w0, p0.z * w0, p0.w * w0);
++    }
+ #pragma unroll
+     for (int expert = 1; expert < KU; ++expert) {
+         const float w = __ldg(weights + expert);
+-        const float4 p = parts4[int64_t(expert) * n4 + c4];
+-        // the documented contract spelled out: the first product rounded, then one FMA per expert in order. Left to the
+-        // compiler's contraction, a build may fuse a different product (gfx1151: the float4 kernel then differed from the
+-        // scalar one, native_multi_parity)
+-        sum.x = fmaf(p.x, w, sum.x);
+-        sum.y = fmaf(p.y, w, sum.y);
+-        sum.z = fmaf(p.z, w, sum.z);
+-        sum.w = fmaf(p.w, w, sum.w);
++        if (w != 0.0f) {
++            const float4 p = parts4[int64_t(expert) * n4 + c4];
++            sum.x = fmaf(p.x, w, sum.x);
++            sum.y = fmaf(p.y, w, sum.y);
++            sum.z = fmaf(p.z, w, sum.z);
++            sum.w = fmaf(p.w, w, sum.w);
++        }
+     }
+     const float4 sh = shared4[c4];
+     sum.x += sh.x;
+diff --git a/engine/src/kernels/cuda/native_router.cu b/engine/src/kernels/cuda/native_router.cu
+index e42bbb6..8c9c585 100644
+--- a/engine/src/kernels/cuda/native_router.cu
++++ b/engine/src/kernels/cuda/native_router.cu
+@@ -21,6 +21,9 @@
+ // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ // SOFTWARE.
+ #include "strata/kernels/native_router.hpp"
++#ifdef STRATA_Q4_OPT
++#include "echoroute_v2_strata.cuh"
++#endif
+ #include <cuda_runtime.h>
+ #include <atomic>
+ #include <cfloat>
+@@ -391,4 +394,77 @@ void native_route_resident(const float* logits, int32_t* ids, float* weights, co
+     const auto error = cudaGetLastError();
+     if (error != cudaSuccess) throw std::runtime_error(cudaGetErrorString(error));
+ }
++#ifdef STRATA_Q4_OPT
++int mtp_active_topk(int default_k) {
++    static const int cached = [] {
++        const char* v = std::getenv("STRATA_MTP_TOPK");
++        if (!v || !v[0]) return 0;
++        int k = std::atoi(v);
++        return (k >= 1 && k <= 8) ? k : 0;
++    }();
++    return (cached > 0 && cached < default_k) ? cached : default_k;
++}
++
++void native_router_topk_logits_kd(const float* logits, int32_t* ids, float* weights, int n_tok, int kd, void* stream) {
++    if (kd == 8) { native_router_topk_logits(logits, ids, weights, n_tok, stream); return; }
++    const unsigned blocks = (unsigned) ((n_tok + 7) / 8);
++    cudaStream_t cs = static_cast<cudaStream_t>(stream);
++    switch (kd) {
++        case 1: route_topk_logits<256, 1><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        case 2: route_topk_logits<256, 2><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        case 3: route_topk_logits<256, 3><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        case 4: route_topk_logits<256, 4><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        case 5: route_topk_logits<256, 5><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        case 6: route_topk_logits<256, 6><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        case 7: route_topk_logits<256, 7><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++        default: route_topk_logits<256, 8><<<blocks, dim3(32, 8), 0, cs>>>(logits, ids, weights, n_tok); break;
++    }
++    const auto error = cudaGetLastError();
++    if (error != cudaSuccess) throw std::runtime_error(cudaGetErrorString(error));
++}
++
++bool echoroute_active_for_layer(int layer, int n_layers, int ne, int k, int n_tok, bool is_batch) {
++    static const bool reg = [] { std::atexit(strata::echoroute::dump_diagnostics); return true; }();
++    (void) reg;
++    return strata::echoroute::active_for_layer(layer, n_layers, ne, k, n_tok, is_batch);
++}
++bool echoroute_is_enabled() {
++    static const bool reg = [] { std::atexit(strata::echoroute::dump_diagnostics); return true; }();
++    (void) reg;
++    return strata::echoroute::is_enabled();
++}
++bool echoroute_fuse_plan_enabled() {
++    return strata::echoroute::fuse_plan_enabled();
++}
++void echoroute_register_residency(const int32_t* d_res_base, int stride) {
++    strata::echoroute::register_residency_table(d_res_base, stride);
++}
++void echoroute_route_256x8_v2(const float* logits, int32_t* ids, float* weights,
++                              int layer, int n_layers, int is_qsa, int n_tok, bool self_commit, bool is_batch,
++                              const int32_t* res_layer, const uint8_t* cache_base, const unsigned long long* slot_off,
++                              long long blob, int32_t* pl, long long capx, volatile uint32_t* plan_err,
++                              bool fuse_plan, void* stream) {
++    strata::echoroute::route_256x8_v2(
++        logits, ids, weights, layer, n_layers, is_qsa, n_tok, self_commit, is_batch,
++        res_layer, cache_base, slot_off, blob, pl, capx, plan_err, fuse_plan, static_cast<cudaStream_t>(stream));
++}
++void echoroute_seed_from_prefill(const int32_t* pf_ids, int layer, int n_layers, int n_tok, void* stream) {
++    strata::echoroute::seed_from_prefill(pf_ids, layer, n_layers, n_tok, static_cast<cudaStream_t>(stream));
++}
++void echoroute_commit_all(const int32_t* d_commit, void* stream) {
++    strata::echoroute::commit_all(d_commit, static_cast<cudaStream_t>(stream));
++}
++void echoroute_reset_state(void* stream) {
++    strata::echoroute::reset_state(static_cast<cudaStream_t>(stream));
++}
++void echoroute_dump_diagnostics() {
++    strata::echoroute::dump_diagnostics();
++}
++bool luckyspec_is_active() {
++    return strata::luckyspec::is_active();
++}
++void luckyspec_maybe_prune_window(int32_t* ids, float* weights, int layer, int n_layers, int ne, int k, int n_tok, void* stream) {
++    strata::luckyspec::maybe_prune_window(ids, weights, layer, n_layers, ne, k, n_tok, static_cast<cudaStream_t>(stream));
++}
++#endif
+ }
+diff --git a/engine/src/kernels/cuda/verify_kernels.cu b/engine/src/kernels/cuda/verify_kernels.cu
+index 096f90d..67627b0 100644
+--- a/engine/src/kernels/cuda/verify_kernels.cu
++++ b/engine/src/kernels/cuda/verify_kernels.cu
+@@ -1542,7 +1542,7 @@ __global__ void __launch_bounds__(NT) resident_plan_kernel(const int32_t* __rest
+         s_ids[tid] = eid;
+         slot = (eid >= 0 && eid < n_expert) ? res[eid] : -1;
+         if constexpr (!AllowPartial) {
+-            if (slot < 0) atomicOr(&s_bad, 1);
++            if (eid >= 0 && slot < 0) atomicOr(&s_bad, 1);
+         }
+     }
+     __syncthreads();
+@@ -1560,7 +1560,7 @@ __global__ void __launch_bounds__(NT) resident_plan_kernel(const int32_t* __rest
+     int first_j = tid;
+     int rank_in_group = 0;
+     int count_same = 0;
+-    if (tid < n) {
++    if (tid < n && eid >= 0) {
+         for (int j = 0; j < n; ++j) {
+             if (s_ids[j] == eid) {
+                 if (j < first_j) first_j = j;
+@@ -1605,7 +1605,7 @@ __global__ void __launch_bounds__(NT) resident_plan_kernel(const int32_t* __rest
+         ptr[grp_idx] = (unsigned long long) (cache_base + (slot_off ? (size_t) slot_off[slot] : (size_t) slot * (size_t) blob));
+         start[grp_idx] = ent_start;
+     }
+-    if (tid < n && (!AllowPartial || slot >= 0)) {
++    if (tid < n && eid >= 0 && (!AllowPartial || slot >= 0)) {
+         const int fj_warp = first_j >> 5;
+         int fj_tot = s_excl[first_j];
+ #pragma unroll
+@@ -1623,7 +1623,7 @@ __global__ void __launch_bounds__(NT) resident_plan_kernel(const int32_t* __rest
+             groups += (s_wsum[w] & 0xffff);
+             entries += (s_wsum[w] >> 16);
+         }
+-        const int final_entries = AllowPartial ? entries : n;
++        const int final_entries = entries;
+         start[groups] = final_entries;
+         start2[0] = final_entries;
+         counts[0] = groups;
+@@ -1910,7 +1910,7 @@ __global__ void __launch_bounds__(32) resident_plan_warp_kernel(const int32_t* _
+     const int lane = threadIdx.x;
+     const int32_t eid = (lane < n) ? ids[lane] : (-2 - lane);
+     const int32_t slot = (lane < n && eid >= 0 && eid < n_expert) ? res[eid] : -1;
+-    if (__any_sync(0xffffffffu, lane < n && slot < 0)) {
++    if (__any_sync(0xffffffffu, lane < n && eid >= 0 && slot < 0)) {
+         if (lane == 0) {
+             if (skip != nullptr) *skip = 0;
+             else {
+@@ -1928,8 +1928,8 @@ __global__ void __launch_bounds__(32) resident_plan_warp_kernel(const int32_t* _
+     unsigned long long* ptr = (unsigned long long*) (pl + ptr_off);
+     int32_t* start2 = pl + ptr_off + 4 * capx;
+ 
+-    // Fast path for T == 1 (n == k): all k top experts of one token are strictly distinct!
+-    if (n == k) {
++    // Fast path for T == 1 (n == k) with no pruned entries
++    if (n == k && !__any_sync(0xffffffffu, lane < n && eid < 0)) {
+         if (lane < n) {
+             ptr[lane] = (unsigned long long) (cache_base + (slot_off ? (size_t) slot_off[slot] : (size_t) slot * (size_t) blob));
+             start[lane] = lane;
+@@ -1947,12 +1947,13 @@ __global__ void __launch_bounds__(32) resident_plan_warp_kernel(const int32_t* _
+         return;
+     }
+ 
+-    // T == 2..4 (n <= 32): single-cycle Ampere __match_any_sync grouping, zero shared memory, zero barriers!
+-    const unsigned active = (n == 32) ? 0xffffffffu : ((1u << n) - 1u);
++    // T == 1..4 (n <= 32, supports pruned eid == -1): single-cycle Ampere __match_any_sync grouping
++    const bool valid = (lane < n && eid >= 0);
++    const unsigned active = __ballot_sync(0xffffffffu, valid);
+     const unsigned match = __match_any_sync(0xffffffffu, eid) & active;
+-    const int first_j = (lane < n) ? (__ffs(match) - 1) : lane;
+-    const bool is_first = (lane < n) && (first_j == lane);
+-    const int rank_in_group = (lane < n) ? __popc(match & ((1u << lane) - 1u)) : 0;
++    const int first_j = valid ? (__ffs(match) - 1) : lane;
++    const bool is_first = valid && (first_j == lane);
++    const int rank_in_group = valid ? __popc(match & ((1u << lane) - 1u)) : 0;
+     const int my_cnt = is_first ? __popc(match) : 0;
+     const int my_pack = (my_cnt << 16) | (is_first ? 1 : 0);
+     int pref = my_pack;
+@@ -1969,17 +1970,19 @@ __global__ void __launch_bounds__(32) resident_plan_warp_kernel(const int32_t* _
+         ptr[grp_idx] = (unsigned long long) (cache_base + (slot_off ? (size_t) slot_off[slot] : (size_t) slot * (size_t) blob));
+         start[grp_idx] = ent_start;
+     }
+-    if (lane < n) {
++    if (valid) {
+         const int out_idx = (fj_tot >> 16) + rank_in_group;
+         dst[out_idx] = lane;
+         tok[out_idx] = lane / k;
+     }
+-    const int groups = __shfl_sync(0xffffffffu, pref, 31) & 0xffff;
++    const int tot_pack = __shfl_sync(0xffffffffu, pref, 31);
++    const int groups = tot_pack & 0xffff;
++    const int n_kept = tot_pack >> 16;
+     if (lane == 0) {
+-        start[groups] = n;
+-        start2[0] = n;
++        start[groups] = n_kept;
++        start2[0] = n_kept;
+         counts[0] = groups;
+-        counts[1] = n;
++        counts[1] = n_kept;
+         counts[2] = 0;
+         if (skip != nullptr) { __threadfence(); *skip = ring; }
+     }
+diff --git a/engine/src/prefill/prefill.cpp b/engine/src/prefill/prefill.cpp
+index 1dc4cd4..6309164 100644
+--- a/engine/src/prefill/prefill.cpp
++++ b/engine/src/prefill/prefill.cpp
+@@ -1,6 +1,9 @@
+ // src/prefill/prefill.cpp - see include/strata/prefill/prefill.hpp.
+ #include "strata/kernels/fused_gr.hpp"
+ #include "strata/prefill/prefill.hpp"
++#ifdef STRATA_Q4_OPT
++#include "strata/kernels/native_router.hpp"
++#endif
+ #include "strata/prefill/lm_walk_rule.hpp"
+ #include "strata/prefill/copy_events.hpp"
+ #include "strata/prefill/timer_marks.hpp"
+@@ -4281,6 +4284,11 @@ struct KvaTap {
+ }  // namespace
+ 
+ bool Prefill::run_impl(const int64_t* tokens, int64_t n, int64_t pos0, std::string& err) {
++#ifdef STRATA_Q4_OPT
++    if (pos0 == 0 && impl_ && strata::kernels::echoroute_is_enabled()) {
++        strata::kernels::echoroute_reset_state(impl_->cs);
++    }
++#endif
+     err.clear();
+     // force_chunk is for this run only: taken before any early return can leave it to the next one
+     const int64_t forced = hand_in_ == nullptr ? std::exchange(force_chunk_, 0) : 0;
+@@ -5848,6 +5856,11 @@ bool Prefill::run_impl(const int64_t* tokens, int64_t n, int64_t pos0, std::stri
+                     if (loop_on) strata::kernels::loop_lora_add(m.mixed, (int) N, m.logits, (int) m.g->n_expert, pass, l, strata::kernels::LoopTarget::kMoeGate, (int) T, m.cs);
+ #endif
+                     route(m.logits, m.ids, m.w, T, m.g->n_expert, m.cs);
++#ifdef STRATA_Q4_OPT
++                    if (m.g->n_expert == 256 && strata::kernels::echoroute_is_enabled()) {
++                        strata::kernels::echoroute_seed_from_prefill(m.ids, (int) l, (int) m.g->n_layers, (int) T, m.cs);
++                    }
++#endif
+                     // RESEARCH HOOK (141-research, opt-in, never on by default): STRATA_DBG_FEAT=<file> dumps, per MoE layer and chunk,
+                     // the routed ids + weights (and for the layers in STRATA_DBG_FEAT_LAYERS the router-input hidden state, bf16);
+                     // STRATA_DBG_ROUTE_OVERRIDE=<file> replaces the routing of the layers listed in that file with the file's ids + weights.
+diff --git a/engine/src/program/generate.cpp b/engine/src/program/generate.cpp
+index b3c1165..ad2fcbf 100644
+--- a/engine/src/program/generate.cpp
++++ b/engine/src/program/generate.cpp
+@@ -22486,6 +22486,7 @@ int main(int argc, char** argv) {
+             };
+             const int64_t rounds_at_start = rounds;
+             for (int64_t i = 0; i < p; ++i) consumed.push_back((int32_t) ids[(size_t) i]);
++            if (use_mtp) mtp.dyn_vocab_reset_and_seed(ids.data(), p);
+             // #4590: where the penalty window may start in `consumed` (see pen_prompt above): the end of the prompt without its
+             // last token, which joins the window as the fed-back head `x`.
+             size_t pen_gen0 = strata::kernels::penalty_window_from(consumed.size(), pen_prompt);
+@@ -23755,6 +23756,9 @@ int main(int argc, char** argv) {
+                 }
+                 int a = merged ? T - 1 : 0;   // a merged window commits every row, as the prompt windows do
+                 while (a < T - 1 && window[(size_t) a + 1] == outv[(size_t) a]) ++a;
++                if (use_mtp && !merged) {
++                    for (int di = 0; di <= a; ++di) mtp.dyn_vocab_observe(outv[(size_t) di]);
++                }
+                 if (fol != nullptr && fol_lp != nullptr) {   // rows 0..a have valid logits (their inputs are the accepted tokens)
+                     std::vector<int32_t> fol_tg((size_t) a + 1, -1);
+                     for (int i = 0; i <= a; ++i) {
+diff --git a/terminal/tools/qwen4_split_gguf.py b/terminal/tools/qwen4_split_gguf.py
+index 964ceb6..16ec407 100644
+--- a/terminal/tools/qwen4_split_gguf.py
++++ b/terminal/tools/qwen4_split_gguf.py
+@@ -77,11 +77,12 @@ def merged_splits(meta: dict) -> dict:
+ 
+ def main() -> int:
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-    ap.add_argument("--gguf", required=True, help="the model's shard 1")
++    ap.add_argument("--gguf", required=True, nargs="+", help="one or more model shards (shard 1 first)")
+     ap.add_argument("--out", required=True)
+     a = ap.parse_args()
+-    src = Path(a.gguf)
+-    r = gguf.GGUFReader(str(src))
++    srcs = [Path(p) for p in a.gguf]
++    readers = [gguf.GGUFReader(str(p)) for p in srcs]
++    r = readers[0]
+     meta = {k: f.contents() for k, f in r.fields.items() if not k.startswith("GGUF.")}
+     arch = meta.get("general.architecture")
+     if arch != "qwen4exp":
+@@ -115,7 +116,8 @@ def main() -> int:
+             val = list(val)[:trunk]
+         w.add_key_value(key, val, vtype, subtype)
+ 
+-    for t in r.tensors:
++    all_tensors = [t for rr in readers for t in rr.tensors]
++    for t in all_tensors:
+         if t.name.startswith(drop_prefix) or t.name == "per_layer_token_embd.weight":
+             continue
+         data = t.data

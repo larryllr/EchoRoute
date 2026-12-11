@@ -1,0 +1,97 @@
+{
+  "base_b14": 473.25,
+  "base_gsm": 510.47,
+  "base_he": 572.68,
+  "p1_turbo_only_full": {
+    "name": "P1_Turbo_only",
+    "preset": "turbo",
+    "prof": {
+      "windows": 106,
+      "avg_T": 5.92,
+      "tok_per_win": 4.83,
+      "ms_per_win": 7.87,
+      "verify_ms_per_win": 7.05,
+      "draft_ms_per_win": 0.82,
+      "stage_ms_per_win": 0.02,
+      "moe_raw_uniq": 37.94,
+      "moe_kept_uniq": 12.78,
+      "moe_kept_pct": 33.7
+    },
+    "b14": {
+      "n": 14,
+      "dec_tps": 609.92,
+      "wall_tps": 520.09,
+      "en11_tps": 630.26,
+      "zh_tps": 548.47,
+      "avg_dl": 5.14,
+      "tot_toks": 3434,
+      "telemetry": {
+        "windows": 693,
+        "avg_T": 5.95,
+        "tok_per_win": 4.95,
+        "ms_per_win": 8.12,
+        "verify_ms_per_win": 7.2,
+        "draft_ms_per_win": 0.92,
+        "stage_ms_per_win": 0.02
+      }
+    },
+    "gsm200": {
+      "n": 200,
+      "pass": 163,
+      "acc_pct": 81.5,
+      "dec_tps": 678.24,
+      "wall_tps": 557.71,
+      "avg_dl": 5.58,
+      "tot_toks": 70940,
+      "telemetry": {
+        "windows": 12960,
+        "avg_T": 6.4,
+        "tok_per_win": 5.47,
+        "ms_per_win": 8.07,
+        "verify_ms_per_win": 7.17,
+        "draft_ms_per_win": 0.9,
+        "stage_ms_per_win": 0.019
+      }
+    },
+    "he164": {
+      "n": 164,
+      "pass": 152,
+      "acc_pct": 92.68,
+      "dec_tps": 754.6,
+      "wall_tps": 500.51,
+      "avg_dl": 6.64,
+      "tot_toks": 37205,
+      "telemetry": {
+        "windows": 5748,
+        "avg_T": 7.22,
+        "tok_per_win": 6.47,
+        "ms_per_win": 8.58,
+        "verify_ms_per_win": 7.61,
+        "draft_ms_per_win": 0.97,
+        "stage_ms_per_win": 0.021
+      }
+    },
+    "b14_sp_pct": 28.88,
+    "gsm_sp_pct": 32.87,
+    "he_sp_pct": 31.77
+  },
+  "p1_max_only_gsm50": {
+    "name": "P1_Max_only",
+    "preset": "max",
+    "prof": {
+      "windows": 102,
+      "avg_T": 6.32,
+      "tok_per_win": 5.02,
+      "ms_per_win": 7.96,
+      "verify_ms_per_win": 7.08,
+      "draft_ms_per_win": 0.88,
+      "stage_ms_per_win": 0.022,
+      "moe_raw_uniq": 38.06,
+      "moe_kept_uniq": 10.62,
+      "moe_kept_pct": 27.95
+    },
+    "gsm50_acc": 72.0,
+    "gsm50_tps": 686.04,
+    "gsm50_sp_pct": 34.39
+  }
+}

@@ -1,0 +1,122 @@
+[02:33:13] [ZTRAIN-W2] === STAGE 0: Build Patched Strata (q4_lite SM89) + 30s Zero-Train Calibration ===
+[02:33:13] [ZTRAIN-W2] $ /usr/bin/python3 -m pip install -q ninja huggingface_hub datasets gguf
+[02:33:15] [ZTRAIN-W2] $ git clone --depth 1 https://github.com/Niko1221/Strata.git /content/strata_ztrain/Strata
+[02:33:21] [ZTRAIN-W2] $ /usr/bin/python3 /content/ztrain_scripts/patch_strata_ztrain.py /content/strata_ztrain/Strata /content/ztrain_scripts/echoroute_v2_strata.cuh
+[02:33:22] [ZTRAIN-W2] [GPU] Detected {'name': 'NVIDIA L4', 'memory': '23034 MiB', 'compute_cap': '8.9', 'cuda_arch': '89'}
+[02:33:22] [ZTRAIN-W2] $ cmake -S /content/strata_ztrain/Strata/engine -B /content/strata_ztrain/Strata/build_q4_sm89 -G Ninja -DCMAKE_BUILD_TYPE=Release -DSTRATA_ENABLE_CUDA=ON -DSTRATA_NATIVE_EXPERTS=ON -DSTRATA_BUILD_TESTS=OFF -DSTRATA_BUILD_INKLING2=OFF -DSTRATA_GEOMETRY=q4_lite -DCMAKE_CUDA_ARCHITECTURES=89
+[02:33:27] [ZTRAIN-W2] $ cmake --build /content/strata_ztrain/Strata/build_q4_sm89 --target strata -j 12
+[02:39:56] [ZTRAIN-W2] [ASSETS] Downloading unsloth/Qwen4-35B-A3B-GGUF UD-Q4_K_M shards + MTP Q8_0...
+[02:41:39] [ZTRAIN-W2] [ASSETS] s1=Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf (23.66GB) s2=Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf (11.52GB) mtp=mtp-Qwen4-35B-A3B-Q8_0.gguf (2.01GB)
+[02:41:39] [ZTRAIN-W2] $ /usr/bin/python3 /content/strata_ztrain/Strata/terminal/tools/qwen4_split_gguf.py --gguf /content/strata_ztrain/models/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --out /content/strata_ztrain/qwen4-35b-a3b-trunk40.gguf
+[02:43:12] [ZTRAIN-W2] $ /usr/bin/python3 /content/strata_ztrain/Strata/terminal/tools/iq_pack.py --gguf /content/strata_ztrain/qwen4-35b-a3b-trunk40.gguf --out /content/strata_ztrain/pack-trunk40 --compat-bf16
+[02:43:30] [ZTRAIN-W2] $ /usr/bin/python3 /content/strata_ztrain/Strata/terminal/tools/mtp_qwen4_rt.py --gguf /content/strata_ztrain/models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf --out /content/strata_ztrain/mtp_native_rt
+[02:43:40] [ZTRAIN-W2] $ /usr/bin/python3 /content/strata_ztrain/Strata/terminal/tools/make_profile.py --no-base --n-layer 40 --n-expert 256 --out /content/strata_ztrain/expert-profile-dummy.bin
+[02:44:12] [ZTRAIN-W2] [WARM-RAM] Pre-warmed Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf (11.52 GB) in 32.2s
+[02:44:13] [ZTRAIN-W2] [VOCAB-ZT] Built 0-train balanced 32K vocab /content/strata_ztrain/draft_vocab_32k_zt.bin (20,000 base + 10720 CJK + 2048 fill)
+[02:44:13] [ZTRAIN-W2] [CALIB] Running 30s zero-train Zipf routing frequency + sigma_40 calibration...
+[02:44:13] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-dummy.bin cache=auto sfx=0 --spec 2 | env={'STRATA_ECHOROUTE': 'calib', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_FREQ_OUT': '/content/strata_ztrain/outputs/calib_expert_freq.txt'}
+[02:45:21] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (67.9s)
+[02:45:51] [ZTRAIN-W2] [CALIB] Built empirical Zipf profile /content/strata_ztrain/expert-profile-zipf.bin (581,120 hits | top-60%=92.3% cov, top-80%=98.6% cov)
+[02:45:51] [ZTRAIN-W2] === STAGE 1: Full 24 GB L4 Zero-Train Ablation Ladder (Bilingual-14 + OOD-ENZH-12) ===
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z0_ar_dummy already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z1_nat248k_N2_dummy already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z2a_ar_zipf already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z2b_nat248k_N2_zipf already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z3a_zt32k_q4_N2 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z3b_zt32k_q4_N4 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z4_plus_dyn_d2t_N2 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z4b_plus_dyn_d2t_N4 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z5a_minp035_N6 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z5b_moe_survival_025_N6 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z5c_moe_survival_035_N6 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z5d_strata_spec_cost_N6 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z6_lossless_plus_suffix_chain already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z7a_er_v2_gamma0_fused_N4 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z7b_er_v2_bal_N4 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z7c_er_v2_no_pfseed_N4 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z7d_er_v2_no_ada_N4 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z7e_golden_ztrain_plus_erv2 already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z7f_paper1_coprune_ref already done
+[02:45:51] [ZTRAIN-W2] [SKIP] Stage 1 Z7g_er_v2_plus_paper1_coprune already done
+[02:45:51] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --mtp /content/strata_ztrain/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_ztrain/draft_vocab_32k_zt.bin --spec 7 --spec-min-p 0 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35', 'STRATA_ECHOROUTE': 'v2_bal', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[02:47:14] [ZTRAIN-W2] [STRATA-READY] READY 4096 stop hold holdb (83.2s)
+[02:48:32] [ZTRAIN-W2] [Z8_z5c_plus_erv2_bal            ] B14=102.11/ 95.98 (EN=105.1 ZH= 92.4 acc=66.3% tpw=2.28) | OOD= 87.18/ 81.52 (EN= 89.9 ZH= 84.6 tpw=1.82)
+[02:48:32] [ZTRAIN-W2] === STAGE 2: Partial-VRAM Offload Showdown (--expert-cache 5120 slots [50% / ~9.4 GiB], vs STRATA_ROUTE_PRIOR=1.5 #4402) ===
+[02:48:32] [ZTRAIN-W2] [SKIP] Stage 2 OFF0_dummy_base already done
+[02:48:32] [ZTRAIN-W2] [SKIP] Stage 2 OFF1_zipf_lossless already done
+[02:48:32] [ZTRAIN-W2] [SKIP] Stage 2 OFF2_strata_route_prior_15 already done
+[02:48:32] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=5120 sfx=0 --mtp /content/strata_ztrain/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_ztrain/draft_vocab_32k_zt.bin --spec 5 --spec-min-p 0 | env={'STRATA_ROUTE_TAIL_SKIP': '0', 'STRATA_DYN_D2T': '2048', 'STRATA_ECHOROUTE': 'v2_res', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[02:49:56] [ZTRAIN-W2] [STRATA-READY] READY 4096 stop hold holdb (84.2s)
+[02:50:44] [ZTRAIN-W2] [OFF3_echoroute_v2_res           ] B14= 84.49/ 79.35 (EN= 84.5 ZH= 84.3 acc=33.6% tpw=2.33)
+[02:50:47] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=5120 sfx=0 --spec 5 --short-read 600 | env={'STRATA_ROUTE_TAIL_SKIP': '0', 'STRATA_DYN_D2T': '2048', 'STRATA_ECHOROUTE': 'v2_res', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1', 'STRATA_LOGPOS': '/content/strata_ztrain/outputs/logpos_OFF3_echoroute_v2_res.tsv'}
+[02:52:03] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (75.8s)
+[02:54:27] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=5120 sfx=0 --spec 5 --short-read 600 | env={'STRATA_ROUTE_TAIL_SKIP': '0', 'STRATA_DYN_D2T': '2048', 'STRATA_ECHOROUTE': 'v2_res', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[02:55:44] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (77.3s)
+[02:57:12] [ZTRAIN-W2] [QUAL OFF3_echoroute_v2_res] WT-2 PPL=8.1316 (16384 tok) | ARC-C=188/200 (94.0%)
+[02:57:18] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=5120 sfx=0 --mtp /content/strata_ztrain/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_ztrain/draft_vocab_32k_zt.bin --spec 5 --spec-min-p 0 | env={'STRATA_ROUTE_TAIL_SKIP': '0', 'STRATA_DYN_D2T': '2048', 'STRATA_ECHOROUTE': 'v2_res', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[02:58:45] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (87.5s)
+[03:01:23] [ZTRAIN-W2] [QUAL OFF3_echoroute_v2_res] GSM8K-100=96/100 | dec=107.83 | wall=92.8
+[03:01:23] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=5120 sfx=0 --mtp /content/strata_ztrain/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_ztrain/draft_vocab_32k_zt.bin --spec 5 --spec-min-p 0 | env={'STRATA_ROUTE_TAIL_SKIP': '0', 'STRATA_DYN_D2T': '2048', 'STRATA_ECHOROUTE': 'v2_res_fast', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[03:02:48] [ZTRAIN-W2] [STRATA-READY] READY 4096 stop hold holdb (85.8s)
+[03:03:35] [ZTRAIN-W2] [OFF4_echoroute_v2_res_fast      ] B14= 86.00/ 80.75 (EN= 86.6 ZH= 84.0 acc=33.6% tpw=2.33)
+[03:03:35] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=5120 sfx=0 --spec 5 --short-read 600 | env={'STRATA_ROUTE_TAIL_SKIP': '0', 'STRATA_DYN_D2T': '2048', 'STRATA_ECHOROUTE': 'v2_res_fast', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1', 'STRATA_LOGPOS': '/content/strata_ztrain/outputs/logpos_OFF4_echoroute_v2_res_fast.tsv'}
+[03:04:52] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (76.6s)
+[03:07:04] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=5120 sfx=0 --spec 5 --short-read 600 | env={'STRATA_ROUTE_TAIL_SKIP': '0', 'STRATA_DYN_D2T': '2048', 'STRATA_ECHOROUTE': 'v2_res_fast', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[03:08:21] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (76.5s)
+[03:09:48] [ZTRAIN-W2] [QUAL OFF4_echoroute_v2_res_fast] WT-2 PPL=8.2019 (16384 tok) | ARC-C=190/200 (95.0%)
+[03:09:50] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=5120 sfx=0 --mtp /content/strata_ztrain/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_ztrain/draft_vocab_32k_zt.bin --spec 5 --spec-min-p 0 | env={'STRATA_ROUTE_TAIL_SKIP': '0', 'STRATA_DYN_D2T': '2048', 'STRATA_ECHOROUTE': 'v2_res_fast', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[03:11:18] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (87.8s)
+[03:13:56] [ZTRAIN-W2] [QUAL OFF4_echoroute_v2_res_fast] GSM8K-100=97/100 | dec=107.99 | wall=93.31
+[03:13:56] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=5120 sfx=0 --mtp /content/strata_ztrain/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_ztrain/draft_vocab_32k_zt.bin --spec 5 --spec-min-p 0 | env={'STRATA_ROUTE_TAIL_SKIP': '0', 'STRATA_DYN_D2T': '2048', 'LUCKSPEC_MODE': 'luckyspec_prune', 'LUCKSPEC_PROFILE': '1'}
+[03:15:22] [ZTRAIN-W2] [STRATA-READY] READY 4096 stop hold holdb (85.4s)
+[03:16:09] [ZTRAIN-W2] [OFF5_paper1_coprune             ] B14= 86.25/ 80.51 (EN= 87.7 ZH= 81.3 acc=32.4% tpw=2.28)
+[03:16:09] [ZTRAIN-W2] === STAGE 3: Full 24 GB Quality Matrix (WT2, ARC-C, GSM8K, HE-164) & Batched B=4/8 ===
+[03:16:09] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --spec 5 --short-read 600 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35', 'STRATA_LOGPOS': '/content/strata_ztrain/outputs/logpos_Q0_ztrain_lossless.tsv'}
+[03:17:28] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (78.9s)
+[03:19:35] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --spec 5 --short-read 600 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35'}
+[03:20:55] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (80.2s)
+[03:22:24] [ZTRAIN-W2] [QUAL Q0_ztrain_lossless] WT-2 PPL=7.7400 (16384 tok) | ARC-C=189/200 (94.5%)
+[03:22:26] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --mtp /content/strata_ztrain/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_ztrain/draft_vocab_32k_zt.bin --spec 7 --spec-min-p 0 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35'}
+[03:23:57] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (91.4s)
+[03:26:32] [ZTRAIN-W2] [QUAL Q0_ztrain_lossless] GSM8K-100=97/100 | dec=114.86 | wall=101.26
+[03:26:37] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --mtp /content/strata_ztrain/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_ztrain/draft_vocab_32k_zt.bin --spec 7 --spec-min-p 0 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35'}
+[03:28:01] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (84.8s)
+[03:29:05] [ZTRAIN-W2]   [HE-164 Q0_ztrain_lossless] 40/164 pass=39/40 dec=123.3
+[03:30:12] [ZTRAIN-W2]   [HE-164 Q0_ztrain_lossless] 80/164 pass=77/80 dec=124.8
+[03:31:38] [ZTRAIN-W2]   [HE-164 Q0_ztrain_lossless] 120/164 pass=111/120 dec=124.4
+[03:33:08] [ZTRAIN-W2]   [HE-164 Q0_ztrain_lossless] 160/164 pass=144/160 dec=124.5
+[03:33:15] [ZTRAIN-W2]   [HE-164 Q0_ztrain_lossless] 164/164 pass=148/164 dec=124.6
+[03:33:17] [ZTRAIN-W2] [QUAL Q0_ztrain_lossless] HE-164=148/164 (90.24%) | dec=124.56 | wall=111.94
+[03:33:17] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --spec 5 --short-read 600 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35', 'STRATA_ECHOROUTE': 'v2_bal', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1', 'STRATA_LOGPOS': '/content/strata_ztrain/outputs/logpos_Q1_echoroute_v2_bal.tsv'}
+[03:34:32] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (74.7s)
+[03:36:39] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --spec 5 --short-read 600 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35', 'STRATA_ECHOROUTE': 'v2_bal', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[03:37:54] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (75.4s)
+[03:39:22] [ZTRAIN-W2] [QUAL Q1_echoroute_v2_bal] WT-2 PPL=7.9883 (16384 tok) | ARC-C=192/200 (96.0%)
+[03:39:23] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --mtp /content/strata_ztrain/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_ztrain/draft_vocab_32k_zt.bin --spec 7 --spec-min-p 0 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35', 'STRATA_ECHOROUTE': 'v2_bal', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[03:40:51] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (87.3s)
+[03:43:17] [ZTRAIN-W2] [QUAL Q1_echoroute_v2_bal] GSM8K-100=98/100 | dec=115.71 | wall=101.1
+[03:43:19] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --mtp /content/strata_ztrain/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_ztrain/draft_vocab_32k_zt.bin --spec 7 --spec-min-p 0 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35', 'STRATA_ECHOROUTE': 'v2_bal', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'STRATA_ECHOROUTE_STATS': '1'}
+[03:44:47] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (87.7s)
+[03:45:50] [ZTRAIN-W2]   [HE-164 Q1_echoroute_v2_bal] 40/164 pass=39/40 dec=124.5
+[03:47:00] [ZTRAIN-W2]   [HE-164 Q1_echoroute_v2_bal] 80/164 pass=77/80 dec=126.2
+[03:48:26] [ZTRAIN-W2]   [HE-164 Q1_echoroute_v2_bal] 120/164 pass=114/120 dec=125.6
+[03:49:54] [ZTRAIN-W2]   [HE-164 Q1_echoroute_v2_bal] 160/164 pass=147/160 dec=125.6
+[03:50:01] [ZTRAIN-W2]   [HE-164 Q1_echoroute_v2_bal] 164/164 pass=151/164 dec=125.6
+[03:50:04] [ZTRAIN-W2] [QUAL Q1_echoroute_v2_bal] HE-164=151/164 (92.07%) | dec=125.6 | wall=111.47
+[03:50:04] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --spec 5 --short-read 600 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35', 'LUCKSPEC_MODE': 'luckyspec_prune', 'STRATA_LOGPOS': '/content/strata_ztrain/outputs/logpos_Q2_paper1_coprune.tsv'}
+[03:51:24] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (80.3s)
+[03:53:27] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --spec 5 --short-read 600 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35', 'LUCKSPEC_MODE': 'luckyspec_prune'}
+[03:54:50] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (83.0s)
+[03:56:13] [ZTRAIN-W2] [QUAL Q2_paper1_coprune] WT-2 PPL=9.0524 (16384 tok) | ARC-C=185/200 (92.5%)
+[03:56:15] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --mtp /content/strata_ztrain/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_ztrain/draft_vocab_32k_zt.bin --spec 7 --spec-min-p 0 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35', 'LUCKSPEC_MODE': 'luckyspec_prune'}
+[03:57:51] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (96.3s)
+[04:00:25] [ZTRAIN-W2] [QUAL Q2_paper1_coprune] GSM8K-100=91/100 | dec=120.01 | wall=106.04
+[04:00:27] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --mtp /content/strata_ztrain/mtp_native_rt --mtp-q4 all --mtp-draft-vocab /content/strata_ztrain/draft_vocab_32k_zt.bin --spec 7 --spec-min-p 0 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35', 'LUCKSPEC_MODE': 'luckyspec_prune'}
+[04:01:56] [ZTRAIN-W2] [STRATA-READY] READY 2048 stop hold holdb (89.4s)
+[04:02:58] [ZTRAIN-W2]   [HE-164 Q2_paper1_coprune] 40/164 pass=39/40 dec=132.0
+[04:04:08] [ZTRAIN-W2]   [HE-164 Q2_paper1_coprune] 80/164 pass=74/80 dec=133.2
+[04:05:29] [ZTRAIN-W2]   [HE-164 Q2_paper1_coprune] 120/164 pass=108/120 dec=133.1
+[04:06:56] [ZTRAIN-W2]   [HE-164 Q2_paper1_coprune] 160/164 pass=140/160 dec=132.8
+[04:07:03] [ZTRAIN-W2]   [HE-164 Q2_paper1_coprune] 164/164 pass=143/164 dec=132.9
+[04:07:05] [ZTRAIN-W2] [QUAL Q2_paper1_coprune] HE-164=143/164 (87.2%) | dec=132.87 | wall=118.56
+[04:07:05] [ZTRAIN-W2] [STRATA-START] prof=expert-profile-zipf.bin cache=auto sfx=0 --spec 5 --short-read 600 | env={'STRATA_DYN_D2T': '2048', 'STRATA_MOE_SURVIVAL': '0.35', 'STRATA_ECHOROUTE': 'v2_bal', 'STRATA_ECHOROUTE_SIGMA': '/content/strata_ztrain/outputs/sigma_40.txt', 'LUCKSPEC_MODE': 'luckyspec_prune', 'STRATA_LOGPOS': '/content/strata_ztrain/outputs/logpos_Q3_orthogonal_stack.tsv'}

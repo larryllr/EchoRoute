@@ -1,0 +1,6108 @@
+{
+  "meta": {
+    "version": "stage3_v4_ttt_mtp_twomode",
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB",
+    "best_nvfp4_2560": 0,
+    "arch": "Qwen3.8-125B Pre-trained Native 2.7B MTP MoE (512E, top-10, QSA+HC) + Rank-64 Expert LoRA + Q8_0/Q2_0 Overlay",
+    "total_seqs": 2512,
+    "on_policy_seqs": 1735,
+    "corpus_seqs": 777,
+    "total_tokens": 1697347,
+    "on_policy_tokens": 1170617,
+    "on_policy_ratio": 0.6897,
+    "dom_seqs_en_zh_code_math": [
+      179,
+      1246,
+      699,
+      388
+    ],
+    "rollout_min": 52.08,
+    "harvest_min": 28.0,
+    "train_min": 171.05,
+    "total_self_train_min": 251.13
+  },
+  "arms": {
+    "B0_mtp8_native_lossless": {
+      "arm": "B0_mtp8_native_lossless",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 480.2,
+      "en11_tps": 510.95,
+      "zh3_tps": 394.09,
+      "wall_tps": 388.88,
+      "mean_dl": 5.04,
+      "telemetry": {},
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 419.72,
+          "tps": 545.6,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 488.46,
+          "tps": 524.1,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 446.69,
+          "tps": 573.1,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 554.59,
+          "tps": 461.6,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 530.9,
+          "tps": 482.2,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 517.49,
+          "tps": 494.7,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 527.62,
+          "tps": 485.2,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 525.56,
+          "tps": 487.1,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 542.49,
+          "tps": 471.9,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 440.47,
+          "tps": 581.2,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 464.53,
+          "tps": 551.1,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 616.13,
+          "tps": 415.5,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 633.19,
+          "tps": 404.3,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 699.45,
+          "tps": 366.0,
+          "eq": true
+        }
+      },
+      "gsm8k": {
+        "pass": 18,
+        "total": 20,
+        "tps": 487.75,
+        "fails": [
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "1.5"
+          },
+          {
+            "id": "gsm15",
+            "gold": "60",
+            "pred": "2"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 526.65,
+        "fails": [
+          {
+            "id": "he06_make_palindrome",
+            "err": "AssertionError"
+          }
+        ]
+      }
+    },
+    "B1_mtp8_r2_mode5_bal": {
+      "arm": "B1_mtp8_r2_mode5_bal",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_ROUTE2": "balanced"
+      },
+      "bit_exact": "1/14",
+      "mismatches": [
+        "code_edit_1",
+        "code_edit_2",
+        "humaneval_1",
+        "humaneval_2",
+        "humaneval_3",
+        "gsm8k_1",
+        "gsm8k_2",
+        "gsm8k_3",
+        "json_1",
+        "json_2",
+        "zh_code_1",
+        "zh_math_1",
+        "zh_sys_1"
+      ],
+      "all14_tps": 615.57,
+      "en11_tps": 649.26,
+      "zh3_tps": 517.96,
+      "wall_tps": 482.23,
+      "mean_dl": 5.31,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 70,
+        "dg_accepted": 2978,
+        "dg_relaxed_pct": 2.4,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 314.69,
+          "tps": 727.7,
+          "eq": false
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 362.09,
+          "tps": 707.0,
+          "eq": false
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 338.98,
+          "tps": 755.2,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 441.68,
+          "tps": 579.6,
+          "eq": false
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 442.29,
+          "tps": 578.8,
+          "eq": false
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 411.77,
+          "tps": 621.7,
+          "eq": false
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 409.93,
+          "tps": 624.5,
+          "eq": false
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 425.6,
+          "tps": 601.5,
+          "eq": false
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 419.19,
+          "tps": 610.7,
+          "eq": false
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 364.62,
+          "tps": 702.1,
+          "eq": false
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 364.78,
+          "tps": 701.8,
+          "eq": false
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 458.7,
+          "tps": 558.1,
+          "eq": false
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 457.8,
+          "tps": 559.2,
+          "eq": false
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 566.25,
+          "tps": 452.1,
+          "eq": false
+        }
+      },
+      "gsm8k": {
+        "pass": 17,
+        "total": 20,
+        "tps": 648.57,
+        "fails": [
+          {
+            "id": "gsm06",
+            "gold": "64",
+            "pred": "8"
+          },
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "15"
+          },
+          {
+            "id": "gsm14",
+            "gold": "18",
+            "pred": "12"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 20,
+        "total": 20,
+        "tps": 662.12,
+        "fails": []
+      }
+    },
+    "V4_L1_q2_s8": {
+      "arm": "V4_L1_q2_s8",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 470.04,
+      "en11_tps": 497.86,
+      "zh3_tps": 390.73,
+      "wall_tps": 385.3,
+      "mean_dl": 5.03,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 395.3,
+          "tps": 579.3,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 488.74,
+          "tps": 523.8,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 425.53,
+          "tps": 601.6,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 556.52,
+          "tps": 460.0,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 513.85,
+          "tps": 498.2,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 515.09,
+          "tps": 497.0,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 586.75,
+          "tps": 436.3,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 562.64,
+          "tps": 455.0,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 582.35,
+          "tps": 439.6,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 456.0,
+          "tps": 561.4,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 519.16,
+          "tps": 493.1,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 606.06,
+          "tps": 422.4,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 631.16,
+          "tps": 405.6,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 728.31,
+          "tps": 351.5,
+          "eq": true
+        }
+      }
+    },
+    "V4_L2_q8_s8": {
+      "arm": "V4_L2_q8_s8",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q8"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 455.9,
+      "en11_tps": 484.8,
+      "zh3_tps": 374.77,
+      "wall_tps": 375.3,
+      "mean_dl": 4.94,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 425.57,
+          "tps": 538.1,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 490.89,
+          "tps": 521.5,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 434.93,
+          "tps": 588.6,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 585.28,
+          "tps": 437.4,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 534.78,
+          "tps": 478.7,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 547.13,
+          "tps": 467.9,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 592.87,
+          "tps": 431.8,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 569.78,
+          "tps": 449.3,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 602.35,
+          "tps": 425.0,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 470.59,
+          "tps": 544.0,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 498.73,
+          "tps": 513.3,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 649.25,
+          "tps": 394.3,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 662.87,
+          "tps": 386.2,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 737.11,
+          "tps": 347.3,
+          "eq": true
+        }
+      }
+    },
+    "V4_L3_q8_s10": {
+      "arm": "V4_L3_q8_s10",
+      "spec": 10,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q8"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 432.2,
+      "en11_tps": 457.18,
+      "zh3_tps": 360.65,
+      "wall_tps": 360.49,
+      "mean_dl": 5.41,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 444.66,
+          "tps": 515.0,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 523.2,
+          "tps": 489.3,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 462.59,
+          "tps": 553.4,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 609.52,
+          "tps": 420.0,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 549.0,
+          "tps": 466.3,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 597.43,
+          "tps": 428.5,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 607.93,
+          "tps": 421.1,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 605.06,
+          "tps": 423.1,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 650.57,
+          "tps": 393.5,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 511.08,
+          "tps": 500.9,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 539.4,
+          "tps": 474.6,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 670.86,
+          "tps": 381.6,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 712.5,
+          "tps": 359.3,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 746.14,
+          "tps": 343.1,
+          "eq": true
+        }
+      }
+    },
+    "V4_L4_q8_s12": {
+      "arm": "V4_L4_q8_s12",
+      "spec": 12,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q8"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 432.08,
+      "en11_tps": 459.83,
+      "zh3_tps": 354.39,
+      "wall_tps": 360.64,
+      "mean_dl": 5.69,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 455.54,
+          "tps": 502.7,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 513.95,
+          "tps": 498.1,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 448.02,
+          "tps": 571.4,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 600.66,
+          "tps": 426.2,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 555.68,
+          "tps": 460.7,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 589.05,
+          "tps": 434.6,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 602.92,
+          "tps": 424.6,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 631.16,
+          "tps": 405.6,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 624.69,
+          "tps": 409.8,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 518.32,
+          "tps": 493.9,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 525.24,
+          "tps": 487.4,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 685.04,
+          "tps": 373.7,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 733.52,
+          "tps": 349.0,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 748.54,
+          "tps": 342.0,
+          "eq": true
+        }
+      }
+    },
+    "V4_L5_q2_s10": {
+      "arm": "V4_L5_q2_s10",
+      "spec": 10,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 445.45,
+      "en11_tps": 470.55,
+      "zh3_tps": 373.14,
+      "wall_tps": 369.81,
+      "mean_dl": 5.44,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 428.2,
+          "tps": 534.8,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 512.72,
+          "tps": 499.3,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 488.08,
+          "tps": 524.5,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 551.84,
+          "tps": 463.9,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 548.77,
+          "tps": 466.5,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 553.63,
+          "tps": 462.4,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 583.54,
+          "tps": 438.7,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 622.27,
+          "tps": 411.4,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 599.53,
+          "tps": 427.0,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 503.24,
+          "tps": 508.7,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 535.23,
+          "tps": 478.3,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 638.56,
+          "tps": 400.9,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 679.77,
+          "tps": 376.6,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 739.88,
+          "tps": 346.0,
+          "eq": true
+        }
+      }
+    },
+    "V4_L6_best_xvocab": {
+      "arm": "V4_L6_best_xvocab",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 465.91,
+      "en11_tps": 492.3,
+      "zh3_tps": 390.01,
+      "wall_tps": 382.46,
+      "mean_dl": 5.07,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 400.07,
+          "tps": 572.4,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 488.92,
+          "tps": 523.6,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 425.67,
+          "tps": 601.4,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 566.25,
+          "tps": 452.1,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 520.85,
+          "tps": 491.5,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 509.66,
+          "tps": 502.3,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 594.38,
+          "tps": 430.7,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 571.68,
+          "tps": 447.8,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 591.09,
+          "tps": 433.1,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 466.81,
+          "tps": 548.4,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 529.91,
+          "tps": 483.1,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 608.65,
+          "tps": 420.6,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 631.16,
+          "tps": 405.6,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 729.34,
+          "tps": 351.0,
+          "eq": true
+        }
+      }
+    },
+    "V4_L7_cum_sharp": {
+      "arm": "V4_L7_cum_sharp",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_CUM_BASE": "0.42",
+        "BASALT_CUM_LO": "0.10",
+        "BASALT_QFN_SUFFIX": "0"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 460.82,
+      "en11_tps": 489.63,
+      "zh3_tps": 379.67,
+      "wall_tps": 379.0,
+      "mean_dl": 5.06,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 403.31,
+          "tps": 567.8,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 504.63,
+          "tps": 507.3,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 426.31,
+          "tps": 600.5,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 570.54,
+          "tps": 448.7,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 519.8,
+          "tps": 492.5,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 518.01,
+          "tps": 494.2,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 605.63,
+          "tps": 422.7,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 566.75,
+          "tps": 451.7,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 594.52,
+          "tps": 430.6,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 460.1,
+          "tps": 556.4,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 526.53,
+          "tps": 486.2,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 638.56,
+          "tps": 400.9,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 653.23,
+          "tps": 391.9,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 731.01,
+          "tps": 350.2,
+          "eq": true
+        }
+      }
+    },
+    "V4_L8_cum_bold": {
+      "arm": "V4_L8_cum_bold",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_CUM_BASE": "0.34",
+        "BASALT_CUM_LO": "0.06",
+        "BASALT_QFN_SUFFIX": "0"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 450.86,
+      "en11_tps": 482.43,
+      "zh3_tps": 364.28,
+      "wall_tps": 372.2,
+      "mean_dl": 5.09,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 404.02,
+          "tps": 566.8,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 509.96,
+          "tps": 502.0,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 426.31,
+          "tps": 600.5,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 578.92,
+          "tps": 442.2,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 529.58,
+          "tps": 483.4,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 528.38,
+          "tps": 484.5,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 615.53,
+          "tps": 415.9,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 582.08,
+          "tps": 439.8,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 608.37,
+          "tps": 420.8,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 468.69,
+          "tps": 546.2,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 529.25,
+          "tps": 483.7,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 667.88,
+          "tps": 383.3,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 655.57,
+          "tps": 390.5,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 784.79,
+          "tps": 326.2,
+          "eq": true
+        }
+      }
+    },
+    "V4_L9_cum_sfx1": {
+      "arm": "V4_L9_cum_sfx1",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_CUM_BASE": "0.42",
+        "BASALT_CUM_LO": "0.10",
+        "BASALT_QFN_SUFFIX": "1"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 460.86,
+      "en11_tps": 489.65,
+      "zh3_tps": 379.76,
+      "wall_tps": 379.17,
+      "mean_dl": 5.06,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 403.17,
+          "tps": 568.0,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 504.53,
+          "tps": 507.4,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 426.38,
+          "tps": 600.4,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 570.54,
+          "tps": 448.7,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 519.8,
+          "tps": 492.5,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 517.9,
+          "tps": 494.3,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 605.63,
+          "tps": 422.7,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 566.75,
+          "tps": 451.7,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 594.52,
+          "tps": 430.6,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 460.1,
+          "tps": 556.4,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 526.53,
+          "tps": 486.2,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 638.24,
+          "tps": 401.1,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 653.06,
+          "tps": 392.0,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 731.01,
+          "tps": 350.2,
+          "eq": true
+        }
+      }
+    },
+    "V4_L10_moeadapt_s8": {
+      "arm": "V4_L10_moeadapt_s8",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_POLICY_WIN": "1",
+        "BASALT_MOE_ADAPTIVE_B": "1",
+        "BASALT_QFN_SUFFIX": "0"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 468.49,
+      "en11_tps": 503.14,
+      "zh3_tps": 374.76,
+      "wall_tps": 384.19,
+      "mean_dl": 4.97,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 403.31,
+          "tps": 567.8,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 484.48,
+          "tps": 528.4,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 420.29,
+          "tps": 609.1,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 554.47,
+          "tps": 461.7,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 502.26,
+          "tps": 509.7,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 525.56,
+          "tps": 487.1,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 562.27,
+          "tps": 455.3,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 562.14,
+          "tps": 455.4,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 577.62,
+          "tps": 443.2,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 451.82,
+          "tps": 566.6,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 498.93,
+          "tps": 513.1,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 630.85,
+          "tps": 405.8,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 666.84,
+          "tps": 383.9,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 751.61,
+          "tps": 340.6,
+          "eq": true
+        }
+      }
+    },
+    "V4_L11_moeadapt_s10": {
+      "arm": "V4_L11_moeadapt_s10",
+      "spec": 10,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_POLICY_WIN": "1",
+        "BASALT_MOE_ADAPTIVE_B": "1",
+        "BASALT_QFN_SUFFIX": "0"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 453.58,
+      "en11_tps": 485.9,
+      "zh3_tps": 365.32,
+      "wall_tps": 375.39,
+      "mean_dl": 5.04,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 422.59,
+          "tps": 541.9,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 500.68,
+          "tps": 511.3,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 435.08,
+          "tps": 588.4,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 566.25,
+          "tps": 452.1,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 528.71,
+          "tps": 484.2,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 558.59,
+          "tps": 458.3,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 571.56,
+          "tps": 447.9,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 586.75,
+          "tps": 436.3,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 615.68,
+          "tps": 415.8,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 452.38,
+          "tps": 565.9,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 501.57,
+          "tps": 510.4,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 654.23,
+          "tps": 391.3,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 691.52,
+          "tps": 370.2,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 756.5,
+          "tps": 338.4,
+          "eq": true
+        }
+      }
+    },
+    "V4_L12_moeadapt_s12": {
+      "arm": "V4_L12_moeadapt_s12",
+      "spec": 12,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_POLICY_WIN": "1",
+        "BASALT_MOE_ADAPTIVE_B": "1",
+        "BASALT_QFN_SUFFIX": "0"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 451.89,
+      "en11_tps": 483.76,
+      "zh3_tps": 364.64,
+      "wall_tps": 374.49,
+      "mean_dl": 5.39,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 431.26,
+          "tps": 531.0,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 507.03,
+          "tps": 504.9,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 415.99,
+          "tps": 615.4,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 565.87,
+          "tps": 452.4,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 542.6,
+          "tps": 471.8,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 539.4,
+          "tps": 474.6,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 572.07,
+          "tps": 447.5,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 625.46,
+          "tps": 409.3,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 586.48,
+          "tps": 436.5,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 486.78,
+          "tps": 525.9,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 492.31,
+          "tps": 520.0,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 640.64,
+          "tps": 399.6,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 715.68,
+          "tps": 357.7,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 749.85,
+          "tps": 341.4,
+          "eq": true
+        }
+      }
+    },
+    "V4_MODE1_LOSSLESS_CHAMP": {
+      "arm": "V4_MODE1_LOSSLESS_CHAMP",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 470.02,
+      "en11_tps": 497.84,
+      "zh3_tps": 390.72,
+      "wall_tps": 385.27,
+      "mean_dl": 5.03,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 395.37,
+          "tps": 579.2,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 488.83,
+          "tps": 523.7,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 425.67,
+          "tps": 601.4,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 556.52,
+          "tps": 460.0,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 513.75,
+          "tps": 498.3,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 514.99,
+          "tps": 497.1,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 586.75,
+          "tps": 436.3,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 562.76,
+          "tps": 454.9,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 582.35,
+          "tps": 439.6,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 456.0,
+          "tps": 561.4,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 519.16,
+          "tps": 493.1,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 606.06,
+          "tps": 422.4,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 631.01,
+          "tps": 405.7,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 728.51,
+          "tps": 351.4,
+          "eq": true
+        }
+      },
+      "gsm8k": {
+        "pass": 18,
+        "total": 20,
+        "tps": 475.25,
+        "fails": [
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "1.5"
+          },
+          {
+            "id": "gsm15",
+            "gold": "60",
+            "pred": "2"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 532.39,
+        "fails": [
+          {
+            "id": "he06_make_palindrome",
+            "err": "AssertionError"
+          }
+        ]
+      }
+    },
+    "V4_MODE2_safe_s8": {
+      "arm": "V4_MODE2_safe_s8",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_CUM_BASE": "0.48",
+        "BASALT_CUM_LO": "0.14",
+        "BASALT_ROUTE2": "v4_safe"
+      },
+      "bit_exact": "1/14",
+      "mismatches": [
+        "code_edit_1",
+        "code_edit_2",
+        "humaneval_1",
+        "humaneval_2",
+        "humaneval_3",
+        "gsm8k_1",
+        "gsm8k_2",
+        "gsm8k_3",
+        "json_1",
+        "json_2",
+        "zh_code_1",
+        "zh_math_1",
+        "zh_sys_1"
+      ],
+      "all14_tps": 532.45,
+      "en11_tps": 562.57,
+      "zh3_tps": 445.47,
+      "wall_tps": 429.51,
+      "mean_dl": 4.86,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 224,
+        "dg_accepted": 12574,
+        "dg_relaxed_pct": 1.8,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 241,
+          "ms": 362.79,
+          "tps": 664.3,
+          "eq": false
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 405.13,
+          "tps": 631.9,
+          "eq": false
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 370.0,
+          "tps": 691.9,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 514.47,
+          "tps": 497.6,
+          "eq": false
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 504.93,
+          "tps": 507.0,
+          "eq": false
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 445.84,
+          "tps": 574.2,
+          "eq": false
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 513.44,
+          "tps": 498.6,
+          "eq": false
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 480.39,
+          "tps": 532.9,
+          "eq": false
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 509.96,
+          "tps": 502.0,
+          "eq": false
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 443.98,
+          "tps": 576.6,
+          "eq": false
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 428.02,
+          "tps": 598.1,
+          "eq": false
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 531.45,
+          "tps": 481.7,
+          "eq": false
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 485.4,
+          "tps": 527.4,
+          "eq": false
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 707.18,
+          "tps": 362.0,
+          "eq": false
+        }
+      },
+      "gsm8k": {
+        "pass": 17,
+        "total": 20,
+        "tps": 568.36,
+        "fails": [
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "120"
+          },
+          {
+            "id": "gsm13",
+            "gold": "12",
+            "pred": "90"
+          },
+          {
+            "id": "gsm15",
+            "gold": "60",
+            "pred": "1"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 635.36,
+        "fails": [
+          {
+            "id": "he06_make_palindrome",
+            "err": "AssertionError"
+          }
+        ]
+      }
+    },
+    "V4_MODE2_balanced_s8": {
+      "arm": "V4_MODE2_balanced_s8",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_CUM_BASE": "0.48",
+        "BASALT_CUM_LO": "0.14",
+        "BASALT_ROUTE2": "v4_balanced"
+      },
+      "bit_exact": "0/14",
+      "mismatches": [
+        "code_edit_1",
+        "code_edit_2",
+        "code_edit_3",
+        "humaneval_1",
+        "humaneval_2",
+        "humaneval_3",
+        "gsm8k_1",
+        "gsm8k_2",
+        "gsm8k_3",
+        "json_1",
+        "json_2",
+        "zh_code_1",
+        "zh_math_1",
+        "zh_sys_1"
+      ],
+      "all14_tps": 586.81,
+      "en11_tps": 621.06,
+      "zh3_tps": 488.54,
+      "wall_tps": 464.87,
+      "mean_dl": 5.22,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 293,
+        "dg_accepted": 15547,
+        "dg_relaxed_pct": 1.9,
+        "dg_max_L": 2.74
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 241,
+          "ms": 328.52,
+          "tps": 733.6,
+          "eq": false
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 390.42,
+          "tps": 655.7,
+          "eq": false
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 340.38,
+          "tps": 752.1,
+          "eq": false
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 471.28,
+          "tps": 543.2,
+          "eq": false
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 445.53,
+          "tps": 574.6,
+          "eq": false
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 410.39,
+          "tps": 623.8,
+          "eq": false
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 458.78,
+          "tps": 558.0,
+          "eq": false
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 435.82,
+          "tps": 587.4,
+          "eq": false
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 427.38,
+          "tps": 599.0,
+          "eq": false
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 411.38,
+          "tps": 622.3,
+          "eq": false
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 390.18,
+          "tps": 656.1,
+          "eq": false
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 491.36,
+          "tps": 521.0,
+          "eq": false
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 506.93,
+          "tps": 505.0,
+          "eq": false
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 573.73,
+          "tps": 446.2,
+          "eq": false
+        }
+      },
+      "gsm8k": {
+        "pass": 17,
+        "total": 20,
+        "tps": 618.15,
+        "fails": [
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "15"
+          },
+          {
+            "id": "gsm14",
+            "gold": "18",
+            "pred": "3"
+          },
+          {
+            "id": "gsm15",
+            "gold": "60",
+            "pred": "2"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 668.54,
+        "fails": [
+          {
+            "id": "he06_make_palindrome",
+            "err": "IndentationError: unexpected indent"
+          }
+        ]
+      }
+    },
+    "V4_MODE2_turbo_s8": {
+      "arm": "V4_MODE2_turbo_s8",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_CUM_BASE": "0.48",
+        "BASALT_CUM_LO": "0.14",
+        "BASALT_ROUTE2": "v4_turbo"
+      },
+      "bit_exact": "0/14",
+      "mismatches": [
+        "code_edit_1",
+        "code_edit_2",
+        "code_edit_3",
+        "humaneval_1",
+        "humaneval_2",
+        "humaneval_3",
+        "gsm8k_1",
+        "gsm8k_2",
+        "gsm8k_3",
+        "json_1",
+        "json_2",
+        "zh_code_1",
+        "zh_math_1",
+        "zh_sys_1"
+      ],
+      "all14_tps": 596.72,
+      "en11_tps": 623.41,
+      "zh3_tps": 515.76,
+      "wall_tps": 471.95,
+      "mean_dl": 5.23,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 578,
+        "dg_accepted": 27528,
+        "dg_relaxed_pct": 2.1,
+        "dg_max_L": 5.01
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 388.17,
+          "tps": 659.5,
+          "eq": false
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 378.98,
+          "tps": 675.5,
+          "eq": false
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 334.51,
+          "tps": 765.3,
+          "eq": false
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 418.3,
+          "tps": 612.0,
+          "eq": false
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 468.44,
+          "tps": 546.5,
+          "eq": false
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 426.1,
+          "tps": 600.8,
+          "eq": false
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 410.19,
+          "tps": 624.1,
+          "eq": false
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 420.71,
+          "tps": 608.5,
+          "eq": false
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 475.13,
+          "tps": 538.8,
+          "eq": false
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 381.69,
+          "tps": 670.7,
+          "eq": false
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 414.91,
+          "tps": 617.0,
+          "eq": false
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 485.12,
+          "tps": 527.7,
+          "eq": false
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 459.61,
+          "tps": 557.0,
+          "eq": false
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 544.33,
+          "tps": 470.3,
+          "eq": false
+        }
+      },
+      "gsm8k": {
+        "pass": 19,
+        "total": 20,
+        "tps": 641.5,
+        "fails": [
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "135"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 688.04,
+        "fails": [
+          {
+            "id": "he06_make_palindrome",
+            "err": "AssertionError"
+          }
+        ]
+      }
+    },
+    "V4_MODE2_balanced_s10": {
+      "arm": "V4_MODE2_balanced_s10",
+      "spec": 10,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_CUM_BASE": "0.48",
+        "BASALT_CUM_LO": "0.14",
+        "BASALT_ROUTE2": "v4_balanced"
+      },
+      "bit_exact": "1/14",
+      "mismatches": [
+        "code_edit_1",
+        "code_edit_2",
+        "humaneval_1",
+        "humaneval_2",
+        "humaneval_3",
+        "gsm8k_1",
+        "gsm8k_2",
+        "gsm8k_3",
+        "json_1",
+        "json_2",
+        "zh_code_1",
+        "zh_math_1",
+        "zh_sys_1"
+      ],
+      "all14_tps": 527.53,
+      "en11_tps": 550.97,
+      "zh3_tps": 456.7,
+      "wall_tps": 428.2,
+      "mean_dl": 5.77,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 852,
+        "dg_accepted": 39517,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.1
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 241,
+          "ms": 383.03,
+          "tps": 629.2,
+          "eq": false
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 381.01,
+          "tps": 671.9,
+          "eq": false
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 380.78,
+          "tps": 672.3,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 515.92,
+          "tps": 496.2,
+          "eq": false
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 513.44,
+          "tps": 498.6,
+          "eq": false
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 482.47,
+          "tps": 530.6,
+          "eq": false
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 547.95,
+          "tps": 467.2,
+          "eq": false
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 503.44,
+          "tps": 508.5,
+          "eq": false
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 496.89,
+          "tps": 515.2,
+          "eq": false
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 452.78,
+          "tps": 565.4,
+          "eq": false
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 426.1,
+          "tps": 600.8,
+          "eq": false
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 523.73,
+          "tps": 488.8,
+          "eq": false
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 557.25,
+          "tps": 459.4,
+          "eq": false
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 600.66,
+          "tps": 426.2,
+          "eq": false
+        }
+      },
+      "gsm8k": {
+        "pass": 14,
+        "total": 20,
+        "tps": 546.98,
+        "fails": [
+          {
+            "id": "gsm03",
+            "gold": "70000",
+            "pred": "150"
+          },
+          {
+            "id": "gsm06",
+            "gold": "64",
+            "pred": "5"
+          },
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "135"
+          },
+          {
+            "id": "gsm10",
+            "gold": "460",
+            "pred": "100"
+          },
+          {
+            "id": "gsm13",
+            "gold": "12",
+            "pred": "3"
+          },
+          {
+            "id": "gsm14",
+            "gold": "18",
+            "pred": "4"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 585.51,
+        "fails": [
+          {
+            "id": "he06_make_palindrome",
+            "err": "AssertionError"
+          }
+        ]
+      }
+    },
+    "V4_MODE2_turbo_s10": {
+      "arm": "V4_MODE2_turbo_s10",
+      "spec": 10,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_CUM_BASE": "0.48",
+        "BASALT_CUM_LO": "0.14",
+        "BASALT_ROUTE2": "v4_turbo"
+      },
+      "bit_exact": "1/14",
+      "mismatches": [
+        "code_edit_1",
+        "code_edit_2",
+        "humaneval_1",
+        "humaneval_2",
+        "humaneval_3",
+        "gsm8k_1",
+        "gsm8k_2",
+        "gsm8k_3",
+        "json_1",
+        "json_2",
+        "zh_code_1",
+        "zh_math_1",
+        "zh_sys_1"
+      ],
+      "all14_tps": 534.78,
+      "en11_tps": 565.64,
+      "zh3_tps": 445.62,
+      "wall_tps": 433.59,
+      "mean_dl": 5.76,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1143,
+        "dg_accepted": 52083,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.14
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 447.71,
+          "tps": 571.8,
+          "eq": false
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 391.98,
+          "tps": 653.1,
+          "eq": false
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 378.81,
+          "tps": 675.8,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 514.16,
+          "tps": 497.9,
+          "eq": false
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 495.93,
+          "tps": 516.2,
+          "eq": false
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 475.39,
+          "tps": 538.5,
+          "eq": false
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 442.37,
+          "tps": 578.7,
+          "eq": false
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 491.83,
+          "tps": 520.5,
+          "eq": false
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 454.63,
+          "tps": 563.1,
+          "eq": false
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 460.18,
+          "tps": 556.3,
+          "eq": false
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 425.39,
+          "tps": 601.8,
+          "eq": false
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 534.78,
+          "tps": 478.7,
+          "eq": false
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 553.75,
+          "tps": 462.3,
+          "eq": false
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 634.92,
+          "tps": 403.2,
+          "eq": false
+        }
+      },
+      "gsm8k": {
+        "pass": 18,
+        "total": 20,
+        "tps": 551.19,
+        "fails": [
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "3"
+          },
+          {
+            "id": "gsm14",
+            "gold": "18",
+            "pred": "4"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 593.99,
+        "fails": [
+          {
+            "id": "he06_make_palindrome",
+            "err": "AssertionError"
+          }
+        ]
+      }
+    },
+    "V4W_L_wise_a10": {
+      "arm": "V4W_L_wise_a10",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a10",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 470.11,
+      "en11_tps": 500.79,
+      "zh3_tps": 384.56,
+      "wall_tps": 384.78,
+      "mean_dl": 5.21,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1374,
+        "dg_accepted": 61479,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.14
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 399.79,
+          "tps": 572.8,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 476.19,
+          "tps": 537.6,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 444.21,
+          "tps": 576.3,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 579.84,
+          "tps": 441.5,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 532.45,
+          "tps": 480.8,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 526.42,
+          "tps": 486.3,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 536.35,
+          "tps": 477.3,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 542.03,
+          "tps": 472.3,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 591.36,
+          "tps": 432.9,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 438.28,
+          "tps": 584.1,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 502.26,
+          "tps": 509.7,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 617.02,
+          "tps": 414.9,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 667.36,
+          "tps": 383.6,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 712.69,
+          "tps": 359.2,
+          "eq": true
+        }
+      }
+    },
+    "V4W_L_wise_a15": {
+      "arm": "V4W_L_wise_a15",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a15",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 473.73,
+      "en11_tps": 504.58,
+      "zh3_tps": 387.64,
+      "wall_tps": 387.62,
+      "mean_dl": 5.29,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1374,
+        "dg_accepted": 61479,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.14
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 399.51,
+          "tps": 573.2,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 488.74,
+          "tps": 523.8,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 434.41,
+          "tps": 589.3,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 560.54,
+          "tps": 456.7,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 520.85,
+          "tps": 491.5,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 532.45,
+          "tps": 480.8,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 565.62,
+          "tps": 452.6,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 529.25,
+          "tps": 483.7,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 566.25,
+          "tps": 452.1,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 436.64,
+          "tps": 586.3,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 493.07,
+          "tps": 519.2,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 620.0,
+          "tps": 412.9,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 668.76,
+          "tps": 382.8,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 692.45,
+          "tps": 369.7,
+          "eq": true
+        }
+      }
+    },
+    "V4W_L_wise_a20": {
+      "arm": "V4W_L_wise_a20",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a20",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 477.37,
+      "en11_tps": 507.91,
+      "zh3_tps": 391.81,
+      "wall_tps": 390.21,
+      "mean_dl": 5.29,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1374,
+        "dg_accepted": 61479,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.14
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 399.02,
+          "tps": 573.9,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 477.08,
+          "tps": 536.6,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 433.6,
+          "tps": 590.4,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 571.94,
+          "tps": 447.6,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 506.73,
+          "tps": 505.2,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 518.85,
+          "tps": 493.4,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 564.25,
+          "tps": 453.7,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 554.47,
+          "tps": 461.7,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 530.35,
+          "tps": 482.7,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 445.06,
+          "tps": 575.2,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 489.76,
+          "tps": 522.7,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 616.27,
+          "tps": 415.4,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 643.05,
+          "tps": 398.1,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 700.79,
+          "tps": 365.3,
+          "eq": true
+        }
+      }
+    },
+    "V4W_L_wise_a25": {
+      "arm": "V4W_L_wise_a25",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a25",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 477.3,
+      "en11_tps": 506.13,
+      "zh3_tps": 395.5,
+      "wall_tps": 390.1,
+      "mean_dl": 5.29,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1374,
+        "dg_accepted": 61479,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.14
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 399.09,
+          "tps": 573.8,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 487.62,
+          "tps": 525.0,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 430.32,
+          "tps": 594.9,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 550.42,
+          "tps": 465.1,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 526.64,
+          "tps": 486.1,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 530.57,
+          "tps": 482.5,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 548.53,
+          "tps": 466.7,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 552.56,
+          "tps": 463.3,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 550.89,
+          "tps": 464.7,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 447.16,
+          "tps": 572.5,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 486.6,
+          "tps": 526.1,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 619.25,
+          "tps": 413.4,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 627.14,
+          "tps": 408.2,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 695.46,
+          "tps": 368.1,
+          "eq": true
+        }
+      }
+    },
+    "V4W_L_wise_a35": {
+      "arm": "V4W_L_wise_a35",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a35",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 477.75,
+      "en11_tps": 506.1,
+      "zh3_tps": 396.97,
+      "wall_tps": 390.49,
+      "mean_dl": 5.26,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1374,
+        "dg_accepted": 61479,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.14
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 398.33,
+          "tps": 574.9,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 472.06,
+          "tps": 542.3,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 426.67,
+          "tps": 600.0,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 573.35,
+          "tps": 446.5,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 508.44,
+          "tps": 503.5,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 522.13,
+          "tps": 490.3,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 552.08,
+          "tps": 463.7,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 550.3,
+          "tps": 465.2,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 576.71,
+          "tps": 443.9,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 439.41,
+          "tps": 582.6,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 491.27,
+          "tps": 521.1,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 630.23,
+          "tps": 406.2,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 626.99,
+          "tps": 408.3,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 677.43,
+          "tps": 377.9,
+          "eq": true
+        }
+      }
+    },
+    "V4W_L_wise_d10_e25": {
+      "arm": "V4W_L_wise_d10_e25",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_d10_e25",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 470.46,
+      "en11_tps": 500.66,
+      "zh3_tps": 385.91,
+      "wall_tps": 385.5,
+      "mean_dl": 5.2,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1374,
+        "dg_accepted": 61479,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.14
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 399.3,
+          "tps": 573.5,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 477.97,
+          "tps": 535.6,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 433.53,
+          "tps": 590.5,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 573.22,
+          "tps": 446.6,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 540.2,
+          "tps": 473.9,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 526.86,
+          "tps": 485.9,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 545.14,
+          "tps": 469.6,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 534.45,
+          "tps": 479.0,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 583.54,
+          "tps": 438.7,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 445.92,
+          "tps": 574.1,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 510.47,
+          "tps": 501.5,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 622.11,
+          "tps": 411.5,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 667.01,
+          "tps": 383.8,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 700.99,
+          "tps": 365.2,
+          "eq": true
+        }
+      }
+    },
+    "V4W_L_wise_d15_e40": {
+      "arm": "V4W_L_wise_d15_e40",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_d15_e40",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 472.32,
+      "en11_tps": 503.55,
+      "zh3_tps": 385.5,
+      "wall_tps": 386.77,
+      "mean_dl": 5.26,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1374,
+        "dg_accepted": 61479,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.14
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 399.23,
+          "tps": 573.6,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 491.93,
+          "tps": 520.4,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 438.88,
+          "tps": 583.3,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 558.34,
+          "tps": 458.5,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 523.41,
+          "tps": 489.1,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 529.36,
+          "tps": 483.6,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 566.5,
+          "tps": 451.9,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 535.56,
+          "tps": 478.0,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 567.5,
+          "tps": 451.1,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 440.62,
+          "tps": 581.0,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 487.34,
+          "tps": 525.3,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 614.65,
+          "tps": 416.5,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 669.81,
+          "tps": 382.2,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 707.77,
+          "tps": 361.7,
+          "eq": true
+        }
+      }
+    },
+    "V4W_L_wise_a35_xvocab": {
+      "arm": "V4W_L_wise_a35_xvocab",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a35",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 476.88,
+      "en11_tps": 504.84,
+      "zh3_tps": 397.05,
+      "wall_tps": 390.02,
+      "mean_dl": 5.36,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1374,
+        "dg_accepted": 61479,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.14
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 409.0,
+          "tps": 559.9,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 472.24,
+          "tps": 542.1,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 426.52,
+          "tps": 600.2,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 568.89,
+          "tps": 450.0,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 478.42,
+          "tps": 535.1,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 525.13,
+          "tps": 487.5,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 559.81,
+          "tps": 457.3,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 548.77,
+          "tps": 466.5,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 585.41,
+          "tps": 437.3,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 448.34,
+          "tps": 571.0,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 502.06,
+          "tps": 509.9,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 628.07,
+          "tps": 407.6,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 628.07,
+          "tps": 407.6,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 678.15,
+          "tps": 377.5,
+          "eq": true
+        }
+      }
+    },
+    "V4W_L_wise_a35_moeadapt": {
+      "arm": "V4W_L_wise_a35_moeadapt",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a35",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_POLICY_WIN": "1",
+        "BASALT_MOE_ADAPTIVE_B": "1"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 476.78,
+      "en11_tps": 511.08,
+      "zh3_tps": 383.36,
+      "wall_tps": 389.76,
+      "mean_dl": 5.18,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1374,
+        "dg_accepted": 61479,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.14
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 395.71,
+          "tps": 578.7,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 489.67,
+          "tps": 522.8,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 421.68,
+          "tps": 607.1,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 581.29,
+          "tps": 440.4,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 499.71,
+          "tps": 512.3,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 513.13,
+          "tps": 498.9,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 553.99,
+          "tps": 462.1,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 554.95,
+          "tps": 461.3,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 546.08,
+          "tps": 468.8,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 434.41,
+          "tps": 589.3,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 466.47,
+          "tps": 548.8,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 639.84,
+          "tps": 400.1,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 650.41,
+          "tps": 393.6,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 713.09,
+          "tps": 359.0,
+          "eq": true
+        }
+      }
+    },
+    "V4W_MODE1_LOSSLESS_CHAMP": {
+      "arm": "V4W_MODE1_LOSSLESS_CHAMP",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a35",
+        "BASALT_MTP_EXPERTS_FMT": "q2"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 477.93,
+      "en11_tps": 506.35,
+      "zh3_tps": 397.01,
+      "wall_tps": 390.56,
+      "mean_dl": 5.26,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1374,
+        "dg_accepted": 61479,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.14
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 398.12,
+          "tps": 575.2,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 472.06,
+          "tps": 542.3,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 426.52,
+          "tps": 600.2,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 573.22,
+          "tps": 446.6,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 508.44,
+          "tps": 503.5,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 522.02,
+          "tps": 490.4,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 551.96,
+          "tps": 463.8,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 550.3,
+          "tps": 465.2,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 576.58,
+          "tps": 444.0,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 437.61,
+          "tps": 585.0,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 491.17,
+          "tps": 521.2,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 630.23,
+          "tps": 406.2,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 626.99,
+          "tps": 408.3,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 677.25,
+          "tps": 378.0,
+          "eq": true
+        }
+      },
+      "gsm8k": {
+        "pass": 18,
+        "total": 20,
+        "tps": 494.24,
+        "fails": [
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "1.5"
+          },
+          {
+            "id": "gsm15",
+            "gold": "60",
+            "pred": "2"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 542.85,
+        "fails": [
+          {
+            "id": "he06_make_palindrome",
+            "err": "AssertionError"
+          }
+        ]
+      }
+    },
+    "V4W_MODE2_m5_bal": {
+      "arm": "V4W_MODE2_m5_bal",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a35",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_ROUTE2": "balanced"
+      },
+      "bit_exact": "1/14",
+      "mismatches": [
+        "code_edit_1",
+        "code_edit_2",
+        "humaneval_1",
+        "humaneval_2",
+        "humaneval_3",
+        "gsm8k_1",
+        "gsm8k_2",
+        "gsm8k_3",
+        "json_1",
+        "json_2",
+        "zh_code_1",
+        "zh_math_1",
+        "zh_sys_1"
+      ],
+      "all14_tps": 605.5,
+      "en11_tps": 640.53,
+      "zh3_tps": 504.43,
+      "wall_tps": 477.39,
+      "mean_dl": 5.41,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1444,
+        "dg_accepted": 64500,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.14
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 254,
+          "ms": 325.39,
+          "tps": 780.6,
+          "eq": false
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 343.99,
+          "tps": 744.2,
+          "eq": false
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 332.08,
+          "tps": 770.9,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 472.94,
+          "tps": 541.3,
+          "eq": false
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 442.07,
+          "tps": 579.1,
+          "eq": false
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 415.11,
+          "tps": 616.7,
+          "eq": false
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 428.6,
+          "tps": 597.3,
+          "eq": false
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 407.71,
+          "tps": 627.9,
+          "eq": false
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 427.59,
+          "tps": 598.7,
+          "eq": false
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 355.7,
+          "tps": 719.7,
+          "eq": false
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 442.07,
+          "tps": 579.1,
+          "eq": false
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 473.81,
+          "tps": 540.3,
+          "eq": false
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 455.27,
+          "tps": 562.3,
+          "eq": false
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 593.42,
+          "tps": 431.4,
+          "eq": false
+        }
+      },
+      "gsm8k": {
+        "pass": 16,
+        "total": 20,
+        "tps": 663.25,
+        "fails": [
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "3"
+          },
+          {
+            "id": "gsm13",
+            "gold": "12",
+            "pred": "3"
+          },
+          {
+            "id": "gsm15",
+            "gold": "60",
+            "pred": "100"
+          },
+          {
+            "id": "gsm17",
+            "gold": "204",
+            "pred": "3"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 20,
+        "total": 20,
+        "tps": 667.08,
+        "fails": []
+      }
+    },
+    "V4W_MODE2_m5_turbo": {
+      "arm": "V4W_MODE2_m5_turbo",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a35",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_ROUTE2": "turbo"
+      },
+      "bit_exact": "0/14",
+      "mismatches": [
+        "code_edit_1",
+        "code_edit_2",
+        "code_edit_3",
+        "humaneval_1",
+        "humaneval_2",
+        "humaneval_3",
+        "gsm8k_1",
+        "gsm8k_2",
+        "gsm8k_3",
+        "json_1",
+        "json_2",
+        "zh_code_1",
+        "zh_math_1",
+        "zh_sys_1"
+      ],
+      "all14_tps": 648.32,
+      "en11_tps": 687.09,
+      "zh3_tps": 537.26,
+      "wall_tps": 504.13,
+      "mean_dl": 5.69,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 1715,
+        "dg_accepted": 77194,
+        "dg_relaxed_pct": 2.2,
+        "dg_max_L": 5.16
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 254,
+          "ms": 314.78,
+          "tps": 806.9,
+          "eq": false
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 364.0,
+          "tps": 703.3,
+          "eq": false
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 338.4,
+          "tps": 756.5,
+          "eq": false
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 437.61,
+          "tps": 585.0,
+          "eq": false
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 400.88,
+          "tps": 638.6,
+          "eq": false
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 393.79,
+          "tps": 650.1,
+          "eq": false
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 370.91,
+          "tps": 690.2,
+          "eq": false
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 374.38,
+          "tps": 683.8,
+          "eq": false
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 396.71,
+          "tps": 645.3,
+          "eq": false
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 324.79,
+          "tps": 788.2,
+          "eq": false
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 379.32,
+          "tps": 674.9,
+          "eq": false
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 461.43,
+          "tps": 554.8,
+          "eq": false
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 454.71,
+          "tps": 563.0,
+          "eq": false
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 513.33,
+          "tps": 498.7,
+          "eq": false
+        }
+      },
+      "gsm8k": {
+        "pass": 18,
+        "total": 20,
+        "tps": 670.25,
+        "fails": [
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "3"
+          },
+          {
+            "id": "gsm14",
+            "gold": "18",
+            "pred": "5"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 20,
+        "total": 20,
+        "tps": 697.37,
+        "fails": []
+      }
+    },
+    "V4W_MODE2_m9_fast": {
+      "arm": "V4W_MODE2_m9_fast",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a35",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_ROUTE2": "v4_balanced",
+        "BASALT_R2_KANCHOR": "5",
+        "BASALT_R2_BUDGET_B": "20",
+        "BASALT_R2_WMIN": "0.21"
+      },
+      "bit_exact": "1/14",
+      "mismatches": [
+        "code_edit_1",
+        "code_edit_2",
+        "humaneval_1",
+        "humaneval_2",
+        "humaneval_3",
+        "gsm8k_1",
+        "gsm8k_2",
+        "gsm8k_3",
+        "json_1",
+        "json_2",
+        "zh_code_1",
+        "zh_math_1",
+        "zh_sys_1"
+      ],
+      "all14_tps": 634.82,
+      "en11_tps": 666.81,
+      "zh3_tps": 540.28,
+      "wall_tps": 495.0,
+      "mean_dl": 5.69,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 2047,
+        "dg_accepted": 89326,
+        "dg_relaxed_pct": 2.3,
+        "dg_max_L": 5.16
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 241,
+          "ms": 322.11,
+          "tps": 748.2,
+          "eq": false
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 331.69,
+          "tps": 771.8,
+          "eq": false
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 340.38,
+          "tps": 752.1,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 489.3,
+          "tps": 523.2,
+          "eq": false
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 423.49,
+          "tps": 604.5,
+          "eq": false
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 399.69,
+          "tps": 640.5,
+          "eq": false
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 362.09,
+          "tps": 707.0,
+          "eq": false
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 403.98,
+          "tps": 633.7,
+          "eq": false
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 404.87,
+          "tps": 632.3,
+          "eq": false
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 349.2,
+          "tps": 733.1,
+          "eq": false
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 373.78,
+          "tps": 684.9,
+          "eq": false
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 438.58,
+          "tps": 583.7,
+          "eq": false
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 442.37,
+          "tps": 578.7,
+          "eq": false
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 540.54,
+          "tps": 473.6,
+          "eq": false
+        }
+      },
+      "gsm8k": {
+        "pass": 15,
+        "total": 20,
+        "tps": 650.84,
+        "fails": [
+          {
+            "id": "gsm03",
+            "gold": "70000",
+            "pred": "150"
+          },
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "0"
+          },
+          {
+            "id": "gsm14",
+            "gold": "18",
+            "pred": "6"
+          },
+          {
+            "id": "gsm15",
+            "gold": "60",
+            "pred": "16"
+          },
+          {
+            "id": "gsm16",
+            "gold": "270",
+            "pred": "30"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 692.47,
+        "fails": [
+          {
+            "id": "he06_make_palindrome",
+            "err": "AssertionError"
+          }
+        ]
+      }
+    },
+    "V4W_MODE2_m9_turbo": {
+      "arm": "V4W_MODE2_m9_turbo",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a35",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_ROUTE2": "v4_turbo",
+        "BASALT_R2_KANCHOR": "4",
+        "BASALT_R2_BUDGET_B": "17",
+        "BASALT_R2_WMIN": "0.23"
+      },
+      "bit_exact": "1/14",
+      "mismatches": [
+        "code_edit_1",
+        "code_edit_2",
+        "humaneval_1",
+        "humaneval_2",
+        "humaneval_3",
+        "gsm8k_1",
+        "gsm8k_2",
+        "gsm8k_3",
+        "json_1",
+        "json_2",
+        "zh_code_1",
+        "zh_math_1",
+        "zh_sys_1"
+      ],
+      "all14_tps": 649.13,
+      "en11_tps": 675.78,
+      "zh3_tps": 567.7,
+      "wall_tps": 503.78,
+      "mean_dl": 5.75,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 2329,
+        "dg_accepted": 101836,
+        "dg_relaxed_pct": 2.3,
+        "dg_max_L": 5.16
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 233,
+          "ms": 321.91,
+          "tps": 723.8,
+          "eq": false
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 345.71,
+          "tps": 740.5,
+          "eq": false
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 318.41,
+          "tps": 804.0,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 407.71,
+          "tps": 627.9,
+          "eq": false
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 435.6,
+          "tps": 587.7,
+          "eq": false
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 398.01,
+          "tps": 643.2,
+          "eq": false
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 399.38,
+          "tps": 641.0,
+          "eq": false
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 397.39,
+          "tps": 644.2,
+          "eq": false
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 391.62,
+          "tps": 653.7,
+          "eq": false
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 350.21,
+          "tps": 731.0,
+          "eq": false
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 367.08,
+          "tps": 697.4,
+          "eq": false
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 440.7,
+          "tps": 580.9,
+          "eq": false
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 420.02,
+          "tps": 609.5,
+          "eq": false
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 492.12,
+          "tps": 520.2,
+          "eq": false
+        }
+      },
+      "gsm8k": {
+        "pass": 15,
+        "total": 20,
+        "tps": 674.42,
+        "fails": [
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "0"
+          },
+          {
+            "id": "gsm14",
+            "gold": "18",
+            "pred": "3"
+          },
+          {
+            "id": "gsm15",
+            "gold": "60",
+            "pred": "1"
+          },
+          {
+            "id": "gsm17",
+            "gold": "204",
+            "pred": "3"
+          },
+          {
+            "id": "gsm20",
+            "gold": "1026",
+            "pred": "1030"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 696.64,
+        "fails": [
+          {
+            "id": "he19_roman_to_int",
+            "err": "AssertionError"
+          }
+        ]
+      }
+    },
+    "V4C0_L_wise_a20": {
+      "arm": "V4C0_L_wise_a20",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a20",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_MTP_CALIB": "0"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 485.23,
+      "en11_tps": 514.2,
+      "zh3_tps": 402.83,
+      "wall_tps": 395.11,
+      "mean_dl": 5.07,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 2624,
+        "dg_accepted": 111249,
+        "dg_relaxed_pct": 2.4,
+        "dg_max_L": 5.16
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 394.9,
+          "tps": 579.9,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 500.2,
+          "tps": 511.8,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 429.89,
+          "tps": 595.5,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 569.78,
+          "tps": 449.3,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 508.04,
+          "tps": 503.9,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 520.85,
+          "tps": 491.5,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 525.67,
+          "tps": 487.0,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 526.97,
+          "tps": 485.8,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 549.59,
+          "tps": 465.8,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 430.69,
+          "tps": 594.4,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 467.41,
+          "tps": 547.7,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 595.63,
+          "tps": 429.8,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 623.63,
+          "tps": 410.5,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 687.25,
+          "tps": 372.5,
+          "eq": true
+        }
+      }
+    },
+    "V4C0_L_wise_a35": {
+      "arm": "V4C0_L_wise_a35",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_MTP_CALIB": "0"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 483.22,
+      "en11_tps": 514.36,
+      "zh3_tps": 396.15,
+      "wall_tps": 393.94,
+      "mean_dl": 4.99,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 2624,
+        "dg_accepted": 111249,
+        "dg_relaxed_pct": 2.4,
+        "dg_max_L": 5.16
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 397.57,
+          "tps": 576.0,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 500.49,
+          "tps": 511.5,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 422.37,
+          "tps": 606.1,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 565.62,
+          "tps": 452.6,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 489.2,
+          "tps": 523.3,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 520.43,
+          "tps": 491.9,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 531.78,
+          "tps": 481.4,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 529.69,
+          "tps": 483.3,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 553.63,
+          "tps": 462.4,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 442.22,
+          "tps": 578.9,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 469.29,
+          "tps": 545.5,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 621.81,
+          "tps": 411.7,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 623.48,
+          "tps": 410.6,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 693.39,
+          "tps": 369.2,
+          "eq": true
+        }
+      }
+    },
+    "V4C0_L_wise_a50": {
+      "arm": "V4C0_L_wise_a50",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a50",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_MTP_CALIB": "0"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 481.2,
+      "en11_tps": 514.33,
+      "zh3_tps": 389.99,
+      "wall_tps": 392.72,
+      "mean_dl": 4.89,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 2624,
+        "dg_accepted": 111249,
+        "dg_relaxed_pct": 2.4,
+        "dg_max_L": 5.16
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 395.58,
+          "tps": 578.9,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 491.65,
+          "tps": 520.7,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 421.68,
+          "tps": 607.1,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 552.92,
+          "tps": 463.0,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 500.59,
+          "tps": 511.4,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 509.35,
+          "tps": 502.6,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 542.95,
+          "tps": 471.5,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 536.69,
+          "tps": 477.0,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 558.83,
+          "tps": 458.1,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 450.78,
+          "tps": 567.9,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 461.59,
+          "tps": 554.6,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 609.81,
+          "tps": 419.8,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 643.38,
+          "tps": 397.9,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 716.08,
+          "tps": 357.5,
+          "eq": true
+        }
+      }
+    },
+    "V4C0_L_wise_a65": {
+      "arm": "V4C0_L_wise_a65",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/mtp_v4_work/wise_ft/wise_a65",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_MTP_CALIB": "0"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 476.81,
+      "en11_tps": 509.39,
+      "zh3_tps": 386.94,
+      "wall_tps": 389.82,
+      "mean_dl": 4.81,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 2624,
+        "dg_accepted": 111249,
+        "dg_relaxed_pct": 2.4,
+        "dg_max_L": 5.16
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 400.98,
+          "tps": 571.1,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 499.41,
+          "tps": 512.6,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 419.81,
+          "tps": 609.8,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 544.45,
+          "tps": 470.2,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 496.61,
+          "tps": 515.5,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 511.8,
+          "tps": 500.2,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 573.35,
+          "tps": 446.5,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 541.34,
+          "tps": 472.9,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 549.95,
+          "tps": 465.5,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 467.07,
+          "tps": 548.1,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 470.42,
+          "tps": 544.2,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 607.07,
+          "tps": 421.7,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 646.95,
+          "tps": 395.7,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 730.8,
+          "tps": 350.3,
+          "eq": true
+        }
+      }
+    },
+    "V4C0_L_a35_tight": {
+      "arm": "V4C0_L_a35_tight",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_MTP_CALIB": "0",
+        "BASALT_CUM_BASE": "0.42",
+        "BASALT_CUM_LO": "0.30"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 489.25,
+      "en11_tps": 523.94,
+      "zh3_tps": 394.41,
+      "wall_tps": 398.15,
+      "mean_dl": 4.94,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 2624,
+        "dg_accepted": 111249,
+        "dg_relaxed_pct": 2.4,
+        "dg_max_L": 5.16
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 397.22,
+          "tps": 576.5,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 480.57,
+          "tps": 532.7,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 422.37,
+          "tps": 606.1,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 550.66,
+          "tps": 464.9,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 490.14,
+          "tps": 522.3,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 476.81,
+          "tps": 536.9,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 532.78,
+          "tps": 480.5,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 525.99,
+          "tps": 486.7,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 543.41,
+          "tps": 471.1,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 437.83,
+          "tps": 584.7,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 465.37,
+          "tps": 550.1,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 601.65,
+          "tps": 425.5,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 621.36,
+          "tps": 412.0,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 724.19,
+          "tps": 353.5,
+          "eq": true
+        }
+      }
+    },
+    "V4C0_L_a35_xvocab": {
+      "arm": "V4C0_L_a35_xvocab",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_MTP_CALIB": "0"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 482.24,
+      "en11_tps": 512.53,
+      "zh3_tps": 397.05,
+      "wall_tps": 393.53,
+      "mean_dl": 5.06,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 2624,
+        "dg_accepted": 111249,
+        "dg_relaxed_pct": 2.4,
+        "dg_max_L": 5.16
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 402.53,
+          "tps": 568.9,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 493.54,
+          "tps": 518.7,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 426.52,
+          "tps": 600.2,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 567.12,
+          "tps": 451.4,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 474.34,
+          "tps": 539.7,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 511.9,
+          "tps": 500.1,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 545.49,
+          "tps": 469.3,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 536.35,
+          "tps": 477.3,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 557.37,
+          "tps": 459.3,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 452.62,
+          "tps": 565.6,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 473.9,
+          "tps": 540.2,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 617.46,
+          "tps": 414.6,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 622.87,
+          "tps": 411.0,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 693.96,
+          "tps": 368.9,
+          "eq": true
+        }
+      }
+    },
+    "V4C0_MODE1_LOSSLESS_CHAMP": {
+      "arm": "V4C0_MODE1_LOSSLESS_CHAMP",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_SPEED_MODE": "lossless",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_MTP_CALIB": "0",
+        "BASALT_CUM_BASE": "0.42",
+        "BASALT_CUM_LO": "0.30"
+      },
+      "bit_exact": "14/14",
+      "mismatches": [],
+      "all14_tps": 489.2,
+      "en11_tps": 523.91,
+      "zh3_tps": 394.34,
+      "wall_tps": 398.07,
+      "mean_dl": 4.94,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 2624,
+        "dg_accepted": 111249,
+        "dg_relaxed_pct": 2.4,
+        "dg_max_L": 5.16
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 397.22,
+          "tps": 576.5,
+          "eq": true
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 480.57,
+          "tps": 532.7,
+          "eq": true
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 422.37,
+          "tps": 606.1,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 550.66,
+          "tps": 464.9,
+          "eq": true
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 490.23,
+          "tps": 522.2,
+          "eq": true
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 476.9,
+          "tps": 536.8,
+          "eq": true
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 532.78,
+          "tps": 480.5,
+          "eq": true
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 525.88,
+          "tps": 486.8,
+          "eq": true
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 543.64,
+          "tps": 470.9,
+          "eq": true
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 437.91,
+          "tps": 584.6,
+          "eq": true
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 465.29,
+          "tps": 550.2,
+          "eq": true
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 601.79,
+          "tps": 425.4,
+          "eq": true
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 621.36,
+          "tps": 412.0,
+          "eq": true
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 724.39,
+          "tps": 353.4,
+          "eq": true
+        }
+      },
+      "gsm8k": {
+        "pass": 18,
+        "total": 20,
+        "tps": 504.21,
+        "fails": [
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "1.5"
+          },
+          {
+            "id": "gsm15",
+            "gold": "60",
+            "pred": "2"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 549.44,
+        "fails": [
+          {
+            "id": "he06_make_palindrome",
+            "err": "AssertionError"
+          }
+        ]
+      }
+    },
+    "V4C0_MODE2_m5_bal": {
+      "arm": "V4C0_MODE2_m5_bal",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_MTP_CALIB": "0",
+        "BASALT_ROUTE2": "balanced"
+      },
+      "bit_exact": "1/14",
+      "mismatches": [
+        "code_edit_1",
+        "code_edit_2",
+        "humaneval_1",
+        "humaneval_2",
+        "humaneval_3",
+        "gsm8k_1",
+        "gsm8k_2",
+        "gsm8k_3",
+        "json_1",
+        "json_2",
+        "zh_code_1",
+        "zh_math_1",
+        "zh_sys_1"
+      ],
+      "all14_tps": 615.51,
+      "en11_tps": 664.79,
+      "zh3_tps": 484.98,
+      "wall_tps": 482.74,
+      "mean_dl": 5.29,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 2681,
+        "dg_accepted": 114225,
+        "dg_relaxed_pct": 2.3,
+        "dg_max_L": 5.16
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 229,
+          "ms": 314.22,
+          "tps": 728.8,
+          "eq": false
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 345.99,
+          "tps": 739.9,
+          "eq": false
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 339.61,
+          "tps": 753.8,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 430.69,
+          "tps": 594.4,
+          "eq": false
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 441.0,
+          "tps": 580.5,
+          "eq": false
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 384.38,
+          "tps": 666.0,
+          "eq": false
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 392.52,
+          "tps": 652.2,
+          "eq": false
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 408.23,
+          "tps": 627.1,
+          "eq": false
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 424.9,
+          "tps": 602.5,
+          "eq": false
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 363.79,
+          "tps": 703.7,
+          "eq": false
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 350.01,
+          "tps": 731.4,
+          "eq": false
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 491.74,
+          "tps": 520.6,
+          "eq": false
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 492.31,
+          "tps": 520.0,
+          "eq": false
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 599.53,
+          "tps": 427.0,
+          "eq": false
+        }
+      },
+      "gsm8k": {
+        "pass": 15,
+        "total": 20,
+        "tps": 656.78,
+        "fails": [
+          {
+            "id": "gsm03",
+            "gold": "70000",
+            "pred": "2"
+          },
+          {
+            "id": "gsm06",
+            "gold": "64",
+            "pred": "40"
+          },
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "135"
+          },
+          {
+            "id": "gsm14",
+            "gold": "18",
+            "pred": "1"
+          },
+          {
+            "id": "gsm15",
+            "gold": "60",
+            "pred": "100"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 679.28,
+        "fails": [
+          {
+            "id": "he06_make_palindrome",
+            "err": "AssertionError"
+          }
+        ]
+      }
+    },
+    "V4C0_MODE2_m5_turbo": {
+      "arm": "V4C0_MODE2_m5_turbo",
+      "spec": 8,
+      "env": {
+        "BASALT_NVFP4_2560": "0",
+        "BASALT_MTP_OVERLAY": "/content/stage3_v4_outputs/qwen38_125b_mtp_v4",
+        "BASALT_MTP_EXPERTS_FMT": "q2",
+        "BASALT_MTP_CALIB": "0",
+        "BASALT_ROUTE2": "turbo"
+      },
+      "bit_exact": "1/14",
+      "mismatches": [
+        "code_edit_1",
+        "code_edit_2",
+        "humaneval_1",
+        "humaneval_2",
+        "humaneval_3",
+        "gsm8k_1",
+        "gsm8k_2",
+        "gsm8k_3",
+        "json_1",
+        "json_2",
+        "zh_code_1",
+        "zh_math_1",
+        "zh_sys_1"
+      ],
+      "all14_tps": 644.71,
+      "en11_tps": 687.55,
+      "zh3_tps": 524.87,
+      "wall_tps": 501.8,
+      "mean_dl": 5.4,
+      "telemetry": {
+        "moe_prune_cfg": "mode=5 k_min=3 k_anchor=0 decay=2 w_min=0.190 protect=1/1 B=0 prof=0",
+        "dg_relaxed": 2944,
+        "dg_accepted": 126882,
+        "dg_relaxed_pct": 2.3,
+        "dg_max_L": 5.16
+      },
+      "per_prompt": {
+        "code_edit_1": {
+          "cat": "code_edit",
+          "tok": 254,
+          "ms": 311.08,
+          "tps": 816.5,
+          "eq": false
+        },
+        "code_edit_2": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 336.0,
+          "tps": 761.9,
+          "eq": false
+        },
+        "code_edit_3": {
+          "cat": "code_edit",
+          "tok": 256,
+          "ms": 319.8,
+          "tps": 800.5,
+          "eq": true
+        },
+        "humaneval_1": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 408.23,
+          "tps": 627.1,
+          "eq": false
+        },
+        "humaneval_2": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 427.02,
+          "tps": 599.5,
+          "eq": false
+        },
+        "humaneval_3": {
+          "cat": "humaneval",
+          "tok": 256,
+          "ms": 419.19,
+          "tps": 610.7,
+          "eq": false
+        },
+        "gsm8k_1": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 374.6,
+          "tps": 683.4,
+          "eq": false
+        },
+        "gsm8k_2": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 392.7,
+          "tps": 651.9,
+          "eq": false
+        },
+        "gsm8k_3": {
+          "cat": "gsm8k",
+          "tok": 256,
+          "ms": 376.58,
+          "tps": 679.8,
+          "eq": false
+        },
+        "json_1": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 361.48,
+          "tps": 708.2,
+          "eq": false
+        },
+        "json_2": {
+          "cat": "structured",
+          "tok": 256,
+          "ms": 366.08,
+          "tps": 699.3,
+          "eq": false
+        },
+        "zh_code_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 452.14,
+          "tps": 566.2,
+          "eq": false
+        },
+        "zh_math_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 444.83,
+          "tps": 575.5,
+          "eq": false
+        },
+        "zh_sys_1": {
+          "cat": "zh_tech",
+          "tok": 256,
+          "ms": 566.25,
+          "tps": 452.1,
+          "eq": false
+        }
+      },
+      "gsm8k": {
+        "pass": 17,
+        "total": 20,
+        "tps": 681.78,
+        "fails": [
+          {
+            "id": "gsm09",
+            "gold": "45",
+            "pred": "3"
+          },
+          {
+            "id": "gsm15",
+            "gold": "60",
+            "pred": "12"
+          },
+          {
+            "id": "gsm17",
+            "gold": "204",
+            "pred": "3.00"
+          }
+        ]
+      },
+      "humaneval": {
+        "pass": 19,
+        "total": 20,
+        "tps": 700.04,
+        "fails": [
+          {
+            "id": "he18_longest_inc",
+            "err": "SyntaxError: invalid syntax"
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "best_nvfp4_2560": 0,
+    "use_expanded_draft_vocab": false,
+    "mode1_lossless_champ": 470.02,
+    "baseline_mtp8_lossless": 480.2,
+    "wise_ft_winner": "wise_a35",
+    "wise_ft_alpha": {
+      "dense": 0.35,
+      "experts": 0.35
+    },
+    "wise_ft_use_xvocab": false,
+    "wise_ft_mode1_lossless": 477.93,
+    "wise_ft_mode1_dl": 5.26,
+    "calib0_mode1_winner": "V4C0_L_a35_tight",
+    "calib0_mode1_tps": 489.2,
+    "calib0_mode1_dl": 4.94
+  }
+}

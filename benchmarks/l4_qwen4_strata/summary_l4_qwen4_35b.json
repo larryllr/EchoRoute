@@ -1,0 +1,173 @@
+{
+  "_meta": {
+    "gpu": "NVIDIA L4, 23034 MiB, 580.82.07",
+    "engine": "llama.cpp (e339c7d)",
+    "model": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "mtp": "mtp-Qwen4-35B-A3B-Q4_0.gguf",
+    "page_cache_warmed": true
+  },
+  "pure_fwd_bench": {
+    "unpruned": {
+      "pp3": {
+        "avg_ts": 73.38,
+        "stddev_ts": 4.6,
+        "avg_ms": 41.02
+      },
+      "pp5": {
+        "avg_ts": 87.43,
+        "stddev_ts": 5.13,
+        "avg_ms": 57.35
+      },
+      "pp7": {
+        "avg_ts": 99.32,
+        "stddev_ts": 1.22,
+        "avg_ms": 70.49
+      },
+      "pp9": {
+        "avg_ts": 103.05,
+        "stddev_ts": 4.15,
+        "avg_ms": 87.45
+      },
+      "tg1": {
+        "avg_ts": 40.63,
+        "stddev_ts": 1.9,
+        "avg_ms": 24.66
+      }
+    },
+    "coprune_k3_w18": {
+      "pp3": {
+        "avg_ts": 144.76,
+        "stddev_ts": 19.69,
+        "avg_ms": 21.11
+      },
+      "pp5": {
+        "avg_ts": 222.19,
+        "stddev_ts": 7.65,
+        "avg_ms": 22.53
+      },
+      "pp7": {
+        "avg_ts": 281.58,
+        "stddev_ts": 8.0,
+        "avg_ms": 24.88
+      },
+      "pp9": {
+        "avg_ts": 340.37,
+        "stddev_ts": 17.85,
+        "avg_ms": 26.5
+      },
+      "tg1": {
+        "avg_ts": 56.19,
+        "stddev_ts": 2.78,
+        "avg_ms": 17.83
+      }
+    },
+    "coprune_k2_w20": {
+      "pp3": {
+        "avg_ts": 149.39,
+        "stddev_ts": 21.33,
+        "avg_ms": 20.49
+      },
+      "pp5": {
+        "avg_ts": 231.1,
+        "stddev_ts": 11.42,
+        "avg_ms": 21.68
+      },
+      "pp7": {
+        "avg_ts": 294.8,
+        "stddev_ts": 9.29,
+        "avg_ms": 23.76
+      },
+      "pp9": {
+        "avg_ts": 358.52,
+        "stddev_ts": 18.76,
+        "avg_ms": 25.16
+      },
+      "tg1": {
+        "avg_ts": 56.26,
+        "stddev_ts": 2.98,
+        "avg_ms": 17.82
+      }
+    },
+    "coprune_k2_w23": {
+      "pp3": {
+        "avg_ts": 150.28,
+        "stddev_ts": 21.14,
+        "avg_ms": 20.36
+      },
+      "pp5": {
+        "avg_ts": 234.95,
+        "stddev_ts": 11.43,
+        "avg_ms": 21.32
+      },
+      "pp7": {
+        "avg_ts": 298.8,
+        "stddev_ts": 8.78,
+        "avg_ms": 23.44
+      },
+      "pp9": {
+        "avg_ts": 365.85,
+        "stddev_ts": 16.37,
+        "avg_ms": 24.64
+      },
+      "tg1": {
+        "avg_ts": 54.77,
+        "stddev_ts": 6.09,
+        "avg_ms": 18.47
+      }
+    },
+    "moespec_B14": {
+      "pp3": {
+        "avg_ts": 135.45,
+        "stddev_ts": 13.35,
+        "avg_ms": 22.35
+      },
+      "pp5": {
+        "avg_ts": 218.38,
+        "stddev_ts": 7.77,
+        "avg_ms": 22.92
+      },
+      "pp7": {
+        "avg_ts": 287.69,
+        "stddev_ts": 7.89,
+        "avg_ms": 24.35
+      },
+      "pp9": {
+        "avg_ts": 360.72,
+        "stddev_ts": 16.56,
+        "avg_ms": 24.99
+      },
+      "tg1": {
+        "avg_ts": 56.25,
+        "stddev_ts": 2.86,
+        "avg_ms": 17.82
+      }
+    },
+    "moespec_B16": {
+      "pp3": {
+        "avg_ts": 132.09,
+        "stddev_ts": 12.13,
+        "avg_ms": 22.89
+      },
+      "pp5": {
+        "avg_ts": 212.15,
+        "stddev_ts": 6.86,
+        "avg_ms": 23.59
+      },
+      "pp7": {
+        "avg_ts": 279.32,
+        "stddev_ts": 8.29,
+        "avg_ms": 25.08
+      },
+      "pp9": {
+        "avg_ts": 351.33,
+        "stddev_ts": 15.03,
+        "avg_ms": 25.66
+      },
+      "tg1": {
+        "avg_ts": 56.34,
+        "stddev_ts": 2.72,
+        "avg_ms": 17.79
+      }
+    }
+  }
+}

@@ -1,0 +1,319 @@
+{
+  "model": "allenai/OLMoE-1B-7B-0125-Instruct",
+  "gpu_name": "NVIDIA L4",
+  "gpu_vram_gb": 22.03,
+  "calibrate_s": 0.518,
+  "layer_scales": [
+    0.7567,
+    0.5265,
+    0.5495,
+    0.6409,
+    0.6033,
+    0.6283,
+    0.6706,
+    0.7232,
+    0.8324,
+    0.9606,
+    1.0163,
+    1.0103,
+    1.0221,
+    1.0698,
+    1.0339,
+    1.042
+  ],
+  "baseline": {
+    "ppl": 17.5011,
+    "U4": 21.16,
+    "U8": 31.77,
+    "U16": 42.94,
+    "ent": 0.9526,
+    "dead": 0
+  },
+  "kcore_ablation": {
+    "kc0": {
+      "ppl": 18.0222,
+      "U4": 17.9,
+      "U8": 25.9,
+      "U16": 35.39,
+      "ent": 0.9387,
+      "dead": 6
+    },
+    "kc1": {
+      "ppl": 18.0147,
+      "U4": 17.9,
+      "U8": 25.9,
+      "U16": 35.4,
+      "ent": 0.9387,
+      "dead": 6
+    },
+    "kc2": {
+      "ppl": 17.9262,
+      "U4": 17.9,
+      "U8": 25.91,
+      "U16": 35.42,
+      "ent": 0.9387,
+      "dead": 6
+    },
+    "kc3": {
+      "ppl": 17.9467,
+      "U4": 17.93,
+      "U8": 25.97,
+      "U16": 35.48,
+      "ent": 0.9389,
+      "dead": 7
+    },
+    "kc4": {
+      "ppl": 17.785,
+      "U4": 18.03,
+      "U8": 26.17,
+      "U16": 35.81,
+      "ent": 0.9396,
+      "dead": 7
+    }
+  },
+  "block_stride_ablation": {
+    "B1": {
+      "ppl": 17.9262,
+      "U4": 17.9,
+      "U8": 25.91,
+      "U16": 35.42,
+      "ent": 0.9387,
+      "dead": 6
+    },
+    "B4": {
+      "ppl": 18.2385,
+      "U4": 19.74,
+      "U8": 27.04,
+      "U16": 35.32,
+      "ent": 0.9362,
+      "dead": 3
+    },
+    "B8": {
+      "ppl": 17.9811,
+      "U4": 20.21,
+      "U8": 29.36,
+      "U16": 36.89,
+      "ent": 0.9366,
+      "dead": 2
+    },
+    "B16": {
+      "ppl": 18.0387,
+      "U4": 20.63,
+      "U8": 30.34,
+      "U16": 39.99,
+      "ent": 0.9407,
+      "dead": 1
+    }
+  },
+  "scale_ablation": {
+    "static_std": {
+      "ppl": 18.2882,
+      "U4": 17.14,
+      "U8": 24.57,
+      "U16": 33.63,
+      "ent": 0.9359,
+      "dead": 12
+    },
+    "raw": {
+      "ppl": 19.588,
+      "U4": 16.09,
+      "U8": 22.69,
+      "U16": 31.02,
+      "ent": 0.9317,
+      "dead": 20
+    }
+  },
+  "batch_window_gpu_ms": {
+    "B1_W4": {
+      "stock_hf_ms": 29.5,
+      "base_wrapper_ms": 29.24,
+      "coact_ms": 32.851,
+      "u_base": 18.81,
+      "u_coact": 17.19,
+      "u_red_pct": 8.6,
+      "fair_routing_speedup_pct": -11.0,
+      "dropin_plugin_speedup_pct": -10.2
+    },
+    "B1_W8": {
+      "stock_hf_ms": 40.849,
+      "base_wrapper_ms": 40.999,
+      "coact_ms": 42.745,
+      "u_base": 33.12,
+      "u_coact": 29.56,
+      "u_red_pct": 10.7,
+      "fair_routing_speedup_pct": -4.1,
+      "dropin_plugin_speedup_pct": -4.4
+    },
+    "B1_W16": {
+      "stock_hf_ms": 47.818,
+      "base_wrapper_ms": 47.572,
+      "coact_ms": 49.004,
+      "u_base": 41.62,
+      "u_coact": 37.31,
+      "u_red_pct": 10.4,
+      "fair_routing_speedup_pct": -2.9,
+      "dropin_plugin_speedup_pct": -2.4
+    },
+    "B2_W4": {
+      "stock_hf_ms": 39.815,
+      "base_wrapper_ms": 39.854,
+      "coact_ms": 41.733,
+      "u_base": 20.66,
+      "u_coact": 18.91,
+      "u_red_pct": 8.5,
+      "fair_routing_speedup_pct": -4.5,
+      "dropin_plugin_speedup_pct": -4.6
+    },
+    "B2_W8": {
+      "stock_hf_ms": 51.634,
+      "base_wrapper_ms": 51.878,
+      "coact_ms": 52.725,
+      "u_base": 34.28,
+      "u_coact": 30.66,
+      "u_red_pct": 10.6,
+      "fair_routing_speedup_pct": -1.6,
+      "dropin_plugin_speedup_pct": -2.1
+    },
+    "B2_W16": {
+      "stock_hf_ms": 57.998,
+      "base_wrapper_ms": 57.903,
+      "coact_ms": 57.507,
+      "u_base": 43.94,
+      "u_coact": 38.56,
+      "u_red_pct": 12.2,
+      "fair_routing_speedup_pct": 0.7,
+      "dropin_plugin_speedup_pct": 0.9
+    },
+    "B4_W4": {
+      "stock_hf_ms": 51.459,
+      "base_wrapper_ms": 51.352,
+      "coact_ms": 51.651,
+      "u_base": 21.44,
+      "u_coact": 19.45,
+      "u_red_pct": 9.3,
+      "fair_routing_speedup_pct": -0.6,
+      "dropin_plugin_speedup_pct": -0.4
+    },
+    "B4_W8": {
+      "stock_hf_ms": 57.083,
+      "base_wrapper_ms": 56.941,
+      "coact_ms": 56.478,
+      "u_base": 33.81,
+      "u_coact": 30.12,
+      "u_red_pct": 10.9,
+      "fair_routing_speedup_pct": 0.8,
+      "dropin_plugin_speedup_pct": 1.1
+    },
+    "B4_W16": {
+      "stock_hf_ms": 61.814,
+      "base_wrapper_ms": 61.645,
+      "coact_ms": 60.508,
+      "u_base": 43.03,
+      "u_coact": 38.2,
+      "u_red_pct": 11.2,
+      "fair_routing_speedup_pct": 1.9,
+      "dropin_plugin_speedup_pct": 2.2
+    }
+  },
+  "cross_gpu_roofline": [
+    {
+      "scenario": "Blackwell RTX PRO 6000 (NVFP4, 1.8 TB/s) \u2014 125B Causal B4 [Measured]",
+      "model": "125B_B4",
+      "u_base": 32.16,
+      "u_coact": 20.7,
+      "u_red_pct": 35.6,
+      "moe_share_base_pct": 38.7,
+      "ms_base": 9.75,
+      "ms_coact": 8.6,
+      "e2e_speedup_pct": 13.4
+    },
+    {
+      "scenario": "Blackwell RTX PRO 6000 (NVFP4, 1.8 TB/s) \u2014 125B Causal B1 [Measured]",
+      "model": "125B_B1",
+      "u_base": 32.16,
+      "u_coact": 18.89,
+      "u_red_pct": 41.3,
+      "moe_share_base_pct": 38.7,
+      "ms_base": 9.75,
+      "ms_coact": 8.82,
+      "e2e_speedup_pct": 10.6
+    },
+    {
+      "scenario": "Blackwell RTX PRO 6000 (NVFP4, 1.8 TB/s) \u2014 125B + Paper1 [Measured]",
+      "model": "125B_P1",
+      "u_base": 32.16,
+      "u_coact": 12.28,
+      "u_red_pct": 61.8,
+      "moe_share_base_pct": 38.7,
+      "ms_base": 9.75,
+      "ms_coact": 7.61,
+      "e2e_speedup_pct": 28.2
+    },
+    {
+      "scenario": "H100-SXM5 80GB x2 TP2 (FP8, 2.7 TB/s eff) \u2014 125B Causal B4",
+      "model": "125B_B4",
+      "u_base": 32.16,
+      "u_coact": 20.7,
+      "u_red_pct": 35.6,
+      "moe_share_base_pct": 43.7,
+      "ms_base": 10.29,
+      "ms_coact": 8.91,
+      "e2e_speedup_pct": 15.5
+    },
+    {
+      "scenario": "A100-SXM4 80GB x4 TP4 (BF16, 1.6 TB/s eff) \u2014 125B Causal B4",
+      "model": "125B_B4",
+      "u_base": 32.16,
+      "u_coact": 20.7,
+      "u_red_pct": 35.6,
+      "moe_share_base_pct": 67.8,
+      "ms_base": 22.38,
+      "ms_coact": 17.25,
+      "e2e_speedup_pct": 29.7
+    },
+    {
+      "scenario": "A100-SXM4 80GB (BF16, 1.6 TB/s eff) \u2014 OLMoE-7B W=16 [Measured |U|]",
+      "model": "OLMoE_W16",
+      "u_base": 42.94,
+      "u_coact": 33.63,
+      "u_red_pct": 21.7,
+      "moe_share_base_pct": 79.4,
+      "ms_base": 6.8,
+      "ms_coact": 5.75,
+      "e2e_speedup_pct": 18.3
+    },
+    {
+      "scenario": "RTX 4090 24GB (BF16, 0.85 TB/s eff) \u2014 OLMoE-7B W=16 [Measured |U|]",
+      "model": "OLMoE_W16",
+      "u_base": 42.94,
+      "u_coact": 33.63,
+      "u_red_pct": 21.7,
+      "moe_share_base_pct": 85.0,
+      "ms_base": 11.97,
+      "ms_coact": 9.9,
+      "e2e_speedup_pct": 20.8
+    },
+    {
+      "scenario": "RTX 4090 24GB (NVFP4 + 35% PCIe Gen4 Offload @ 24 GB/s) \u2014 125B B4",
+      "model": "125B_B4",
+      "u_base": 32.16,
+      "u_coact": 20.7,
+      "u_red_pct": 35.6,
+      "moe_share_base_pct": 91.3,
+      "ms_base": 108.66,
+      "ms_coact": 73.57,
+      "e2e_speedup_pct": 47.7
+    },
+    {
+      "scenario": "RTX 5090 32GB (NVFP4 + 25% PCIe Gen5 Offload @ 48 GB/s) \u2014 125B B4",
+      "model": "125B_B4",
+      "u_base": 32.16,
+      "u_coact": 20.7,
+      "u_red_pct": 35.6,
+      "moe_share_base_pct": 83.4,
+      "ms_base": 43.33,
+      "ms_coact": 30.67,
+      "e2e_speedup_pct": 41.3
+    }
+  ]
+}

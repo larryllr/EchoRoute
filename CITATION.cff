@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use EchoRoute, LLR-MTP, or their benchmarks in your research or inference engine, please cite this work."
+type: software
+title: "Breaking Both Walls of Fine-Grained MoE Decoding: Lossless Multi-Token Drafting (LLR-MTP) and Strictly Causal Working-Set Routing (EchoRoute)"
+version: 1.0.0
+date-released: 2026-12-11
+license: Apache-2.0
+repository-code: "https://github.com/larryllr/EchoRoute"
+url: "https://github.com/larryllr/EchoRoute"
+authors:
+  - family-names: Li
+    given-names: Liangrui
+    email: kuankuanllr@gmail.com
+    affiliation: "Independent Researcher"
+keywords:
+  - speculative decoding
+  - mixture of experts
+  - multi-token prediction
+  - causal routing
+  - working-set caching
+  - large language models
+  - CUDA
+  - Triton
+  - Blackwell
+  - Qwen
+abstract: >-
+  A two-stage inference framework addressing both the Lossless Drafting Wall and
+  the MoE Verification Memory Wall in fine-grained Mixture-of-Experts LLMs
+  (64-512 experts/layer). Stage 1 (LLR-MTP) combines a zero-training instant
+  deployment mode (30s empirical Zipf cache profiling, balanced 32K Q4 draft head,
+  online Dynamic-d2t vocabulary caching, and GDN-aware MoE-Survival stopping under
+  unmodified target verification) with optional on-policy multi-step QAT + stochastic
+  top-K distillation and WiSE-FT merging. Stage 2 (EchoRoute) introduces zero-training
+  strictly causal working-set and VRAM-residency-aware tail routing with Core-Tail
+  protection, dimensionless per-layer logit scaling, causal margin gating (EchoRoute-Ada),
+  and absolute-position block commits (EchoRoute-Block). The repository includes the
+  drop-in PyTorch/Triton plugin (echoroute, 33/33 unit tests), Blackwell SM120 Basalt
+  and NVIDIA L4 SM89 Strata C++/CUDA source integrations, and archived benchmark records.

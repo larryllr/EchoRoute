@@ -1,0 +1,4920 @@
+{
+  "meta": {
+    "version": "kmcp_v5_option_b",
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB",
+    "best_verify_env": {
+      "BASALT_NVFP4_2560": "0",
+      "BASALT_NVFP4_DOWN_PRE": "1",
+      "BASALT_DEC_GY": "48"
+    },
+    "champ_lossless_env": {
+      "BASALT_NVFP4_2560": "0",
+      "BASALT_NVFP4_DOWN_PRE": "1",
+      "BASALT_DEC_GY": "48",
+      "BASALT_SPEED_MODE": "lossless",
+      "BASALT_MTP_OVERLAY": "/content/kmcp_v5_outputs/qwen38_125b_kmcp_v5",
+      "BASALT_MTP_EXPERTS_FMT": "q2",
+      "BASALT_MTP_CALIB": "0",
+      "BASALT_MTP_DENSE_FMT": "q4",
+      "BASALT_MTP_TOPK": "8"
+    },
+    "total_seqs": 5063,
+    "on_policy_seqs": 4494,
+    "corpus_seqs": 569,
+    "total_tokens": 3741123,
+    "on_policy_tokens": 3351411,
+    "on_policy_ratio": 0.8958,
+    "dom_seqs_en_zh_code_math_json": [
+      811,
+      917,
+      1297,
+      969,
+      1069
+    ],
+    "rollout_min": 21.04,
+    "template_mode": "exact_enable_thinking_false",
+    "harvest_min": 24.51,
+    "train_min": 201.51,
+    "total_pipeline_min": 262.13
+  },
+  "sha256": [
+    "f5c8ce4cb4dd643f8ef087d4bb320019ff72cb1edb89e3c1df1455596c2096d3  basalt_kmcp_v5_sm120.tar.xz  (55222844 bytes)",
+    "8f0ec0fed8b145e62e0e72f76775adb93a20004f107a99a116b519191b1b123e  qwen38_125b_kmcp_v5.tar.gz  (759578989 bytes)",
+    "2bdfca3ed0e48e8a8175dbc0f2d47668bf1082ab71cccda56a72c94e28da8cb9  kmcp_v5_results.tar.gz  (197151 bytes)"
+  ],
+  "phase1_35b": {
+    "35B_B0_native_mtp8_lossless__exact": "14/14",
+    "35B_B0_native_mtp8_lossless__bilingual14": {
+      "arm": "35B_B0_native_mtp8_lossless",
+      "bench": "bilingual14",
+      "n": 14,
+      "pass": null,
+      "acc_pct": null,
+      "dec_tps": 560.6,
+      "wall_tps": 533.0,
+      "avg_dl": 3.73,
+      "tot_toks": 3584,
+      "telemetry": {},
+      "en11_tps": 650.92,
+      "zh_tps": 371.55
+    },
+    "35B_B0_native_mtp8_lossless__gsm8k_200": {
+      "arm": "35B_B0_native_mtp8_lossless",
+      "bench": "gsm8k_200",
+      "n": 200,
+      "pass": 169,
+      "acc_pct": 84.5,
+      "dec_tps": 676.98,
+      "wall_tps": 642.71,
+      "avg_dl": 4.47,
+      "tot_toks": 74780,
+      "telemetry": {}
+    },
+    "35B_B0_native_mtp8_lossless__humaneval": {
+      "arm": "35B_B0_native_mtp8_lossless",
+      "bench": "humaneval",
+      "n": 164,
+      "pass": 149,
+      "acc_pct": 90.85,
+      "dec_tps": 788.15,
+      "wall_tps": 712.49,
+      "avg_dl": 5.71,
+      "tot_toks": 39761,
+      "telemetry": {}
+    },
+    "35B_KMCP_dflash16_lossless__exact": "14/14",
+    "35B_KMCP_dflash16_lossless__bilingual14": {
+      "arm": "35B_KMCP_dflash16_lossless",
+      "bench": "bilingual14",
+      "n": 14,
+      "pass": null,
+      "acc_pct": null,
+      "dec_tps": 639.39,
+      "wall_tps": 605.13,
+      "avg_dl": 5.19,
+      "tot_toks": 3584,
+      "telemetry": {},
+      "en11_tps": 727.81,
+      "zh_tps": 442.34
+    },
+    "35B_KMCP_dflash16_lossless__gsm8k_200": {
+      "arm": "35B_KMCP_dflash16_lossless",
+      "bench": "gsm8k_200",
+      "n": 200,
+      "pass": 169,
+      "acc_pct": 84.5,
+      "dec_tps": 762.97,
+      "wall_tps": 720.06,
+      "avg_dl": 6.0,
+      "tot_toks": 74780,
+      "telemetry": {}
+    },
+    "35B_KMCP_dflash16_lossless__humaneval": {
+      "arm": "35B_KMCP_dflash16_lossless",
+      "bench": "humaneval",
+      "n": 164,
+      "pass": 149,
+      "acc_pct": 90.85,
+      "dec_tps": 991.53,
+      "wall_tps": 875.31,
+      "avg_dl": 9.89,
+      "tot_toks": 39761,
+      "telemetry": {}
+    },
+    "35B_PlanA_LLR_dflash_lossless__exact": "14/14",
+    "35B_PlanA_LLR_dflash_lossless__bilingual14": {
+      "arm": "35B_PlanA_LLR_dflash_lossless",
+      "bench": "bilingual14",
+      "n": 14,
+      "pass": null,
+      "acc_pct": null,
+      "dec_tps": 612.25,
+      "wall_tps": 580.72,
+      "avg_dl": 5.38,
+      "tot_toks": 3584,
+      "telemetry": {},
+      "en11_tps": 709.76,
+      "zh_tps": 407.14
+    },
+    "35B_PlanA_LLR_dflash_lossless__gsm8k_200": {
+      "arm": "35B_PlanA_LLR_dflash_lossless",
+      "bench": "gsm8k_200",
+      "n": 200,
+      "pass": 169,
+      "acc_pct": 84.5,
+      "dec_tps": 742.98,
+      "wall_tps": 702.24,
+      "avg_dl": 6.12,
+      "tot_toks": 74780,
+      "telemetry": {}
+    },
+    "35B_PlanA_LLR_dflash_lossless__humaneval": {
+      "arm": "35B_PlanA_LLR_dflash_lossless",
+      "bench": "humaneval",
+      "n": 164,
+      "pass": 149,
+      "acc_pct": 90.85,
+      "dec_tps": 992.78,
+      "wall_tps": 876.27,
+      "avg_dl": 9.99,
+      "tot_toks": 39761,
+      "telemetry": {}
+    },
+    "35B_KMCP_paper1_mode5_turbo__bilingual14": {
+      "arm": "35B_KMCP_paper1_mode5_turbo",
+      "bench": "bilingual14",
+      "n": 14,
+      "pass": null,
+      "acc_pct": null,
+      "dec_tps": 656.98,
+      "wall_tps": 620.06,
+      "avg_dl": 4.71,
+      "tot_toks": 3584,
+      "telemetry": {
+        "dg_relaxed": 81,
+        "dg_accepted": 2800,
+        "dg_relaxed_pct": 2.89,
+        "dg_blk_red": 253,
+        "dg_blk_sharp": 100,
+        "dg_blk_prob": 119,
+        "dg_blk_consec": 0,
+        "dg_blk_ledger": 0,
+        "dg_max_L": 3.95
+      },
+      "en11_tps": 710.49,
+      "zh_tps": 514.81
+    },
+    "35B_KMCP_paper1_mode5_turbo__gsm8k_200": {
+      "arm": "35B_KMCP_paper1_mode5_turbo",
+      "bench": "gsm8k_200",
+      "n": 200,
+      "pass": 160,
+      "acc_pct": 80.0,
+      "dec_tps": 845.04,
+      "wall_tps": 793.38,
+      "avg_dl": 6.18,
+      "tot_toks": 75761,
+      "telemetry": {
+        "dg_relaxed": 1786,
+        "dg_accepted": 63297,
+        "dg_relaxed_pct": 2.82,
+        "dg_blk_red": 3582,
+        "dg_blk_sharp": 1694,
+        "dg_blk_prob": 1592,
+        "dg_blk_consec": 0,
+        "dg_blk_ledger": 2,
+        "dg_max_L": 5.27
+      }
+    },
+    "35B_KMCP_paper1_mode5_turbo__humaneval": {
+      "arm": "35B_KMCP_paper1_mode5_turbo",
+      "bench": "humaneval",
+      "n": 164,
+      "pass": 145,
+      "acc_pct": 88.41,
+      "dec_tps": 1073.48,
+      "wall_tps": 942.56,
+      "avg_dl": 9.77,
+      "tot_toks": 41403,
+      "telemetry": {
+        "dg_relaxed": 428,
+        "dg_accepted": 36658,
+        "dg_relaxed_pct": 1.17,
+        "dg_blk_red": 1380,
+        "dg_blk_sharp": 313,
+        "dg_blk_prob": 344,
+        "dg_blk_consec": 0,
+        "dg_blk_ledger": 0,
+        "dg_max_L": 5.0
+      }
+    },
+    "35B_GrandSlam_LLR_mode5_turbo__bilingual14": {
+      "arm": "35B_GrandSlam_LLR_mode5_turbo",
+      "bench": "bilingual14",
+      "n": 14,
+      "pass": null,
+      "acc_pct": null,
+      "dec_tps": 621.46,
+      "wall_tps": 587.96,
+      "avg_dl": 5.16,
+      "tot_toks": 3581,
+      "telemetry": {
+        "dg_relaxed": 95,
+        "dg_accepted": 2833,
+        "dg_relaxed_pct": 3.35,
+        "dg_blk_red": 164,
+        "dg_blk_sharp": 97,
+        "dg_blk_prob": 96,
+        "dg_blk_consec": 0,
+        "dg_blk_ledger": 0,
+        "dg_max_L": 4.24
+      },
+      "en11_tps": 703.19,
+      "zh_tps": 435.88
+    },
+    "35B_GrandSlam_LLR_mode5_turbo__gsm8k_200": {
+      "arm": "35B_GrandSlam_LLR_mode5_turbo",
+      "bench": "gsm8k_200",
+      "n": 200,
+      "pass": 170,
+      "acc_pct": 85.0,
+      "dec_tps": 804.4,
+      "wall_tps": 757.61,
+      "avg_dl": 6.31,
+      "tot_toks": 76169,
+      "telemetry": {
+        "dg_relaxed": 1284,
+        "dg_accepted": 63819,
+        "dg_relaxed_pct": 2.01,
+        "dg_blk_red": 2517,
+        "dg_blk_sharp": 1602,
+        "dg_blk_prob": 1090,
+        "dg_blk_consec": 0,
+        "dg_blk_ledger": 0,
+        "dg_max_L": 5.11
+      }
+    },
+    "35B_GrandSlam_LLR_mode5_turbo__humaneval": {
+      "arm": "35B_GrandSlam_LLR_mode5_turbo",
+      "bench": "humaneval",
+      "n": 164,
+      "pass": 143,
+      "acc_pct": 87.2,
+      "dec_tps": 1023.61,
+      "wall_tps": 904.86,
+      "avg_dl": 9.76,
+      "tot_toks": 41900,
+      "telemetry": {
+        "dg_relaxed": 294,
+        "dg_accepted": 37098,
+        "dg_relaxed_pct": 0.79,
+        "dg_blk_red": 1039,
+        "dg_blk_sharp": 304,
+        "dg_blk_prob": 196,
+        "dg_blk_consec": 0,
+        "dg_blk_ledger": 0,
+        "dg_max_L": 4.28
+      }
+    },
+    "35B_GrandSlam_LLR_m10_turbo__bilingual14": {
+      "arm": "35B_GrandSlam_LLR_m10_turbo",
+      "bench": "bilingual14",
+      "n": 14,
+      "pass": null,
+      "acc_pct": null,
+      "dec_tps": 594.2,
+      "wall_tps": 563.34,
+      "avg_dl": 4.9,
+      "tot_toks": 3584,
+      "telemetry": {
+        "dg_relaxed": 82,
+        "dg_accepted": 2841,
+        "dg_relaxed_pct": 2.89,
+        "dg_blk_red": 168,
+        "dg_blk_sharp": 97,
+        "dg_blk_prob": 81,
+        "dg_blk_consec": 0,
+        "dg_blk_ledger": 0,
+        "dg_max_L": 3.42
+      },
+      "en11_tps": 656.14,
+      "zh_tps": 441.4
+    },
+    "35B_GrandSlam_LLR_m10_turbo__gsm8k_200": {
+      "arm": "35B_GrandSlam_LLR_m10_turbo",
+      "bench": "gsm8k_200",
+      "n": 200,
+      "pass": 167,
+      "acc_pct": 83.5,
+      "dec_tps": 749.53,
+      "wall_tps": 707.93,
+      "avg_dl": 6.34,
+      "tot_toks": 75063,
+      "telemetry": {
+        "dg_relaxed": 1165,
+        "dg_accepted": 63077,
+        "dg_relaxed_pct": 1.85,
+        "dg_blk_red": 2321,
+        "dg_blk_sharp": 1559,
+        "dg_blk_prob": 932,
+        "dg_blk_consec": 0,
+        "dg_blk_ledger": 0,
+        "dg_max_L": 5.06
+      }
+    },
+    "35B_GrandSlam_LLR_m10_turbo__humaneval": {
+      "arm": "35B_GrandSlam_LLR_m10_turbo",
+      "bench": "humaneval",
+      "n": 164,
+      "pass": 145,
+      "acc_pct": 88.41,
+      "dec_tps": 935.03,
+      "wall_tps": 832.83,
+      "avg_dl": 9.84,
+      "tot_toks": 41459,
+      "telemetry": {
+        "dg_relaxed": 254,
+        "dg_accepted": 36757,
+        "dg_relaxed_pct": 0.69,
+        "dg_blk_red": 903,
+        "dg_blk_sharp": 403,
+        "dg_blk_prob": 156,
+        "dg_blk_consec": 0,
+        "dg_blk_ledger": 0,
+        "dg_max_L": 5.11
+      }
+    },
+    "35B_GrandSlam_LLR_moespec_B24__bilingual14": {
+      "arm": "35B_GrandSlam_LLR_moespec_B24",
+      "bench": "bilingual14",
+      "n": 14,
+      "pass": null,
+      "acc_pct": null,
+      "dec_tps": 599.33,
+      "wall_tps": 567.86,
+      "avg_dl": 5.01,
+      "tot_toks": 3581,
+      "telemetry": {},
+      "en11_tps": 677.24,
+      "zh_tps": 421.65
+    },
+    "35B_GrandSlam_LLR_moespec_B24__gsm8k_200": {
+      "arm": "35B_GrandSlam_LLR_moespec_B24",
+      "bench": "gsm8k_200",
+      "n": 200,
+      "pass": 159,
+      "acc_pct": 79.5,
+      "dec_tps": 760.58,
+      "wall_tps": 718.13,
+      "avg_dl": 6.2,
+      "tot_toks": 75327,
+      "telemetry": {}
+    },
+    "35B_GrandSlam_LLR_moespec_B24__humaneval": {
+      "arm": "35B_GrandSlam_LLR_moespec_B24",
+      "bench": "humaneval",
+      "n": 164,
+      "pass": 147,
+      "acc_pct": 89.63,
+      "dec_tps": 980.11,
+      "wall_tps": 868.25,
+      "avg_dl": 9.91,
+      "tot_toks": 40785,
+      "telemetry": {}
+    }
+  },
+  "phase2_microbench": {
+    "verify_arms": {
+      "V0_default_gy24_pre0": {
+        "arm": "V0_default_gy24_pre0",
+        "spec": 8,
+        "env": {
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "0",
+          "BASALT_DEC_GY": "24"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 471.52,
+        "en11_tps": 500.37,
+        "zh3_tps": 389.91,
+        "json2_tps": 553.74,
+        "mean_dl": 5.05,
+        "telemetry": {
+          "windows": 749,
+          "avg_T": 5.87,
+          "tok_per_win": 4.79,
+          "ms_per_win": 10.2,
+          "verify_ms_per_win": 9.19,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 1.01
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 531.8,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 513.2,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 556.6,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 457.7,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 477.7,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 481.8,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 473.4,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 474.9,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 462.5,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 570.2,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 538.2,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 411.0,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 398.4,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 363.5,
+            "eq": true
+          }
+        }
+      },
+      "V1_gy24_pre1": {
+        "arm": "V1_gy24_pre1",
+        "spec": 8,
+        "env": {
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "24"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 469.07,
+        "en11_tps": 498.02,
+        "zh3_tps": 387.31,
+        "json2_tps": 549.01,
+        "mean_dl": 5.05,
+        "telemetry": {
+          "windows": 1498,
+          "avg_T": 5.87,
+          "tok_per_win": 4.79,
+          "ms_per_win": 10.23,
+          "verify_ms_per_win": 9.22,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 1.0
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 526.3,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 508.6,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 553.3,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 455.4,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 476.5,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 482.4,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 473.6,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 473.8,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 460.8,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 565.9,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 533.1,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 406.7,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 394.7,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 363.2,
+            "eq": true
+          }
+        }
+      },
+      "V2_gy36_pre1": {
+        "arm": "V2_gy36_pre1",
+        "spec": 8,
+        "env": {
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "36"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 471.51,
+        "en11_tps": 500.4,
+        "zh3_tps": 389.81,
+        "json2_tps": 552.57,
+        "mean_dl": 5.05,
+        "telemetry": {
+          "windows": 2247,
+          "avg_T": 5.87,
+          "tok_per_win": 4.79,
+          "ms_per_win": 10.22,
+          "verify_ms_per_win": 9.22,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 1.0
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 528.5,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 510.2,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 556.0,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 458.9,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 478.8,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 483.8,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 475.5,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 476.1,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 462.3,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 567.5,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 538.4,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 409.0,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 400.1,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 363.4,
+            "eq": true
+          }
+        }
+      },
+      "V3_gy48_pre1": {
+        "arm": "V3_gy48_pre1",
+        "spec": 8,
+        "env": {
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 472.76,
+        "en11_tps": 501.58,
+        "zh3_tps": 391.16,
+        "json2_tps": 556.26,
+        "mean_dl": 5.05,
+        "telemetry": {
+          "windows": 2996,
+          "avg_T": 5.87,
+          "tok_per_win": 4.79,
+          "ms_per_win": 10.21,
+          "verify_ms_per_win": 9.21,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 1.0
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 529.1,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 511.5,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 559.9,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 459.7,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 479.1,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 484.1,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 475.8,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 475.9,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 462.5,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 572.3,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 541.1,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 412.6,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 400.0,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 364.2,
+            "eq": true
+          }
+        }
+      },
+      "V4_gy0_uncapped_pre1": {
+        "arm": "V4_gy0_uncapped_pre1",
+        "spec": 8,
+        "env": {
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "0"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 469.13,
+        "en11_tps": 497.4,
+        "zh3_tps": 388.88,
+        "json2_tps": 551.29,
+        "mean_dl": 5.05,
+        "telemetry": {
+          "windows": 3745,
+          "avg_T": 5.87,
+          "tok_per_win": 4.79,
+          "ms_per_win": 10.21,
+          "verify_ms_per_win": 9.22,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 1.0
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 523.5,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 508.6,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 554.7,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 454.5,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 473.6,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 478.3,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 471.7,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 471.5,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 464.2,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 568.5,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 535.1,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 410.1,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 397.1,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 362.6,
+            "eq": true
+          }
+        }
+      },
+      "V5_nv4_gy48_pre1": {
+        "arm": "V5_nv4_gy48_pre1",
+        "spec": 8,
+        "env": {
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_NVFP4_2560": "4",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48"
+        },
+        "bit_exact": "3/14",
+        "mismatches": [
+          "code_edit_2",
+          "humaneval_1",
+          "humaneval_2",
+          "humaneval_3",
+          "gsm8k_1",
+          "gsm8k_2",
+          "gsm8k_3",
+          "json_1",
+          "zh_code_1",
+          "zh_math_1",
+          "zh_sys_1"
+        ],
+        "all14_tps": 456.01,
+        "en11_tps": 483.83,
+        "zh3_tps": 377.25,
+        "json2_tps": 539.85,
+        "mean_dl": 5.01,
+        "telemetry": {
+          "windows": 4515,
+          "avg_T": 5.86,
+          "tok_per_win": 4.77,
+          "ms_per_win": 10.22,
+          "verify_ms_per_win": 9.23,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.99
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 555.4,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 479.9,
+            "eq": false
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 566.0,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 410.3,
+            "eq": false
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 441.2,
+            "eq": false
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 512.6,
+            "eq": false
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 444.3,
+            "eq": false
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 464.8,
+            "eq": false
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 435.8,
+            "eq": false
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 559.3,
+            "eq": false
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 521.7,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 391.3,
+            "eq": false
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 403.7,
+            "eq": false
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 342.5,
+            "eq": false
+          }
+        }
+      },
+      "V6_nv7_gy0_pre1": {
+        "arm": "V6_nv7_gy0_pre1",
+        "spec": 8,
+        "env": {
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_NVFP4_2560": "7",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "0"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 471.59,
+        "en11_tps": 500.43,
+        "zh3_tps": 389.97,
+        "json2_tps": 553.67,
+        "mean_dl": 5.05,
+        "telemetry": {
+          "windows": 5264,
+          "avg_T": 5.86,
+          "tok_per_win": 4.77,
+          "ms_per_win": 10.22,
+          "verify_ms_per_win": 9.22,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.99
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 527.9,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 512.4,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 557.0,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 456.0,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 480.6,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 481.5,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 475.2,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 472.8,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 465.8,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 570.5,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 537.8,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 411.3,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 398.2,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 363.6,
+            "eq": true
+          }
+        }
+      }
+    },
+    "draft_zero_train": {
+      "D0_step0_q8_k10": {
+        "arm": "D0_step0_q8_k10",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/parity_overlay",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_DENSE_FMT": "q8",
+          "BASALT_MTP_TOPK": "10"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 471.04,
+        "en11_tps": 499.08,
+        "zh3_tps": 391.21,
+        "json2_tps": 551.14,
+        "mean_dl": 5.02,
+        "telemetry": {
+          "windows": 6019,
+          "avg_T": 5.86,
+          "tok_per_win": 4.77,
+          "ms_per_win": 10.21,
+          "verify_ms_per_win": 9.21,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.99
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 540.0,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 519.5,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 559.9,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 450.6,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 468.4,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 485.5,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 472.3,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 459.3,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 470.7,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 566.6,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 536.5,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 411.0,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 398.9,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 366.5,
+            "eq": true
+          }
+        }
+      },
+      "D1_step0_q4_k10": {
+        "arm": "D1_step0_q4_k10",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/parity_overlay",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "10"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 473.78,
+        "en11_tps": 499.1,
+        "zh3_tps": 400.08,
+        "json2_tps": 532.93,
+        "mean_dl": 4.81,
+        "telemetry": {
+          "windows": 6807,
+          "avg_T": 5.81,
+          "tok_per_win": 4.74,
+          "ms_per_win": 10.14,
+          "verify_ms_per_win": 9.16,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.98
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 526.0,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 512.3,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 565.2,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 457.4,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 485.8,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 484.9,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 463.4,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 473.5,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 481.5,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 535.9,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 530.0,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 418.4,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 419.0,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 367.4,
+            "eq": true
+          }
+        }
+      },
+      "D2_step0_q4_k6": {
+        "arm": "D2_step0_q4_k6",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/parity_overlay",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "6"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 468.5,
+        "en11_tps": 496.96,
+        "zh3_tps": 387.85,
+        "json2_tps": 524.35,
+        "mean_dl": 4.7,
+        "telemetry": {
+          "windows": 7613,
+          "avg_T": 5.76,
+          "tok_per_win": 4.71,
+          "ms_per_win": 10.08,
+          "verify_ms_per_win": 9.12,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.96
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 539.5,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 497.8,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 569.5,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 451.2,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 482.2,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 488.4,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 473.0,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 467.9,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 477.0,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 531.7,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 517.2,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 412.6,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 385.4,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 368.1,
+            "eq": true
+          }
+        }
+      },
+      "D3_step0_q4_k5": {
+        "arm": "D3_step0_q4_k5",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/parity_overlay",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "5"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 463.38,
+        "en11_tps": 492.12,
+        "zh3_tps": 382.31,
+        "json2_tps": 522.49,
+        "mean_dl": 4.66,
+        "telemetry": {
+          "windows": 8431,
+          "avg_T": 5.72,
+          "tok_per_win": 4.68,
+          "ms_per_win": 10.02,
+          "verify_ms_per_win": 9.08,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.94
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 550.0,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 523.9,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 563.0,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 457.7,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 459.4,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 476.6,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 436.3,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 474.2,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 467.7,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 539.4,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 506.6,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 415.5,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 370.7,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 364.6,
+            "eq": true
+          }
+        }
+      },
+      "D4_step0_q4_k4": {
+        "arm": "D4_step0_q4_k4",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/parity_overlay",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "4"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 460.34,
+        "en11_tps": 487.61,
+        "zh3_tps": 382.65,
+        "json2_tps": 531.96,
+        "mean_dl": 4.6,
+        "telemetry": {
+          "windows": 9267,
+          "avg_T": 5.67,
+          "tok_per_win": 4.65,
+          "ms_per_win": 9.96,
+          "verify_ms_per_win": 9.03,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.93
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 525.7,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 525.8,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 563.5,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 442.6,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 458.0,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 469.0,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 466.0,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 455.5,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 436.9,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 553.9,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 511.7,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 408.8,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 387.8,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 355.2,
+            "eq": true
+          }
+        }
+      },
+      "D5_step0_q8_k6": {
+        "arm": "D5_step0_q8_k6",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/parity_overlay",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_DENSE_FMT": "q8",
+          "BASALT_MTP_TOPK": "6"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 469.76,
+        "en11_tps": 499.03,
+        "zh3_tps": 387.28,
+        "json2_tps": 543.69,
+        "mean_dl": 4.97,
+        "telemetry": {
+          "windows": 10036,
+          "avg_T": 5.67,
+          "tok_per_win": 4.65,
+          "ms_per_win": 9.96,
+          "verify_ms_per_win": 9.03,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.93
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 546.9,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 520.1,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 572.8,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 412.3,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 499.2,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 505.6,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 473.0,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 466.3,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 458.0,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 572.3,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 517.8,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 405.3,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 393.1,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 365.6,
+            "eq": true
+          }
+        }
+      }
+    },
+    "best_verify_arm": "V3_gy48_pre1",
+    "best_verify_tps": 472.76,
+    "best_verify_env": {
+      "BASALT_NVFP4_2560": "0",
+      "BASALT_NVFP4_DOWN_PRE": "1",
+      "BASALT_DEC_GY": "48"
+    },
+    "step0_pytorch_parity": {
+      "step0_q8_t10": {
+        "all": {
+          "tau6": 4.9298,
+          "tau8": 6.0372,
+          "tau10": 6.9793,
+          "tau12": 7.7562,
+          "acc_chain": [
+            0.9504,
+            0.8719,
+            0.7769,
+            0.7066,
+            0.624,
+            0.5702,
+            0.5372,
+            0.4917,
+            0.4504,
+            0.4091,
+            0.3678,
+            0.3264
+          ],
+          "teacher_seq_match": 0.9567
+        },
+        "code": {
+          "tau6": 4.9298,
+          "tau8": 6.0372,
+          "tau10": 6.9793,
+          "tau12": 7.7562,
+          "acc_chain": [
+            0.9504,
+            0.8719,
+            0.7769,
+            0.7066,
+            0.624,
+            0.5702,
+            0.5372,
+            0.4917,
+            0.4504,
+            0.4091,
+            0.3678,
+            0.3264
+          ],
+          "teacher_seq_match": 0.9567
+        }
+      },
+      "step0_q4_tk": {
+        "all": {
+          "tau6": 4.8967,
+          "tau8": 5.8926,
+          "tau10": 6.6116,
+          "tau12": 7.0702,
+          "acc_chain": [
+            0.9587,
+            0.8678,
+            0.7727,
+            0.6942,
+            0.6033,
+            0.5331,
+            0.4628,
+            0.3926,
+            0.3264,
+            0.2603,
+            0.1983,
+            0.1364
+          ],
+          "teacher_seq_match": 0.9567
+        },
+        "code": {
+          "tau6": 4.8967,
+          "tau8": 5.8926,
+          "tau10": 6.6116,
+          "tau12": 7.0702,
+          "acc_chain": [
+            0.9587,
+            0.8678,
+            0.7727,
+            0.6942,
+            0.6033,
+            0.5331,
+            0.4628,
+            0.3926,
+            0.3264,
+            0.2603,
+            0.1983,
+            0.1364
+          ],
+          "teacher_seq_match": 0.9567
+        }
+      }
+    },
+    "completed": true
+  },
+  "phase3_data": {
+    "total_seqs": 5063,
+    "on_policy_seqs": 4494,
+    "corpus_seqs": 569,
+    "total_tokens": 3741123,
+    "on_policy_tokens": 3351411,
+    "on_policy_ratio": 0.8958,
+    "dom_seqs_en_zh_code_math_json": [
+      811,
+      917,
+      1297,
+      969,
+      1069
+    ],
+    "rollout_min": 21.04,
+    "template_mode": "exact_enable_thinking_false"
+  },
+  "phase6_sweep": {
+    "arms": {
+      "W_a100_q4_k6": {
+        "arm": "W_a100_q4_k6",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/trained_v5_raw",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "6"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 475.86,
+        "en11_tps": 504.06,
+        "zh3_tps": 395.49,
+        "json2_tps": 538.7,
+        "mean_dl": 4.86,
+        "telemetry": {
+          "windows": 793,
+          "avg_T": 5.25,
+          "tok_per_win": 4.52,
+          "ms_per_win": 9.54,
+          "verify_ms_per_win": 8.74,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.8
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 537.8,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 475.8,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 599.8,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 474.9,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 476.7,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 521.0,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 488.1,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 448.6,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 483.6,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 554.7,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 523.6,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 415.2,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 429.1,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 351.3,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/trained_v5_raw"
+      },
+      "W_a100_q8_k10": {
+        "arm": "W_a100_q8_k10",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/trained_v5_raw",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q8",
+          "BASALT_MTP_TOPK": "10"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 471.81,
+        "en11_tps": 504.65,
+        "zh3_tps": 381.6,
+        "json2_tps": 535.51,
+        "mean_dl": 4.9,
+        "telemetry": {
+          "windows": 1583,
+          "avg_T": 5.28,
+          "tok_per_win": 4.53,
+          "ms_per_win": 9.6,
+          "verify_ms_per_win": 8.74,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.86
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 551.8,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 485.2,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 596.6,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 475.0,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 478.7,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 482.7,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 492.6,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 457.0,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 497.3,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 569.3,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 505.5,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 404.6,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 415.2,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 335.4,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/trained_v5_raw"
+      },
+      "W_a90_q4_k6": {
+        "arm": "W_a90_q4_k6",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a90",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "6"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 482.28,
+        "en11_tps": 513.31,
+        "zh3_tps": 395.46,
+        "json2_tps": 566.35,
+        "mean_dl": 4.93,
+        "telemetry": {
+          "windows": 2366,
+          "avg_T": 5.3,
+          "tok_per_win": 4.55,
+          "ms_per_win": 9.58,
+          "verify_ms_per_win": 8.74,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.84
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 552.1,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 483.4,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 591.4,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 482.6,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 488.7,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 510.7,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 501.6,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 450.7,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 494.1,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 577.2,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 555.9,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 418.8,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 419.5,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 355.3,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a90"
+      },
+      "W_a90_q8_k10": {
+        "arm": "W_a90_q8_k10",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a90",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q8",
+          "BASALT_MTP_TOPK": "10"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 473.32,
+        "en11_tps": 506.6,
+        "zh3_tps": 382.15,
+        "json2_tps": 529.65,
+        "mean_dl": 4.96,
+        "telemetry": {
+          "windows": 3147,
+          "avg_T": 5.33,
+          "tok_per_win": 4.56,
+          "ms_per_win": 9.62,
+          "verify_ms_per_win": 8.75,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.86
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 560.6,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 521.0,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 598.1,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 479.9,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 485.1,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 489.1,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 492.2,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 451.5,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 474.9,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 563.8,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 499.4,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 405.5,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 403.0,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 344.5,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a90"
+      },
+      "W_a75_q4_k6": {
+        "arm": "W_a75_q4_k6",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "6"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 482.47,
+        "en11_tps": 512.21,
+        "zh3_tps": 398.45,
+        "json2_tps": 563.35,
+        "mean_dl": 4.96,
+        "telemetry": {
+          "windows": 3924,
+          "avg_T": 5.34,
+          "tok_per_win": 4.57,
+          "ms_per_win": 9.62,
+          "verify_ms_per_win": 8.76,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.85
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 552.1,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 479.1,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 595.5,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 483.5,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 493.5,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 497.8,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 504.9,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 459.0,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 483.1,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 587.4,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 541.2,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 414.7,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 427.5,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 359.9,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75"
+      },
+      "W_a75_q8_k10": {
+        "arm": "W_a75_q8_k10",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q8",
+          "BASALT_MTP_TOPK": "10"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 479.7,
+        "en11_tps": 510.54,
+        "zh3_tps": 393.41,
+        "json2_tps": 553.79,
+        "mean_dl": 5.05,
+        "telemetry": {
+          "windows": 4686,
+          "avg_T": 5.37,
+          "tok_per_win": 4.59,
+          "ms_per_win": 9.66,
+          "verify_ms_per_win": 8.79,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.87
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 556.6,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 519.5,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 594.8,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 476.7,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 487.8,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 487.1,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 485.2,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 473.8,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 466.8,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 569.3,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 539.1,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 413.4,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 419.7,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 354.1,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75"
+      },
+      "W_a55_q4_k6": {
+        "arm": "W_a55_q4_k6",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "6"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 485.7,
+        "en11_tps": 515.8,
+        "zh3_tps": 400.77,
+        "json2_tps": 564.67,
+        "mean_dl": 5.04,
+        "telemetry": {
+          "windows": 5450,
+          "avg_T": 5.39,
+          "tok_per_win": 4.61,
+          "ms_per_win": 9.66,
+          "verify_ms_per_win": 8.8,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.86
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 564.0,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 505.3,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 585.5,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 474.7,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 494.6,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 499.5,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 493.7,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 471.5,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 492.6,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 583.4,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 547.1,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 428.3,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 411.2,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 367.8,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55"
+      },
+      "W_a55_q8_k10": {
+        "arm": "W_a55_q8_k10",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q8",
+          "BASALT_MTP_TOPK": "10"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 479.27,
+        "en11_tps": 509.36,
+        "zh3_tps": 394.61,
+        "json2_tps": 557.22,
+        "mean_dl": 5.04,
+        "telemetry": {
+          "windows": 6214,
+          "avg_T": 5.41,
+          "tok_per_win": 4.62,
+          "ms_per_win": 9.68,
+          "verify_ms_per_win": 8.81,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.87
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 554.5,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 496.0,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 592.3,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 474.3,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 493.0,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 490.1,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 489.2,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 468.0,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 470.9,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 571.2,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 543.9,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 419.8,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 415.1,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 355.7,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55"
+      },
+      "W_a35_q4_k6": {
+        "arm": "W_a35_q4_k6",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a35",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "6"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 480.4,
+        "en11_tps": 507.66,
+        "zh3_tps": 402.01,
+        "json2_tps": 552.25,
+        "mean_dl": 4.98,
+        "telemetry": {
+          "windows": 6982,
+          "avg_T": 5.43,
+          "tok_per_win": 4.62,
+          "ms_per_win": 9.69,
+          "verify_ms_per_win": 8.82,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.87
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 555.3,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 504.3,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 590.5,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 473.9,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 490.0,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 483.7,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 487.2,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 470.1,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 464.4,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 583.1,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 524.5,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 421.5,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 415.1,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 373.0,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a35"
+      },
+      "W_a35_q8_k10": {
+        "arm": "W_a35_q8_k10",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a35",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q8",
+          "BASALT_MTP_TOPK": "10"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 482.33,
+        "en11_tps": 510.74,
+        "zh3_tps": 401.27,
+        "json2_tps": 557.25,
+        "mean_dl": 5.13,
+        "telemetry": {
+          "windows": 7730,
+          "avg_T": 5.45,
+          "tok_per_win": 4.64,
+          "ms_per_win": 9.72,
+          "verify_ms_per_win": 8.84,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.88
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 549.7,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 517.1,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 600.9,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 459.4,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 487.3,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 487.5,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 485.8,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 480.1,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 477.3,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 578.5,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 537.5,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 423.5,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 420.6,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 365.3,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a35"
+      },
+      "W_a55_q4_k10": {
+        "arm": "W_a55_q4_k10",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "10"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 483.91,
+        "en11_tps": 510.91,
+        "zh3_tps": 405.98,
+        "json2_tps": 552.52,
+        "mean_dl": 5.01,
+        "telemetry": {
+          "windows": 8495,
+          "avg_T": 5.46,
+          "tok_per_win": 4.65,
+          "ms_per_win": 9.72,
+          "verify_ms_per_win": 8.85,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.88
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 559.8,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 494.8,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 590.0,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 485.4,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 501.6,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 495.7,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 487.5,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 474.1,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 463.3,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 572.6,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 533.8,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 432.6,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 424.3,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 367.5,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55"
+      },
+      "W_a55_q4_k8": {
+        "arm": "W_a55_q4_k8",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "8"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 488.38,
+        "en11_tps": 517.59,
+        "zh3_tps": 405.32,
+        "json2_tps": 564.44,
+        "mean_dl": 5.06,
+        "telemetry": {
+          "windows": 9252,
+          "avg_T": 5.46,
+          "tok_per_win": 4.65,
+          "ms_per_win": 9.72,
+          "verify_ms_per_win": 8.85,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.87
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 562.4,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 498.6,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 593.4,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 498.6,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 486.0,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 504.9,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 488.2,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 478.3,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 490.0,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 588.0,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 542.7,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 438.5,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 416.8,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 367.4,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55"
+      },
+      "W_a55_q4_k5": {
+        "arm": "W_a55_q4_k5",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "5"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 484.31,
+        "en11_tps": 510.26,
+        "zh3_tps": 408.8,
+        "json2_tps": 555.16,
+        "mean_dl": 4.95,
+        "telemetry": {
+          "windows": 10026,
+          "avg_T": 5.46,
+          "tok_per_win": 4.65,
+          "ms_per_win": 9.72,
+          "verify_ms_per_win": 8.85,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.87
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 561.4,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 495.1,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 610.1,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 467.3,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 493.1,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 505.4,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 482.8,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 454.8,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 480.9,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 582.1,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 530.6,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 442.9,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 419.1,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 371.1,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55"
+      },
+      "W_a55_q4_k4": {
+        "arm": "W_a55_q4_k4",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "4"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 478.76,
+        "en11_tps": 508.14,
+        "zh3_tps": 395.69,
+        "json2_tps": 554.01,
+        "mean_dl": 4.89,
+        "telemetry": {
+          "windows": 10811,
+          "avg_T": 5.46,
+          "tok_per_win": 4.65,
+          "ms_per_win": 9.71,
+          "verify_ms_per_win": 8.84,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.86
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 550.1,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 491.8,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 587.0,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 475.5,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 470.2,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 504.7,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 488.3,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 458.5,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 493.4,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 580.9,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 529.5,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 428.0,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 413.7,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 353.6,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55"
+      },
+      "W_a55_q8_k6": {
+        "arm": "W_a55_q8_k6",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q8",
+          "BASALT_MTP_TOPK": "6"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 479.08,
+        "en11_tps": 507.73,
+        "zh3_tps": 397.59,
+        "json2_tps": 557.03,
+        "mean_dl": 5.04,
+        "telemetry": {
+          "windows": 11575,
+          "avg_T": 5.46,
+          "tok_per_win": 4.65,
+          "ms_per_win": 9.71,
+          "verify_ms_per_win": 8.85,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.87
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 555.6,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 481.7,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 597.6,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 472.8,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 489.2,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 494.8,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 488.5,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 457.5,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 477.5,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 577.0,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 538.4,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 420.6,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 418.4,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 360.0,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55"
+      },
+      "W_a75_q4_k10": {
+        "arm": "W_a75_q4_k10",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "10"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 483.41,
+        "en11_tps": 513.78,
+        "zh3_tps": 397.98,
+        "json2_tps": 560.2,
+        "mean_dl": 4.95,
+        "telemetry": {
+          "windows": 12351,
+          "avg_T": 5.46,
+          "tok_per_win": 4.65,
+          "ms_per_win": 9.71,
+          "verify_ms_per_win": 8.84,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.86
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 551.8,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 487.4,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 600.0,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 491.1,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 506.1,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 487.6,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 498.0,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 467.2,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 479.9,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 573.5,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 547.5,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 417.1,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 438.1,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 349.9,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75"
+      },
+      "W_a75_q4_k8": {
+        "arm": "W_a75_q4_k8",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "8"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 486.78,
+        "en11_tps": 518.23,
+        "zh3_tps": 398.87,
+        "json2_tps": 571.37,
+        "mean_dl": 5.01,
+        "telemetry": {
+          "windows": 13122,
+          "avg_T": 5.46,
+          "tok_per_win": 4.65,
+          "ms_per_win": 9.7,
+          "verify_ms_per_win": 8.84,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.86
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 552.9,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 487.7,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 600.8,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 481.5,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 510.5,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 508.7,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 499.1,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 464.4,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 492.4,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 583.1,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 560.1,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 420.2,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 438.1,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 349.8,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75"
+      },
+      "W_a75_q4_k5": {
+        "arm": "W_a75_q4_k5",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "5"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 480.17,
+        "en11_tps": 508.67,
+        "zh3_tps": 398.98,
+        "json2_tps": 547.91,
+        "mean_dl": 4.88,
+        "telemetry": {
+          "windows": 13913,
+          "avg_T": 5.45,
+          "tok_per_win": 4.64,
+          "ms_per_win": 9.69,
+          "verify_ms_per_win": 8.83,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.86
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 557.4,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 492.6,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 589.9,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 473.4,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 490.9,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 501.3,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 470.5,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 465.4,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 495.3,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 570.2,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 527.3,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 425.6,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 419.2,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 359.2,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75"
+      },
+      "W_a75_q4_k4": {
+        "arm": "W_a75_q4_k4",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "4"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 479.18,
+        "en11_tps": 508.24,
+        "zh3_tps": 396.8,
+        "json2_tps": 559.31,
+        "mean_dl": 4.82,
+        "telemetry": {
+          "windows": 14712,
+          "avg_T": 5.44,
+          "tok_per_win": 4.63,
+          "ms_per_win": 9.67,
+          "verify_ms_per_win": 8.82,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.85
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 538.6,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 485.2,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 582.1,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 471.9,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 497.8,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 490.2,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 493.4,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 460.8,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 486.5,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 578.9,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 541.0,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 424.2,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 413.9,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 358.8,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75"
+      },
+      "W_a75_q8_k6": {
+        "arm": "W_a75_q8_k6",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q8",
+          "BASALT_MTP_TOPK": "6"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 473.82,
+        "en11_tps": 505.64,
+        "zh3_tps": 385.7,
+        "json2_tps": 548.22,
+        "mean_dl": 4.94,
+        "telemetry": {
+          "windows": 15497,
+          "avg_T": 5.43,
+          "tok_per_win": 4.63,
+          "ms_per_win": 9.67,
+          "verify_ms_per_win": 8.82,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.86
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 556.9,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 520.9,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 577.7,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 468.1,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 501.7,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 482.6,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 478.1,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 449.7,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 470.8,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 574.9,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 523.9,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 416.4,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 405.9,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 343.3,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a75"
+      },
+      "W_best_cum_42_22": {
+        "arm": "W_best_cum_42_22",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "8",
+          "BASALT_CUM_BASE": "0.42",
+          "BASALT_CUM_LO": "0.22"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 486.25,
+        "en11_tps": 515.48,
+        "zh3_tps": 403.23,
+        "json2_tps": 568.7,
+        "mean_dl": 5.1,
+        "telemetry": {
+          "windows": 16244,
+          "avg_T": 5.45,
+          "tok_per_win": 4.64,
+          "ms_per_win": 9.68,
+          "verify_ms_per_win": 8.83,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.86
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 563.1,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 491.8,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 592.9,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 486.2,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 487.1,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 499.4,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 488.7,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 469.1,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 495.2,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 587.0,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 551.5,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 424.0,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 417.1,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 372.6,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55"
+      },
+      "W_best_cum_36_18": {
+        "arm": "W_best_cum_36_18",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "8",
+          "BASALT_CUM_BASE": "0.36",
+          "BASALT_CUM_LO": "0.18"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 483.82,
+        "en11_tps": 511.92,
+        "zh3_tps": 403.39,
+        "json2_tps": 561.28,
+        "mean_dl": 5.2,
+        "telemetry": {
+          "windows": 16975,
+          "avg_T": 5.47,
+          "tok_per_win": 4.65,
+          "ms_per_win": 9.71,
+          "verify_ms_per_win": 8.85,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.86
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 560.2,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 495.5,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 600.4,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 488.6,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 478.0,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 496.5,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 489.7,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 454.1,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 490.0,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 582.1,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 541.9,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 422.7,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 430.3,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 364.0,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55"
+      },
+      "W_best_cum_55_30": {
+        "arm": "W_best_cum_55_30",
+        "spec": 8,
+        "env": {
+          "BASALT_NVFP4_2560": "0",
+          "BASALT_NVFP4_DOWN_PRE": "1",
+          "BASALT_DEC_GY": "48",
+          "BASALT_SPEED_MODE": "lossless",
+          "BASALT_MTP_OVERLAY": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55",
+          "BASALT_MTP_EXPERTS_FMT": "q2",
+          "BASALT_MTP_CALIB": "0",
+          "BASALT_MTP_DENSE_FMT": "q4",
+          "BASALT_MTP_TOPK": "8",
+          "BASALT_CUM_BASE": "0.55",
+          "BASALT_CUM_LO": "0.30"
+        },
+        "bit_exact": "14/14",
+        "mismatches": [],
+        "all14_tps": 481.29,
+        "en11_tps": 511.41,
+        "zh3_tps": 396.48,
+        "json2_tps": 560.94,
+        "mean_dl": 4.87,
+        "telemetry": {
+          "windows": 17771,
+          "avg_T": 5.46,
+          "tok_per_win": 4.64,
+          "ms_per_win": 9.69,
+          "verify_ms_per_win": 8.83,
+          "commit_ms_per_win": 0.0,
+          "draft_ms_per_win": 0.86
+        },
+        "per_prompt": {
+          "code_edit_1": {
+            "cat": "code_edit",
+            "tok": 229,
+            "tps": 564.7,
+            "eq": true
+          },
+          "code_edit_2": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 491.6,
+            "eq": true
+          },
+          "code_edit_3": {
+            "cat": "code_edit",
+            "tok": 256,
+            "tps": 587.8,
+            "eq": true
+          },
+          "humaneval_1": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 484.3,
+            "eq": true
+          },
+          "humaneval_2": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 489.0,
+            "eq": true
+          },
+          "humaneval_3": {
+            "cat": "humaneval",
+            "tok": 256,
+            "tps": 510.6,
+            "eq": true
+          },
+          "gsm8k_1": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 498.6,
+            "eq": true
+          },
+          "gsm8k_2": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 464.2,
+            "eq": true
+          },
+          "gsm8k_3": {
+            "cat": "gsm8k",
+            "tok": 256,
+            "tps": 456.7,
+            "eq": true
+          },
+          "json_1": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 579.2,
+            "eq": true
+          },
+          "json_2": {
+            "cat": "structured",
+            "tok": 256,
+            "tps": 543.8,
+            "eq": true
+          },
+          "zh_code_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 423.5,
+            "eq": true
+          },
+          "zh_math_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 416.2,
+            "eq": true
+          },
+          "zh_sys_1": {
+            "cat": "zh_tech",
+            "tok": 256,
+            "tps": 356.8,
+            "eq": true
+          }
+        },
+        "overlay_dir": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55"
+      }
+    },
+    "champion_arm": "W_a55_q4_k8",
+    "champion_src": "/content/kmcp_work/mtp_v5/wise_ft_v5/wise_a55",
+    "champion_tps": 488.38,
+    "champion_env": {
+      "BASALT_NVFP4_2560": "0",
+      "BASALT_NVFP4_DOWN_PRE": "1",
+      "BASALT_DEC_GY": "48",
+      "BASALT_SPEED_MODE": "lossless",
+      "BASALT_MTP_OVERLAY": "/content/kmcp_v5_outputs/qwen38_125b_kmcp_v5",
+      "BASALT_MTP_EXPERTS_FMT": "q2",
+      "BASALT_MTP_CALIB": "0",
+      "BASALT_MTP_DENSE_FMT": "q4",
+      "BASALT_MTP_TOPK": "8"
+    },
+    "completed": true
+  },
+  "phase7_125b": {
+    "_meta": {
+      "skipped_by_user": true,
+      "delegated_to": "paper1"
+    },
+    "B0_native_mtp8_lossless__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "B0_native_mtp8_lossless__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "B0_native_mtp8_lossless__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "B1_native_mtp8_verify_opt__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "B1_native_mtp8_verify_opt__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "B1_native_mtp8_verify_opt__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_MODE1_LOSSLESS__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_MODE1_LOSSLESS__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_MODE1_LOSSLESS__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_mode5_bal__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_mode5_bal__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_mode5_bal__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_mode5_turbo__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_mode5_turbo__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_mode5_turbo__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_mode9_turbo__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_mode9_turbo__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_mode9_turbo__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_moespec_B14_dg__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_moespec_B14_dg__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_moespec_B14_dg__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_m10_bal__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_m10_bal__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_m10_bal__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_m10_turbo__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_m10_turbo__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_paper1_m10_turbo__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_s10_paper1_mode5_turbo__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_s10_paper1_mode5_turbo__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_s10_paper1_mode5_turbo__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_s10_paper1_m10_turbo__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_s10_paper1_m10_turbo__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_s10_paper1_m10_turbo__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_s8c1_paper1_mode5_turbo__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_s8c1_paper1_mode5_turbo__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_s8c1_paper1_mode5_turbo__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_s8c1_paper1_m10_turbo__bilingual14": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_s8c1_paper1_m10_turbo__gsm8k_200": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    },
+    "KMCP_v5_s8c1_paper1_m10_turbo__humaneval": {
+      "skipped": true,
+      "delegated_to": "paper1"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "metadata": {
+    "hardware": "NVIDIA RTX PRO 6000 Blackwell (SM120, 98 GB VRAM, 1.8 TB/s HBM3e)",
+    "source": "Verified live measurements recorded during Stages 0, 1, and 2 on session kmcp-v5-g4 prior to idle reclaim.",
+    "zero_contamination": true
+  },
+  "stage0_olmoe_1b_7b_pytorch": {
+    "model": "allenai/OLMoE-1B-7B-0125-Instruct (64E, K=8, 16L, BF16, pure PyTorch/HF)",
+    "z_raw_std_16l": [0.736, 0.523, 0.549, 0.667, 0.608, 0.637, 0.690, 0.790, 0.891, 1.012, 1.085, 1.017, 1.106, 1.187, 1.196, 1.160],
+    "baseline": {
+      "U8": 31.07,
+      "moe_w8_ms": 11.989,
+      "ppl": 13.681,
+      "arc_c_500_pct": 63.80,
+      "mmlu_400_pct": 53.75,
+      "gsm8k_200_pct": 49.50,
+      "ent": 0.9661
+    },
+    "tier_a_zero_train_plugin_0p26s_calib": {
+      "gt_0p75": {"U8": 26.36, "U8_red_pct": -15.2, "ppl": 13.915, "arc_c_500_pct": 65.40, "mmlu_400_pct": 57.25, "ent": 0.9554},
+      "gt_1p00": {"U8": 24.96, "U8_red_pct": -19.7, "ppl": 14.160, "arc_c_500_pct": 64.40, "mmlu_400_pct": 55.75, "ent": 0.9527},
+      "gt_1p25": {"U8": 23.58, "U8_red_pct": -24.1, "ppl": 14.620, "arc_c_500_pct": 65.00, "mmlu_400_pct": 54.50, "ent": 0.9499, "static_std_vs_unscaled_arc_delta_pct": 3.80}
+    },
+    "tier_b_zero_benchmark_lora_r16_merged_0ms": {
+      "train_corpus": "FineWeb-Edu + Alpaca-EN ONLY (614K tokens, 600 steps, 0% benchmark overlap)",
+      "arm1_max_decay_g0p95_kc2_a100": {"U8": 23.70, "U8_red_pct": -23.7, "moe_w8_sp_pct": 16.0, "moe_w16_sp_pct": 23.0, "ppl": 12.836, "arc_c_500_pct": 64.40, "mmlu_400_pct": 50.50},
+      "arm1_wise_coact_a50": {"mmlu_400_pct": 53.75, "mmlu_delta_pct": 0.00},
+      "arm2_add_ema_g1p55": {"U8": 22.30, "U8_red_pct": -28.2, "moe_w8_sp_pct": 23.1, "moe_w16_sp_pct": 32.0, "ppl": 13.068, "arc_c_500_pct": 64.60, "gsm8k_200_pct": 58.00}
+    }
+  },
+  "stage2_qwen38_125b_basalt_sm120": {
+    "model": "Qwen3.8-FN-NVFP4-DQ6_K.basalt (512E, K=10, 48L, NVFP4) + K-MCP v5 Drafter",
+    "unit_tests_coact_route_test": "8/8 BIT-EXACT PASSED (B=1/4/8, 512E/256E, MaxDecay/EMA, LLR-Tree)",
+    "p0_microbench_ms": {
+      "125b_48l_T5_v1_bug": 5.20,
+      "125b_48l_T5_v1": 2.30,
+      "125b_48l_T5_v2": 1.86,
+      "125b_48l_T5_v3": 1.01,
+      "125b_48l_T5_v5_B1": 0.62,
+      "125b_48l_T5_v6_B8_same_blk": 0.1909,
+      "35b_40l_T16_v1": 2.77,
+      "35b_40l_T16_v5_B1": 1.62,
+      "35b_40l_T16_v6_B8": 0.2974,
+      "35b_40l_T16_v6_B16": 0.1756
+    },
+    "causal_parity_spec8_eq_spec0": {
+      "B1_g1p2_kc3": {"exact": "14/14", "mismatches": [], "spec8_tps": 487.59, "spec0_tps": 186.36, "ratio": 2.62},
+      "B8_g2p0_kc3": {"exact": "14/14", "mismatches": [], "spec8_tps": 505.08, "spec0_tps": 185.06, "ratio": 2.73}
+    },
+    "full_champions_b14_gsm200_he164": {
+      "KMCPv5_base": {
+        "b14_tps": 468.15, "b14_sp_pct": 0.0,
+        "gsm200_acc_pct": 82.0, "gsm200_tps": 510.47, "gsm200_sp_pct": 0.0,
+        "he164_acc_pct": 93.90, "he164_tps": 572.68, "he164_sp_pct": 0.0,
+        "unique_experts_U": 32.16
+      },
+      "CoAct_B1_g2p0_kc3_causal_zero_train": {
+        "b14_tps": 506.28, "b14_sp_pct": 8.1,
+        "gsm200_acc_pct": 83.0, "gsm200_tps": 554.25, "gsm200_sp_pct": 8.6,
+        "he164_acc_pct": 92.68, "he164_tps": 636.58, "he164_sp_pct": 11.2,
+        "unique_experts_U": 18.89, "U_red_pct": -41.3
+      },
+      "CoAct_B4_g2p0_kc3_causal_zero_train": {
+        "b14_tps": 510.98, "b14_sp_pct": 9.1,
+        "gsm200_acc_pct": 82.0, "gsm200_tps": 567.58, "gsm200_sp_pct": 11.2,
+        "he164_acc_pct": 93.29, "he164_tps": 656.77, "he164_sp_pct": 14.7,
+        "unique_experts_U": 20.70, "U_red_pct": -35.6
+      },
+      "CoAct_B16_g2p0_Paper1Turbo_grand_slam": {
+        "b14_tps": 587.56, "b14_sp_pct": 25.5,
+        "gsm200_acc_pct": 86.0, "gsm200_tps": 639.46, "gsm200_sp_pct": 25.3,
+        "he164_acc_pct": 90.85, "he164_tps": 702.66, "he164_sp_pct": 22.7,
+        "unique_experts_U": 12.28, "U_red_pct": -61.8
+      }
+    }
+  },
+  "stage1_qwen36_35b_dflash16_sm120": {
+    "model": "Qwen3.6-35B-A3B-NVFP4.basalt (256E, K=8, 40L, NVFP4) + DFlash-16 + LLR-Tree + Paper 1",
+    "z_raw_std_40l_mean": 0.8654,
+    "causal_parity_spec16_eq_spec0_B8": {"exact": "14/14", "mismatches": [], "spec16_tps": 570.84, "spec0_tps": 254.0},
+    "full_baseline_dedup4_8": {
+      "b14_tps": 620.14, "dl": 5.14, "ms_per_win": 8.29,
+      "gsm200_acc_pct": 82.0, "gsm200_tps": 756.40,
+      "he164_acc_pct": 90.85, "he164_tps": 1011.61
+    },
+    "closeout_dedup8_16": {
+      "35B_dedup816_base": {"b14_tps": 602.91, "dl": 5.17, "ms_per_win": 8.58},
+      "35B_B8_g1p6_kc3": {"b14_tps": 592.80, "sp_pct": -1.7, "dl": 5.13, "ms_per_win": 8.65},
+      "35B_B8_g1p6_kc2": {"b14_tps": 570.84, "sp_pct": -5.3, "dl": 4.83, "ms_per_win": 8.46},
+      "35B_Paper1Turbo_only": {"b14_tps": 644.31, "sp_pct": 6.9, "dl": 4.98, "gsm100_acc_pct": 85.0, "gsm100_tps": 832.23},
+      "35B_CoAct_B8_g1p2kc3_P1T": {"b14_tps": 602.21, "sp_pct": -0.1, "dl": 4.87, "gsm100_acc_pct": 85.0, "gsm100_tps": 741.59},
+      "35B_LLRTree_only": {"b14_tps": 592.12, "sp_pct": -1.8, "dl": 5.29, "gsm100_acc_pct": 85.0, "gsm100_tps": 729.52},
+      "scientific_finding": "Amdahl MoE-Fraction x Draft-Alignment Law: small 1.76 MB/expert weights on 1.8 TB/s Blackwell limit HBM savings to ~0.20 ms (+2.4%), while un-aligned parallel DFlash-16 loses -6.6% dl, confirming draft-target co-alignment (Stage 2D) is essential."
+    }
+  }
+}
